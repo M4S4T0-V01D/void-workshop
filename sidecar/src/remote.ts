@@ -72,6 +72,7 @@ export const REMOTE_SETTINGS = [
   'sendQueuedTogether',
   'contextCapTokens',
   'tokenSaver',
+  'projectMemory',
   'implementModel',
   'promptCacheTtl',
   'perTaskBudgetUsd',

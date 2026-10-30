@@ -232,6 +232,8 @@ export const SettingsSchema = z.object({
    * context and ask the agent for quiet commands and small screenshots. Every step re-sends the whole context.
    */
   tokenSaver: z.boolean(),
+  /** Tell the agent about the nearest MEMORY.txt (and memory.db) in the project or a parent folder, and to keep it up to date. */
+  projectMemory: z.boolean(),
   /** After a plan is approved, implement it with this model (e.g. plan with Opus, build with Sonnet). null = keep the model. */
   implementModel: z.string().max(120).nullable(),
   /** Compact the conversation before its context grows past this many tokens. null = the model's own window. */
@@ -290,6 +292,7 @@ export const DEFAULT_SETTINGS: Settings = {
   checkpointBeforeTasks: true,
   contextCapTokens: 200_000,
   tokenSaver: true,
+  projectMemory: true,
   implementModel: null,
   promptCacheTtl: 'auto',
   fastMode: false,

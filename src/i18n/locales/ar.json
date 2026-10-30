@@ -1074,5 +1074,8 @@
   "Using your Claude plan ({plan}). No API key is loaded.": "يتم استخدام خطة Claude الخاصة بك ({plan}). لم يُحمَّل أي مفتاح API.",
   "Using your Claude plan. No API key is loaded.": "يتم استخدام خطة Claude الخاصة بك. لم يُحمَّل أي مفتاح API.",
   "Using the local Ollama server. No API key is loaded.": "يتم استخدام خادم Ollama المحلي. لم يُحمَّل أي مفتاح API.",
-  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "تمت المصادقة بمفتاح Console API الخاص بك (المصدر: {source}، المزوّد: {provider})."
+  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "تمت المصادقة بمفتاح Console API الخاص بك (المصدر: {source}، المزوّد: {provider}).",
+  "Project memory": "ذاكرة المشروع",
+  "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "إذا كان في مجلد المشروع أو مجلد أعلى منه ملف MEMORY.txt (وبجانبه memory.db)، يقرأ الوكيل ما يقوله عن المشروع قبل البدء ويحدّثه عندما تغيّر المهمة شيئًا يستحق التذكر.",
+  "Keep the project memory up to date": "إبقاء ذاكرة المشروع محدّثة"
 }

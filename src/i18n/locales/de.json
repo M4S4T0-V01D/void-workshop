@@ -1026,5 +1026,8 @@
   "Using your Claude plan ({plan}). No API key is loaded.": "Dein Claude-Plan wird verwendet ({plan}). Kein API-Schlüssel geladen.",
   "Using your Claude plan. No API key is loaded.": "Dein Claude-Plan wird verwendet. Kein API-Schlüssel geladen.",
   "Using the local Ollama server. No API key is loaded.": "Der lokale Ollama-Server wird verwendet. Kein API-Schlüssel geladen.",
-  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Mit deinem Console-API-Schlüssel angemeldet (Quelle: {source}, Anbieter: {provider})."
+  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Mit deinem Console-API-Schlüssel angemeldet (Quelle: {source}, Anbieter: {provider}).",
+  "Project memory": "Projektgedächtnis",
+  "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "Wenn der Projektordner oder ein Ordner darüber eine MEMORY.txt (und daneben eine memory.db) enthält, liest der Agent vor dem Start, was darin über das Projekt steht, und aktualisiert sie, wenn die Aufgabe etwas Merkenswertes ändert.",
+  "Keep the project memory up to date": "Projektgedächtnis aktuell halten"
 }

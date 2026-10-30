@@ -1026,5 +1026,8 @@
   "Using your Claude plan ({plan}). No API key is loaded.": "आपका Claude प्लान ({plan}) उपयोग हो रहा है। कोई API कुंजी लोड नहीं है।",
   "Using your Claude plan. No API key is loaded.": "आपका Claude प्लान उपयोग हो रहा है। कोई API कुंजी लोड नहीं है।",
   "Using the local Ollama server. No API key is loaded.": "स्थानीय Ollama सर्वर उपयोग हो रहा है। कोई API कुंजी लोड नहीं है।",
-  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "आपकी Console API कुंजी से प्रमाणित (स्रोत: {source}, प्रदाता: {provider})।"
+  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "आपकी Console API कुंजी से प्रमाणित (स्रोत: {source}, प्रदाता: {provider})।",
+  "Project memory": "प्रोजेक्ट मेमोरी",
+  "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "अगर प्रोजेक्ट फ़ोल्डर या उसके ऊपर के किसी फ़ोल्डर में MEMORY.txt (और उसके पास memory.db) है, तो एजेंट शुरू करने से पहले उसमें प्रोजेक्ट के बारे में लिखी बातें पढ़ता है और जब काम कोई याद रखने लायक चीज़ बदलता है तो उसे अपडेट करता है।",
+  "Keep the project memory up to date": "प्रोजेक्ट मेमोरी अपडेट रखें"
 }

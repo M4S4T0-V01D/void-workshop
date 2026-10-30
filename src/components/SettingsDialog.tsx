@@ -496,6 +496,16 @@ function SpeedSection({ settings, save, models }: { settings: Settings; save: (p
         <input type="checkbox" checked={settings.tokenSaver} onChange={(e) => void save({ tokenSaver: e.target.checked })} /> {t('Save tokens (recommended)')}
       </label>
 
+      <h4>{t('Project memory')}</h4>
+      <p>
+        {t(
+          'When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.',
+        )}
+      </p>
+      <label className="check">
+        <input type="checkbox" checked={settings.projectMemory} onChange={(e) => void save({ projectMemory: e.target.checked })} /> {t('Keep the project memory up to date')}
+      </label>
+
       <h4>{t('Model for approved plans')}</h4>
       <p>
         {t(

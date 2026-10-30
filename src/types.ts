@@ -212,6 +212,7 @@ export interface Settings {
   checkpointBeforeTasks: boolean;
   contextCapTokens: number | null;
   tokenSaver: boolean;
+  projectMemory: boolean;
   implementModel: string | null;
   promptCacheTtl: 'auto' | '5m' | '1h';
   fastMode: boolean;

@@ -7,6 +7,7 @@ import { RESTART_TOOL, compactWindow, type ApprovalRequest } from '../src/agent.
 import { fakeQueryFn, realisticAccount, write, type FakeScript } from './fakeSdk.js';
 import { FAKE_KEY, testPaths, tempRepo, writeKeyFile } from './helpers.js';
 import { mergeSettings } from '../src/settings.js';
+import { findProjectMemory } from '../src/prompts.js';
 import { listOllamaModels, ollamaStatus } from '../src/auth.js';
 
 const MODEL = 'claude-test-model';
@@ -1316,6 +1317,42 @@ describe('speed and token efficiency', () => {
     expect((o.env as Record<string, string>).BASH_MAX_OUTPUT_LENGTH).toBe('30000');
     expect((o.systemPrompt as { append: string }).append).not.toMatch(/1280 px/);
     await until(() => taskState(h, task.id) === 'idle');
+  });
+
+  it('points the agent at a MEMORY.txt in the project, unless project memory is off', async () => {
+    const h = harness({ onUser: async (_t, ctx) => ctx.result() });
+    const none = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false });
+    expect((h.instances[0]!.options.systemPrompt as { append: string }).append).not.toContain('Project memory');
+    await until(() => taskState(h, none.id) === 'idle');
+    fs.writeFileSync(path.join(h.root, 'MEMORY.txt'), 'PROJECTS MEMORY\n');
+    fs.writeFileSync(path.join(h.root, 'memory.db'), '');
+    const on = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false });
+    const append = (h.instances[1]!.options.systemPrompt as { append: string }).append;
+    expect(append).toContain(`Project memory (kept across tasks): ${fs.realpathSync(h.root)}/MEMORY.txt and ${fs.realpathSync(h.root)}/memory.db`);
+    expect(append).toContain('Never write secrets');
+    await until(() => taskState(h, on.id) === 'idle');
+    await h.rpc('settings.update', { projectMemory: false });
+    await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false });
+    expect((h.instances[2]!.options.systemPrompt as { append: string }).append).not.toContain('Project memory');
+  });
+
+  it('finds the nearest MEMORY.txt in the project or a parent, below the home folder only', () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'mem-home-'));
+    const projects = path.join(home, 'Projects');
+    const app = path.join(projects, 'app', 'pkg');
+    fs.mkdirSync(app, { recursive: true });
+    expect(findProjectMemory(app, home)).toBeNull();
+    fs.writeFileSync(path.join(home, 'MEMORY.txt'), 'home');
+    expect(findProjectMemory(app, home)).toBeNull();
+    fs.writeFileSync(path.join(projects, 'MEMORY.txt'), 'all projects');
+    expect(findProjectMemory(app, home)).toEqual({ file: path.join(projects, 'MEMORY.txt'), db: null });
+    fs.writeFileSync(path.join(projects, 'app', 'MEMORY.txt'), 'app');
+    fs.writeFileSync(path.join(projects, 'app', 'memory.db'), '');
+    expect(findProjectMemory(app, home)).toEqual({ file: path.join(projects, 'app', 'MEMORY.txt'), db: path.join(projects, 'app', 'memory.db') });
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'mem-out-'));
+    expect(findProjectMemory(path.join(outside), home)).toBeNull();
+    fs.writeFileSync(path.join(outside, 'MEMORY.txt'), 'x');
+    expect(findProjectMemory(outside, home)?.file).toBe(path.join(outside, 'MEMORY.txt'));
   });
 
   it('the token saver never raises a lower cap, and caps the full window', () => {

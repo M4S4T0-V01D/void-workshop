@@ -44,7 +44,18 @@ import {
 } from './settings.js';
 import { modelsFlagKey, type ModelEntry } from './auth.js';
 import { PLAN_LIMIT_FLAG, SUBSCRIPTION_FLAG, type SubscriptionStatus } from './subscription.js';
-import { CONTINUE_AFTER_SWITCH, PLANNING_SUFFIX, RESTART_TOOL, adminPrompt, planApproved, workshopPrompt, type AdminContext, type RestartRequest } from './prompts.js';
+import {
+  CONTINUE_AFTER_SWITCH,
+  PLANNING_SUFFIX,
+  RESTART_TOOL,
+  adminPrompt,
+  findProjectMemory,
+  memoryPrompt,
+  planApproved,
+  workshopPrompt,
+  type AdminContext,
+  type RestartRequest,
+} from './prompts.js';
 
 export { RESTART_TOOL, adminPrompt, workshopPrompt, type AdminContext, type RestartRequest };
 
@@ -474,6 +485,14 @@ export class TaskSession {
     this.mgr.deps.emit('task.updated', redactValue(row));
   }
 
+  /** The project memory section of the prompt: only when it is on and the agent may read the memory file. */
+  private memoryPrompt(): string {
+    if (!this.settings.projectMemory) return '';
+    const mem = findProjectMemory(this.policy.root);
+    if (!mem || !this.policy.check(mem.file, 'read').allowed) return '';
+    return memoryPrompt(mem.db && this.policy.check(mem.db, 'read').allowed ? mem : { ...mem, db: null });
+  }
+
   /** Start (or resume) the SDK session and send the first message once authentication is verified. */
   async start(firstMessage: string, resumeSessionId: string | null): Promise<void> {
     const { deps } = this.mgr;
@@ -544,7 +563,7 @@ export class TaskSession {
       systemPrompt: {
         type: 'preset',
         preset: 'claude_code',
-        append: workshopPrompt(this.settings) + (this.admin ? adminPrompt(this.admin) : ''),
+        append: workshopPrompt(this.settings) + this.memoryPrompt() + (this.admin ? adminPrompt(this.admin) : ''),
         snapshot: true,
       },
       abortController: this.abort,

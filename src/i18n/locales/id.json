@@ -990,5 +990,8 @@
   "Using your Claude plan ({plan}). No API key is loaded.": "Menggunakan paket Claude Anda ({plan}). Tidak ada kunci API yang dimuat.",
   "Using your Claude plan. No API key is loaded.": "Menggunakan paket Claude Anda. Tidak ada kunci API yang dimuat.",
   "Using the local Ollama server. No API key is loaded.": "Menggunakan server Ollama lokal. Tidak ada kunci API yang dimuat.",
-  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Diautentikasi dengan kunci API Console Anda (sumber: {source}, penyedia: {provider})."
+  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Diautentikasi dengan kunci API Console Anda (sumber: {source}, penyedia: {provider}).",
+  "Project memory": "Memori proyek",
+  "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "Jika folder proyek atau folder di atasnya memiliki MEMORY.txt (dan memory.db di sebelahnya), agen membaca isinya tentang proyek sebelum mulai dan memperbaruinya saat tugas mengubah sesuatu yang patut diingat.",
+  "Keep the project memory up to date": "Selalu perbarui memori proyek"
 }

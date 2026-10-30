@@ -990,5 +990,8 @@
   "Using your Claude plan ({plan}). No API key is loaded.": "正在使用你的 Claude 套餐（{plan}）。未加载 API 密钥。",
   "Using your Claude plan. No API key is loaded.": "正在使用你的 Claude 套餐。未加载 API 密钥。",
   "Using the local Ollama server. No API key is loaded.": "正在使用本地 Ollama 服务器。未加载 API 密钥。",
-  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "已使用你的 Console API 密钥验证（来源：{source}，提供方：{provider}）。"
+  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "已使用你的 Console API 密钥验证（来源：{source}，提供方：{provider}）。",
+  "Project memory": "项目记忆",
+  "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "如果项目文件夹或其上级文件夹中有 MEMORY.txt(旁边可有 memory.db),代理会在开始前读取其中关于该项目的内容,并在任务改变了值得记住的内容时更新它。",
+  "Keep the project memory up to date": "保持项目记忆为最新"
 }

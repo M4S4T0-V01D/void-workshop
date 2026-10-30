@@ -990,5 +990,8 @@
   "Using your Claude plan ({plan}). No API key is loaded.": "Claude 요금제({plan})를 사용 중입니다. API 키는 불러오지 않았습니다.",
   "Using your Claude plan. No API key is loaded.": "Claude 요금제를 사용 중입니다. API 키는 불러오지 않았습니다.",
   "Using the local Ollama server. No API key is loaded.": "로컬 Ollama 서버를 사용 중입니다. API 키는 불러오지 않았습니다.",
-  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Console API 키로 인증했습니다(출처: {source}, 제공자: {provider})."
+  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Console API 키로 인증했습니다(출처: {source}, 제공자: {provider}).",
+  "Project memory": "프로젝트 메모리",
+  "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "프로젝트 폴더나 그 위 폴더에 MEMORY.txt(와 옆에 memory.db)가 있으면, 에이전트는 시작하기 전에 프로젝트에 대한 내용을 읽고 작업이 기억할 만한 것을 바꾸면 업데이트합니다.",
+  "Keep the project memory up to date": "프로젝트 메모리를 최신으로 유지"
 }

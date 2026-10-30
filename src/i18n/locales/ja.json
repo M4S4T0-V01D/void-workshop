@@ -990,5 +990,8 @@
   "Using your Claude plan ({plan}). No API key is loaded.": "Claude プラン（{plan}）を使用中です。API キーは読み込まれていません。",
   "Using your Claude plan. No API key is loaded.": "Claude プランを使用中です。API キーは読み込まれていません。",
   "Using the local Ollama server. No API key is loaded.": "ローカルの Ollama サーバーを使用中です。API キーは読み込まれていません。",
-  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Console の API キーで認証しました（ソース：{source}、プロバイダー：{provider}）。"
+  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Console の API キーで認証しました（ソース：{source}、プロバイダー：{provider}）。",
+  "Project memory": "プロジェクトメモリー",
+  "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "プロジェクトフォルダーまたはその上のフォルダーに MEMORY.txt(と隣に memory.db)があると、エージェントは開始前にそのプロジェクトについての記述を読み、タスクで覚えておくべき変更があったときに更新します。",
+  "Keep the project memory up to date": "プロジェクトメモリーを最新に保つ"
 }

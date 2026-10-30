@@ -990,5 +990,8 @@
   "Using your Claude plan ({plan}). No API key is loaded.": "Claude planın kullanılıyor ({plan}). API anahtarı yüklenmedi.",
   "Using your Claude plan. No API key is loaded.": "Claude planın kullanılıyor. API anahtarı yüklenmedi.",
   "Using the local Ollama server. No API key is loaded.": "Yerel Ollama sunucusu kullanılıyor. API anahtarı yüklenmedi.",
-  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Console API anahtarınla kimlik doğrulandı (kaynak: {source}, sağlayıcı: {provider})."
+  "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Console API anahtarınla kimlik doğrulandı (kaynak: {source}, sağlayıcı: {provider}).",
+  "Project memory": "Proje belleği",
+  "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "Proje klasöründe veya üstündeki bir klasörde MEMORY.txt (ve yanında memory.db) varsa, ajan başlamadan önce proje hakkında yazılanları okur ve görev hatırlanmaya değer bir şeyi değiştirdiğinde onu günceller.",
+  "Keep the project memory up to date": "Proje belleğini güncel tut"
 }

@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import type { AgentMode, Settings } from './settings.js';
 
 /** What VOID Workshop tells the agent: the system prompt additions and the messages it sends on the user's behalf. */
@@ -53,6 +56,54 @@ const TOKEN_SAVER_RULES = `
 - Do not Read lock files, minified, generated or build output; search them with Grep if you must.
 - Pictures cost many tokens each: take screenshots of just the window or region needed, scale them to at most 1280 px wide before reading them (\`magick shot.png -resize '1280x1280>' small.png\`), and do not re-read one you have seen.
 - Rely on what you already learned in this conversation instead of exploring the same code again.`;
+
+/** A project memory: MEMORY.txt (what each project is and where it stands), optionally memory.db (dated facts) beside it. */
+export interface ProjectMemory {
+  file: string;
+  db: string | null;
+}
+
+/**
+ * The nearest MEMORY.txt in the project folder or a parent of it, up to (not including) the home folder.
+ * A project outside the home folder only looks in its own folder.
+ */
+export function findProjectMemory(root: string, home = os.homedir()): ProjectMemory | null {
+  let dir = path.resolve(root);
+  const top = path.resolve(home);
+  for (;;) {
+    const file = path.join(dir, 'MEMORY.txt');
+    if (isFile(file)) {
+      const db = path.join(dir, 'memory.db');
+      return { file, db: isFile(db) ? db : null };
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir || parent === top || !parent.startsWith(top + path.sep)) return null;
+    dir = parent;
+  }
+}
+
+function isFile(p: string): boolean {
+  try {
+    return fs.statSync(p).isFile();
+  } catch {
+    return false;
+  }
+}
+
+export function memoryPrompt(mem: ProjectMemory): string {
+  const db = mem.db
+    ? ` and ${mem.db} (SQLite: projects(name, path, category, status, summary, tech_stack, last_touched), facts(id, project, date, category, detail); read it with sqlite3 -readonly)`
+    : '';
+  const dbUpdate = mem.db
+    ? ` In ${mem.db}, update the project's row in projects (status, summary, last_touched), inserting one if it is missing, and add a dated row to facts for each decision, fix, release or gotcha worth keeping.`
+    : '';
+  return `
+
+Project memory (kept across tasks): ${mem.file}${db}.
+- At the start, look up what it says about this project (Grep for the project's folder name; read only that part, not the whole file) and trust it over guesses, but check it against the code when they disagree.
+- Before your final summary, if this task changed something worth remembering (a new project, a status change, a release, a decision, a hard-won fix, a gotcha), update the project's entry in ${mem.file}: short, dated, in the file's existing style, and set "Last updated" at the top.${dbUpdate}
+- Skip the update for questions and trivial changes. Never write secrets, keys, tokens or passwords into the memory.`;
+}
 
 /** What an admin dev session gives a task (see admin.ts). */
 export interface AdminContext {
