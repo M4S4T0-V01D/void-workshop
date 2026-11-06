@@ -1300,6 +1300,9 @@ describe('speed and token efficiency', () => {
     expect(o.settings).toMatchObject({ autoCompactWindow: 120_000 });
     expect(env.BASH_MAX_OUTPUT_LENGTH).toBe('12000');
     expect((o.systemPrompt as { append: string }).append).toMatch(/scale them to at most 1280 px/);
+    // No model or tool attribution anywhere; only the user's name.
+    expect(o.settings).toMatchObject({ attribution: { commit: '', pr: '', sessionUrl: false } });
+    expect((o.systemPrompt as { append: string }).append).toContain("The only name that ever goes on anything is the current user's");
     expect((o.settings as Record<string, unknown>).promptCacheTtl).toBeUndefined();
     expect((o.settings as Record<string, unknown>).fastMode).toBeUndefined();
     const todos = await h.waitFor('agent.todos');

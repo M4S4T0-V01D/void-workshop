@@ -530,6 +530,8 @@ export class TaskSession {
         // The key helper (and so the Console key) is only ever configured for API-key sessions.
         ...(this.auth === 'api-key' ? { apiKeyHelper: deps.paths.keyHelper } : {}),
         permissions: { deny: full ? fullAccessDenyRules(!!this.admin) : SENSITIVE_DENY_RULES, defaultMode: 'default' },
+        // Nothing the agent makes is signed with a model or tool name; only the user's own.
+        attribution: { commit: '', pr: '', sessionUrl: false },
         ...runtimeTuning(this.settings, local),
       } as Options['settings'],
       // Full access runs commands like Claude Code does, with the user's own permissions.
