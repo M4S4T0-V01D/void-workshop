@@ -1077,5 +1077,7 @@
   "Authenticated with your Console API key (source: {source}, provider: {provider}).": "تمت المصادقة بمفتاح Console API الخاص بك (المصدر: {source}، المزوّد: {provider}).",
   "Project memory": "ذاكرة المشروع",
   "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "إذا كان في مجلد المشروع أو مجلد أعلى منه ملف MEMORY.txt (وبجانبه memory.db)، يقرأ الوكيل ما يقوله عن المشروع قبل البدء ويحدّثه عندما تغيّر المهمة شيئًا يستحق التذكر.",
-  "Keep the project memory up to date": "إبقاء ذاكرة المشروع محدّثة"
+  "Keep the project memory up to date": "إبقاء ذاكرة المشروع محدّثة",
+  "Full Auto": "التشغيل التلقائي الكامل",
+  "{title}: in Auto, reads anywhere (images, logs, other projects) and work in {tmp} or other folders under home run without asking. Only critical things ask: system folders, dotfiles, deleting whole folders near the top of home, discarding git work, uploads, {curlSh}, {sudo}. Blocked things stay blocked. Applies to new sessions.": "{title}: في الوضع التلقائي، تتم القراءة من أي مكان (الصور والسجلات والمشاريع الأخرى) ويجري العمل في {tmp} أو في مجلدات أخرى داخل المجلد الرئيسي دون سؤال. لا يُطلب الإذن إلا للأمور الحرجة: مجلدات النظام والملفات المخفية وحذف مجلدات كاملة قرب أعلى المجلد الرئيسي وتجاهل عمل git والرفع و{curlSh} و{sudo}. ما هو محظور يبقى محظورًا. يُطبَّق على الجلسات الجديدة."
 }

@@ -57,7 +57,7 @@ export const REMOTE_METHODS = new Set([
 ]);
 
 /** Settings that loosen what the agent may do: from the phone they need the admin password (or a running admin session). */
-export const SAFETY_SETTINGS = ['fullAccess', 'autoPublish', 'sandboxCommands', 'allowPublishCommands', 'gradleBuilds'];
+export const SAFETY_SETTINGS = ['fullAccess', 'autoPublish', 'fullAuto', 'sandboxCommands', 'allowPublishCommands', 'gradleBuilds'];
 
 /** Settings the phone may change: everything in the desktop's Settings except custom theme editing. */
 export const REMOTE_SETTINGS = [
@@ -121,6 +121,10 @@ class RemoteError extends Error {
   }
 }
 const HEARTBEAT_MS = 30_000;
+/** No frame (not even the relay's pong) for this long means the link is dead even if no close event came. */
+const LINK_SILENCE_MS = 2.5 * HEARTBEAT_MS;
+/** A connection attempt still not open after this is dropped and retried. */
+const CONNECT_TIMEOUT_MS = 20_000;
 const REMOTE_DELTA_MS = 250;
 
 export interface RemoteHost {
@@ -179,6 +183,8 @@ class DeviceLink {
   private reconnectTimer: NodeJS.Timeout | null = null;
   private heartbeat: NodeJS.Timeout | null = null;
   private stopped = false;
+  private lastFrameAt = 0;
+  private connectingSince = 0;
   readonly keys: PairKeys;
 
   constructor(
@@ -191,11 +197,40 @@ class DeviceLink {
   start(): void {
     this.stopped = false;
     this.connect();
-    this.heartbeat = setInterval(() => {
-      if (!this.connected) return;
-      this.raw('{"t":"ping"}');
-      if (this.phoneOnline) this.send({ type: 'hb', ts: Date.now() });
-    }, HEARTBEAT_MS);
+    this.heartbeat = setInterval(() => this.watch(), HEARTBEAT_MS);
+  }
+
+  /**
+   * Heartbeat and watchdog: a link can die without a close event (sleep, network change, a handshake that never ends),
+   * and the reconnect only ran from the close handler, so the phone could stay cut off until Workshop restarted.
+   */
+  private watch(): void {
+    if (this.stopped) return;
+    const now = Date.now();
+    if (!this.connected) {
+      if (this.ws && now - this.connectingSince > CONNECT_TIMEOUT_MS) this.drop('the relay did not answer');
+      else if (!this.ws && !this.reconnectTimer) this.scheduleReconnect();
+      return;
+    }
+    if (now - this.lastFrameAt > LINK_SILENCE_MS) return this.drop('no answer from the relay');
+    this.raw('{"t":"ping"}');
+    if (this.phoneOnline) this.send({ type: 'hb', ts: now });
+  }
+
+  /** Abandon the current socket (its late events are ignored) and reconnect. */
+  private drop(why: string): void {
+    log.warn(`remote: ${this.device.name}: ${why}, reconnecting`);
+    const ws = this.ws;
+    const wasOnline = this.connected;
+    this.ws = null;
+    this.connected = this.phoneOnline = false;
+    try {
+      ws?.close(4002, 'stale');
+    } catch {
+      /* already gone */
+    }
+    if (wasOnline) this.bridge.statusChanged();
+    this.scheduleReconnect();
   }
 
   stop(): void {
@@ -223,19 +258,30 @@ class DeviceLink {
       return this.scheduleReconnect();
     }
     this.ws = ws;
+    this.connectingSince = Date.now();
     ws.onopen = () => {
+      if (this.ws !== ws) return;
+      if (this.retry > 2) log.info(`remote: ${this.device.name}: connected to the relay again`);
+      this.lastFrameAt = Date.now();
       this.connected = true;
       this.retry = 0;
       this.bridge.statusChanged();
     };
-    ws.onmessage = (ev) => this.onFrame(String(ev.data));
+    ws.onmessage = (ev) => {
+      if (this.ws !== ws) return;
+      this.lastFrameAt = Date.now();
+      this.onFrame(String(ev.data));
+    };
     ws.onerror = () => undefined;
     ws.onclose = (ev) => {
       if (this.ws !== ws) return;
       const wasOnline = this.connected;
       this.connected = this.phoneOnline = false;
       this.ws = null;
-      if (wasOnline) this.bridge.statusChanged();
+      if (wasOnline) {
+        log.info(`remote: ${this.device.name}: relay connection closed (${ev?.code ?? 'no code'})`);
+        this.bridge.statusChanged();
+      }
       if (ev?.code === 4001) {
         log.info(`remote: ${this.device.name} was unpaired on the relay`);
         return;

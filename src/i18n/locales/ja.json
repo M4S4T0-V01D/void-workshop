@@ -993,5 +993,7 @@
   "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Console の API キーで認証しました（ソース：{source}、プロバイダー：{provider}）。",
   "Project memory": "プロジェクトメモリー",
   "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "プロジェクトフォルダーまたはその上のフォルダーに MEMORY.txt(と隣に memory.db)があると、エージェントは開始前にそのプロジェクトについての記述を読み、タスクで覚えておくべき変更があったときに更新します。",
-  "Keep the project memory up to date": "プロジェクトメモリーを最新に保つ"
+  "Keep the project memory up to date": "プロジェクトメモリーを最新に保つ",
+  "Full Auto": "フルオート",
+  "{title}: in Auto, reads anywhere (images, logs, other projects) and work in {tmp} or other folders under home run without asking. Only critical things ask: system folders, dotfiles, deleting whole folders near the top of home, discarding git work, uploads, {curlSh}, {sudo}. Blocked things stay blocked. Applies to new sessions.": "{title}: Auto では、どこでも読み取り（画像、ログ、他のプロジェクト）、{tmp} やホーム内の他のフォルダでの作業を確認なしで実行します。確認するのは重要な操作だけ：システムフォルダ、ドットファイル、ホーム直下付近のフォルダ全体の削除、git 作業の破棄、アップロード、{curlSh}、{sudo}。ブロック対象はブロックされたままです。新しいセッションに適用されます。"
 }

@@ -993,5 +993,7 @@
   "Authenticated with your Console API key (source: {source}, provider: {provider}).": "已使用你的 Console API 密钥验证（来源：{source}，提供方：{provider}）。",
   "Project memory": "项目记忆",
   "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "如果项目文件夹或其上级文件夹中有 MEMORY.txt(旁边可有 memory.db),代理会在开始前读取其中关于该项目的内容,并在任务改变了值得记住的内容时更新它。",
-  "Keep the project memory up to date": "保持项目记忆为最新"
+  "Keep the project memory up to date": "保持项目记忆为最新",
+  "Full Auto": "完全自动",
+  "{title}: in Auto, reads anywhere (images, logs, other projects) and work in {tmp} or other folders under home run without asking. Only critical things ask: system folders, dotfiles, deleting whole folders near the top of home, discarding git work, uploads, {curlSh}, {sudo}. Blocked things stay blocked. Applies to new sessions.": "{title}：在 Auto 模式下，任意位置的读取（图片、日志、其他项目）以及在 {tmp} 或主目录下其他文件夹中的操作都无需询问。只有关键操作会询问：系统文件夹、点文件、删除主目录顶层附近的整个文件夹、丢弃 git 工作、上传、{curlSh}、{sudo}。被阻止的仍然被阻止。适用于新会话。"
 }

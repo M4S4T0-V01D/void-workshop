@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Server } from '../src/server.js';
 import { deriveKeys, open, parsePairingLink, seal, type PairKeys } from '../src/remoteCrypto.js';
 import type { SocketFactory, WebSocketLike } from '../src/remote.js';
@@ -48,7 +48,12 @@ describe('remote crypto', () => {
 /** A stand-in for the relay: records what the PC sends and lets the test play the phone. */
 class FakeRelay {
   sockets: Array<WebSocketLike & { sent: string[]; url: string; headers: Record<string, string> }> = [];
+  /** New connections hang (never open) while set. */
+  hold = false;
+  /** The relay stops answering pings while set (a dead link that never closed). */
+  silent = false;
   factory: SocketFactory = (url, headers) => {
+    const answers = () => !this.silent;
     const ws = {
       readyState: 0,
       sent: [] as string[],
@@ -56,6 +61,7 @@ class FakeRelay {
       headers,
       send(d: string) {
         this.sent.push(d);
+        if (d === '{"t":"ping"}' && answers()) queueMicrotask(() => ws.onmessage?.({ data: '{"t":"pong"}' }));
       },
       close() {
         this.readyState = 3;
@@ -66,10 +72,11 @@ class FakeRelay {
       onerror: null,
     } as WebSocketLike & { sent: string[]; url: string; headers: Record<string, string> };
     this.sockets.push(ws);
-    queueMicrotask(() => {
-      ws.readyState = 1;
-      ws.onopen?.({});
-    });
+    if (!this.hold)
+      queueMicrotask(() => {
+        ws.readyState = 1;
+        ws.onopen?.({});
+      });
     return ws;
   };
   get last() {
@@ -246,6 +253,38 @@ describe('remote bridge', () => {
     const later = relay.received(keys).slice(mark);
     expect(later.every((m) => m.msg.type === 'notify' && m.keep)).toBe(true);
     await server.shutdown();
+  });
+
+  it('reconnects when the relay link goes silent or a connection attempt hangs, without a close event', async () => {
+    const { relay, server } = await setup();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'Date'] });
+    try {
+      await server.handle('remote.setRelay', { url: 'wss://relay.example.dev' });
+      await vi.advanceTimersByTimeAsync(0);
+      const first = relay.last;
+      // Answered pings keep the link.
+      await vi.advanceTimersByTimeAsync(300_000);
+      expect(first.sent).toContain('{"t":"ping"}');
+      expect(relay.last).toBe(first);
+      // Silence: dropped and reopened.
+      relay.silent = true;
+      await vi.advanceTimersByTimeAsync(100_000);
+      relay.silent = false;
+      expect(first.readyState).toBe(3);
+      expect(relay.last).not.toBe(first);
+      expect((await server.handle('remote.status', {})) as object).toMatchObject({ devices: [{ connected: true }] });
+      // An attempt that never opens is abandoned and retried.
+      relay.hold = relay.silent = true;
+      const before = relay.sockets.length;
+      await vi.advanceTimersByTimeAsync(200_000);
+      expect(relay.sockets.length).toBeGreaterThanOrEqual(before + 2);
+      relay.hold = relay.silent = false;
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect((await server.handle('remote.status', {})) as object).toMatchObject({ devices: [{ connected: true }] });
+    } finally {
+      vi.useRealTimers();
+      await server.shutdown();
+    }
   });
 
   it('unpairs: stops the link and forgets the phone', async () => {

@@ -1053,5 +1053,7 @@
   "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Вход выполнен с вашим API-ключом Console (источник: {source}, провайдер: {provider}).",
   "Project memory": "Память проекта",
   "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "Если в папке проекта или в папке выше есть MEMORY.txt (и рядом memory.db), агент перед началом читает, что там сказано о проекте, и обновляет файл, когда задача меняет что-то, что стоит запомнить.",
-  "Keep the project memory up to date": "Поддерживать память проекта в актуальном состоянии"
+  "Keep the project memory up to date": "Поддерживать память проекта в актуальном состоянии",
+  "Full Auto": "Полный авто",
+  "{title}: in Auto, reads anywhere (images, logs, other projects) and work in {tmp} or other folders under home run without asking. Only critical things ask: system folders, dotfiles, deleting whole folders near the top of home, discarding git work, uploads, {curlSh}, {sudo}. Blocked things stay blocked. Applies to new sessions.": "{title}: в Auto чтение где угодно (изображения, логи, другие проекты) и работа в {tmp} или других папках в домашнем каталоге выполняются без вопросов. Спрашивается только критичное: системные папки, dot-файлы, удаление целых папок у верха домашнего каталога, отмена работы в git, выгрузки, {curlSh}, {sudo}. Заблокированное остаётся заблокированным. Применяется к новым сеансам."
 }

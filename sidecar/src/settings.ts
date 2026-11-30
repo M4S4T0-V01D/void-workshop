@@ -213,6 +213,12 @@ export const SettingsSchema = z.object({
   fullAccess: z.boolean(),
   /** With full access in Auto, pushes and releases (gh, git push, wrangler, release scripts) run without asking too. */
   autoPublish: z.boolean(),
+  /**
+   * Full Auto (full access in Auto only): reads anywhere and work in temp folders and other folders under home run
+   * without asking; only critical things ask (system paths, home's top level and dotfiles, discarding git work,
+   * uploads, sudo-like tools, sensitive files). Hard blocks stay.
+   */
+  fullAuto: z.boolean(),
   commandTimeoutSec: z.number().int().min(5).max(3600),
   commandOutputLimitKb: z.number().int().min(16).max(4096),
   /** Interface language code (one of the bundled translations, see src/i18n); empty follows the system language. */
@@ -281,6 +287,7 @@ export const DEFAULT_SETTINGS: Settings = {
   gradleBuilds: false,
   fullAccess: false,
   autoPublish: true,
+  fullAuto: false,
   commandTimeoutSec: 600,
   commandOutputLimitKb: 512,
   language: '',

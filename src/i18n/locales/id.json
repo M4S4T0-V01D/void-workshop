@@ -993,5 +993,7 @@
   "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Diautentikasi dengan kunci API Console Anda (sumber: {source}, penyedia: {provider}).",
   "Project memory": "Memori proyek",
   "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "Jika folder proyek atau folder di atasnya memiliki MEMORY.txt (dan memory.db di sebelahnya), agen membaca isinya tentang proyek sebelum mulai dan memperbaruinya saat tugas mengubah sesuatu yang patut diingat.",
-  "Keep the project memory up to date": "Selalu perbarui memori proyek"
+  "Keep the project memory up to date": "Selalu perbarui memori proyek",
+  "Full Auto": "Auto Penuh",
+  "{title}: in Auto, reads anywhere (images, logs, other projects) and work in {tmp} or other folders under home run without asking. Only critical things ask: system folders, dotfiles, deleting whole folders near the top of home, discarding git work, uploads, {curlSh}, {sudo}. Blocked things stay blocked. Applies to new sessions.": "{title}: di Auto, membaca di mana saja (gambar, log, proyek lain) dan bekerja di {tmp} atau folder lain di home berjalan tanpa bertanya. Hanya hal kritis yang bertanya: folder sistem, dotfile, menghapus seluruh folder di dekat puncak home, membuang pekerjaan git, unggahan, {curlSh}, {sudo}. Yang diblokir tetap diblokir. Berlaku untuk sesi baru."
 }

@@ -993,5 +993,7 @@
   "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Console API anahtarınla kimlik doğrulandı (kaynak: {source}, sağlayıcı: {provider}).",
   "Project memory": "Proje belleği",
   "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "Proje klasöründe veya üstündeki bir klasörde MEMORY.txt (ve yanında memory.db) varsa, ajan başlamadan önce proje hakkında yazılanları okur ve görev hatırlanmaya değer bir şeyi değiştirdiğinde onu günceller.",
-  "Keep the project memory up to date": "Proje belleğini güncel tut"
+  "Keep the project memory up to date": "Proje belleğini güncel tut",
+  "Full Auto": "Tam Otomatik",
+  "{title}: in Auto, reads anywhere (images, logs, other projects) and work in {tmp} or other folders under home run without asking. Only critical things ask: system folders, dotfiles, deleting whole folders near the top of home, discarding git work, uploads, {curlSh}, {sudo}. Blocked things stay blocked. Applies to new sessions.": "{title}: Auto modunda her yerden okuma (görseller, günlükler, diğer projeler) ve {tmp} ya da ev dizinindeki diğer klasörlerde çalışma sormadan yapılır. Yalnızca kritik işlemler sorulur: sistem klasörleri, nokta dosyaları, ev dizininin üst kısmındaki klasörlerin tamamen silinmesi, git çalışmasının atılması, yüklemeler, {curlSh}, {sudo}. Engellenenler engelli kalır. Yeni oturumlara uygulanır."
 }

@@ -23,7 +23,7 @@ import { APP_VERSION } from './config.js';
 import type { Store, TaskRow, TaskState } from './db.js';
 import { ACTIVE_STATES } from './db.js';
 import { PathPolicy, homeSecretPaths, isWithin } from './paths.js';
-import { assessCommand, PUBLISH_SANDBOX_EXCLUSIONS, type CommandAssessment } from './commandPolicy.js';
+import { assessCommand, routineOutsidePath, PUBLISH_SANDBOX_EXCLUSIONS, type CommandAssessment } from './commandPolicy.js';
 import { applyEdit, EditApplyError, fileHash, PreimageStore, unifiedDiff } from './files.js';
 import { checkBudget, CostTracker } from './budget.js';
 import { ImageStore, imageMediaType, UPLOADS, type SavedImage } from './images.js';
@@ -1240,7 +1240,7 @@ export class TaskSession {
     }
     const summary = `${current === null ? 'Create' : 'Modify'} ${rel}`;
     // Sensitive files, and files outside the project (full access), always ask, whatever the mode.
-    const coveredByAuto = !d.sensitive && !d.outside;
+    const coveredByAuto = !d.sensitive && (!d.outside || (this.fullAuto && routineOutsidePath(d.real, os.homedir())));
     const decision =
       (this.mode === 'auto-edit' || this.mode === 'auto') && coveredByAuto
         ? this.autoApproved('file-change', summary)
@@ -1343,7 +1343,13 @@ export class TaskSession {
       allowPublish: this.settings.allowPublishCommands,
       fullAccess: this.settings.fullAccess,
       admin: !!this.admin,
+      fullAuto: this.fullAuto,
     });
+  }
+
+  /** Full Auto: full access in Auto with the setting on; only critical things ask. */
+  private get fullAuto(): boolean {
+    return this.mode === 'auto' && this.settings.fullAccess && this.settings.fullAuto;
   }
 
   private autoApproved(kind: ApprovalRequest['kind'], summary: string): ApprovalDecision {
@@ -1355,6 +1361,11 @@ export class TaskSession {
   private async approveRead(tool: string, input: Record<string, unknown>, signal: AbortSignal): Promise<PermissionResult> {
     const target = String((tool === 'Read' ? input.file_path : input.path) ?? input.pattern ?? '');
     const d = target ? this.policy.check(target, 'read') : null;
+    // The policy already denied protected places; in Full Auto only sensitive files (or unknown targets) still ask.
+    if (this.fullAuto && d?.allowed && !d.sensitive) {
+      this.autoApproved('read', `${tool} ${this.policy.rel(d.real)}`);
+      return { behavior: 'allow', updatedInput: input };
+    }
     const decision = await this.mgr.requestApproval(
       {
         taskId: this.id,

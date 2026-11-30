@@ -993,5 +993,7 @@
   "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Console API 키로 인증했습니다(출처: {source}, 제공자: {provider}).",
   "Project memory": "프로젝트 메모리",
   "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "프로젝트 폴더나 그 위 폴더에 MEMORY.txt(와 옆에 memory.db)가 있으면, 에이전트는 시작하기 전에 프로젝트에 대한 내용을 읽고 작업이 기억할 만한 것을 바꾸면 업데이트합니다.",
-  "Keep the project memory up to date": "프로젝트 메모리를 최신으로 유지"
+  "Keep the project memory up to date": "프로젝트 메모리를 최신으로 유지",
+  "Full Auto": "완전 자동",
+  "{title}: in Auto, reads anywhere (images, logs, other projects) and work in {tmp} or other folders under home run without asking. Only critical things ask: system folders, dotfiles, deleting whole folders near the top of home, discarding git work, uploads, {curlSh}, {sudo}. Blocked things stay blocked. Applies to new sessions.": "{title}: Auto에서 어디서나 읽기(이미지, 로그, 다른 프로젝트)와 {tmp} 또는 홈의 다른 폴더에서의 작업이 묻지 않고 실행됩니다. 중요한 작업만 묻습니다: 시스템 폴더, 닷파일, 홈 상단 근처의 폴더 전체 삭제, git 작업 폐기, 업로드, {curlSh}, {sudo}. 차단된 것은 계속 차단됩니다. 새 세션에 적용됩니다."
 }

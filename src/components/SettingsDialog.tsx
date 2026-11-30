@@ -717,6 +717,20 @@ function SafetySection({ settings, save, sandbox }: { settings: Settings; save: 
               )}
             </span>
           </label>
+          <label className="check">
+            <input type="checkbox" checked={settings.fullAuto} onChange={(e) => void save({ fullAuto: e.target.checked })} />
+            <span>
+              {tx(
+                '{title}: in Auto, reads anywhere (images, logs, other projects) and work in {tmp} or other folders under home run without asking. Only critical things ask: system folders, dotfiles, deleting whole folders near the top of home, discarding git work, uploads, {curlSh}, {sudo}. Blocked things stay blocked. Applies to new sessions.',
+                {
+                  title: <strong>{t('Full Auto')}</strong>,
+                  tmp: <code>/tmp</code>,
+                  curlSh: <code>curl | sh</code>,
+                  sudo: <code>sudo</code>,
+                },
+              )}
+            </span>
+          </label>
           <Callout tone="warn">
             {t('Commands run with your full user permissions. The sandbox and publish options below are ignored while this is on.')}
           </Callout>

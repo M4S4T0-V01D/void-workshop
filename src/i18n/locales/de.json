@@ -1029,5 +1029,7 @@
   "Authenticated with your Console API key (source: {source}, provider: {provider}).": "Mit deinem Console-API-Schlüssel angemeldet (Quelle: {source}, Anbieter: {provider}).",
   "Project memory": "Projektgedächtnis",
   "When the project folder or a folder above it has a MEMORY.txt (and a memory.db next to it), the agent reads what it says about the project before starting and updates it when the task changes something worth remembering.": "Wenn der Projektordner oder ein Ordner darüber eine MEMORY.txt (und daneben eine memory.db) enthält, liest der Agent vor dem Start, was darin über das Projekt steht, und aktualisiert sie, wenn die Aufgabe etwas Merkenswertes ändert.",
-  "Keep the project memory up to date": "Projektgedächtnis aktuell halten"
+  "Keep the project memory up to date": "Projektgedächtnis aktuell halten",
+  "Full Auto": "Voll-Auto",
+  "{title}: in Auto, reads anywhere (images, logs, other projects) and work in {tmp} or other folders under home run without asking. Only critical things ask: system folders, dotfiles, deleting whole folders near the top of home, discarding git work, uploads, {curlSh}, {sudo}. Blocked things stay blocked. Applies to new sessions.": "{title}: In Auto laufen Lesezugriffe überall (Bilder, Logs, andere Projekte) und Arbeit in {tmp} oder anderen Ordnern unter Home ohne Nachfrage. Nur Kritisches fragt: Systemordner, Dotfiles, Löschen ganzer Ordner weit oben in Home, Verwerfen von Git-Arbeit, Uploads, {curlSh}, {sudo}. Blockiertes bleibt blockiert. Gilt für neue Sitzungen."
 }

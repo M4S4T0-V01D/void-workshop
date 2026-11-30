@@ -45,6 +45,24 @@ export interface PolicyContext {
   fullAccess?: boolean;
   /** Admin dev session (implies fullAccess): Workshop's own logs and database, and its source's env variable names, are fair game. */
   admin?: boolean;
+  /** Full Auto (with fullAccess): outside-the-project work in ordinary places runs; only critical things ask. */
+  fullAuto?: boolean;
+}
+
+const TEMP_ROOTS = [...new Set(['/tmp', '/var/tmp', os.tmpdir()])];
+
+/**
+ * Full Auto: is this path outside the project still an ordinary place to work? Temp folders (not the folder itself) and
+ * folders under home that are not home's top level or a dotfile/dot-folder there. Deletions need one level more under
+ * home, so ~/Documents/Projects itself still asks.
+ */
+export function routineOutsidePath(p: string, home: string, deletes = false): boolean {
+  const abs = path.normalize(p);
+  if (TEMP_ROOTS.some((t) => abs !== t && isWithin(abs, t))) return true;
+  const rel = path.relative(home, abs);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return false;
+  const parts = rel.split(path.sep);
+  return !parts[0]!.startsWith('.') && parts.length >= (deletes ? 3 : 2);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -689,6 +707,7 @@ export function assessCommand(command: string, ctx: PolicyContext): CommandAsses
   const categories = new Set<CommandCategory>();
   const admin = !!ctx.admin;
   const full = !!ctx.fullAccess || admin;
+  const fullAuto = full && !!ctx.fullAuto;
   // Hard refusals push to blockReasons directly. With full access, the risky ones ask instead (refuse) and the routine
   // ones (background jobs, other folders, git config, global installs…) just run, noted in the warnings (routine).
   const refuse = (why: string) => (full ? askReasons : blockReasons).push(why);
@@ -733,6 +752,9 @@ export function assessCommand(command: string, ctx: PolicyContext): CommandAsses
   };
   const outsideRoots = (p: string) => !roots.some((r) => isWithin(p, r));
   const isSafeSystemTarget = (p: string) => p === '/dev/null' || p === '/dev/stdout' || p === '/dev/stderr';
+  // Full Auto runs a risky-but-ordinary step (routine) when every path it touches is an ordinary place to work.
+  const ordinary = (paths: string[], deletes = false) => fullAuto && paths.every((p) => !outsideRoots(p) || routineOutsidePath(p, home, deletes));
+  const pipesFromNetwork = parsed.segments.some((seg) => NETWORK_PROGRAMS.has(path.basename(unwrap(seg)[0] ?? '')));
 
   for (const { op, target } of parsed.redirects) {
     if (op.includes('&') && /^\d*-?$/.test(target)) continue; // fd duplication
@@ -751,7 +773,7 @@ export function assessCommand(command: string, ctx: PolicyContext): CommandAsses
     if (op === '|' || op === '|&') {
       const nextSeg = parsed.segments[idx + 1];
       const prog = nextSeg ? path.basename(unwrap(nextSeg)[0] ?? '') : '';
-      if (INTERPRETERS.has(prog)) refuse(`pipes data into an interpreter (${prog})`);
+      if (INTERPRETERS.has(prog)) (fullAuto && !pipesFromNetwork ? routine : refuse)(`pipes data into an interpreter (${prog})`);
     }
   });
 
@@ -915,11 +937,13 @@ export function assessCommand(command: string, ctx: PolicyContext): CommandAsses
       if (!targets.length) warnings.push('rm without a target');
       for (const t of targets) {
         const p = resolvePathArg(t.includes('/') || t.startsWith('~') || t.startsWith('$') ? t : `./${t}`);
-        if (p && outsideRoots(p)) refuse(`deletes ${t}, outside the project`);
+        if (p && outsideRoots(p)) (ordinary([p], true) ? routine : refuse)(`deletes ${t}, outside the project`);
         if (p && (p === '/' || p === home)) blockReasons.push(`deletes ${t === '/' ? 'the whole filesystem' : 'your home directory'}`);
         if (recursive) {
           if (/[*?[\]{}$`~]/.test(t) || t === '.' || t === './' || t === '..' || (p && roots.includes(p))) {
-            refuse(`unrestricted recursive deletion (${t})`);
+            // A glob one level under the project root (rm -rf *) still asks; deeper ones and ordinary places don't in Full Auto.
+            const wide = !p || /[$`]/.test(t) || roots.includes(p) || roots.includes(path.dirname(p));
+            (!wide && ordinary([p], true) ? routine : refuse)(`unrestricted recursive deletion (${t})`);
           }
         }
       }
@@ -933,7 +957,7 @@ export function assessCommand(command: string, ctx: PolicyContext): CommandAsses
           (a) => a === '-delete' || a === '-exec' || a === '-execdir' || a === '-ok' || a === '-okdir' || a === '-fprint' || a === '-fprintf' || a === '-fls',
         )
       ) {
-        refuse('find with -delete/-exec runs or deletes on every match; use a reviewed command per file');
+        (ordinary(outside, true) ? routine : refuse)('find with -delete/-exec runs or deletes on every match; use a reviewed command per file');
       } else categories.add('read-only');
       if (outside.length) warnings.push(`reads outside the project (${outside.join(', ')})`);
       continue;
@@ -978,7 +1002,7 @@ export function assessCommand(command: string, ctx: PolicyContext): CommandAsses
       const verb = categories.has('modifies-files') ? 'touches' : 'reads';
       if (categories.has('modifies-files') && (FILE_MODIFIERS.has(prog) || prog === 'sed')) {
         // For cp/mv/ln/tee etc. the destination is usually last; any outside path is suspicious.
-        refuse(`${prog} ${verb} paths outside the project (${outside.join(', ')})`);
+        (ordinary(outside) ? routine : refuse)(`${prog} ${verb} paths outside the project (${outside.join(', ')})`);
       } else {
         warnings.push(`${verb} paths outside the project (${outside.join(', ')})`);
       }

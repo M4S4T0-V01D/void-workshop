@@ -200,6 +200,7 @@ export interface Settings {
   gradleBuilds: boolean;
   fullAccess: boolean;
   autoPublish: boolean;
+  fullAuto: boolean;
   commandTimeoutSec: number;
   commandOutputLimitKb: number;
   /** Interface language; empty follows the system language. */
