@@ -37,6 +37,8 @@ export interface Task {
 }
 
 export type ProfileGroup = 'work' | 'quality' | 'platform' | 'style';
+export type SavedPrompt = { name: string; text: string };
+
 export type PromptSection = 'workflow' | 'efficiency';
 
 export interface Profile {
@@ -255,6 +257,8 @@ export interface Settings {
   defaultProfile: string;
   /** The user's versions of the editable prompt sections; null = the default. */
   promptOverrides: Record<PromptSection, string | null>;
+  /** /name in the composer puts the text in. */
+  savedPrompts: SavedPrompt[];
   fastMode: boolean;
   sendQueuedTogether: boolean;
   runInBackground: boolean;

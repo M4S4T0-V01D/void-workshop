@@ -81,3 +81,15 @@ describe('ui settings', () => {
     expect(ThemeSchema.safeParse({ ...base, colors, syntax: { keyword: 'red; background:url(x)' } }).success).toBe(false);
   });
 });
+
+describe('saved prompts', () => {
+  it('ships defaults and checks names', () => {
+    expect(DEFAULT_SETTINGS.savedPrompts.map((p) => p.name)).toContain('review');
+    expect(mergeSettings({}, { savedPrompts: [{ name: 'fix-it_2', text: 'Fix it.' }] }).savedPrompts).toHaveLength(1);
+    expect(() => mergeSettings({}, { savedPrompts: [{ name: 'Bad Name', text: 'x' }] })).toThrow();
+    expect(() => mergeSettings({}, { savedPrompts: [{ name: 'a', text: '' }] })).toThrow();
+    expect(() => mergeSettings({}, { savedPrompts: [{ name: 'a', text: 'x' }, { name: 'a', text: 'y' }] })).toThrow();
+    // A broken stored list only resets itself.
+    expect(mergeSettings({ savedPrompts: [{ name: '!', text: 'x' }] }).savedPrompts).toEqual(DEFAULT_SETTINGS.savedPrompts);
+  });
+});

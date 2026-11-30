@@ -1158,5 +1158,13 @@
   "Ways of working": "أساليب العمل",
   "Quality": "الجودة",
   "Platforms and languages": "المنصات واللغات",
-  "Style": "الأسلوب"
+  "Style": "الأسلوب",
+  "Saved prompts": "الموجّهات المحفوظة",
+  "No saved prompt starts with that. Manage them in Settings → Instructions & profiles.": "لا يوجد موجّه محفوظ يبدأ بهذا. أدرها من الإعدادات ← التعليمات والملفات.",
+  "Saved prompts (type / in the box)": "الموجّهات المحفوظة (اكتب / في المربع)",
+  "No saved prompts yet.": "لا توجد موجّهات محفوظة بعد.",
+  "Manage saved prompts…": "إدارة الموجّهات المحفوظة…",
+  "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "موجّهات تستخدمها مرارًا. اكتب / في المربع لاختيار واحد؛ ويعرضها VOID Portal كشرائح.",
+  "New saved prompt": "موجّه محفوظ جديد",
+  "Name (what you type after the /)": "الاسم (ما تكتبه بعد /)"
 }

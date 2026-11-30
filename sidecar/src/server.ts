@@ -683,6 +683,7 @@ export class Server implements RemoteHost {
         // For the phone, whose state snapshot leaves the long settings out.
         customInstructions: settings.customInstructions,
         defaultProfile: settings.defaultProfile,
+        savedPrompts: settings.savedPrompts,
       };
     },
     'prompt.preview': async (p) => {

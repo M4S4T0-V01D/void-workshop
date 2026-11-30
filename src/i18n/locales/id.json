@@ -1074,5 +1074,13 @@
   "Ways of working": "Cara kerja",
   "Quality": "Kualitas",
   "Platforms and languages": "Platform dan bahasa",
-  "Style": "Gaya"
+  "Style": "Gaya",
+  "Saved prompts": "Prompt tersimpan",
+  "No saved prompt starts with that. Manage them in Settings → Instructions & profiles.": "Tidak ada prompt tersimpan yang diawali begitu. Kelola di Pengaturan → Instruksi & profil.",
+  "Saved prompts (type / in the box)": "Prompt tersimpan (ketik / di kotak)",
+  "No saved prompts yet.": "Belum ada prompt tersimpan.",
+  "Manage saved prompts…": "Kelola prompt tersimpan…",
+  "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "Prompt yang Anda pakai berulang kali. Ketik / di kotak untuk memilih; VOID Portal menampilkannya sebagai chip.",
+  "New saved prompt": "Prompt tersimpan baru",
+  "Name (what you type after the /)": "Nama (yang Anda ketik setelah /)"
 }

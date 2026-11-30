@@ -24,6 +24,16 @@ class PortalFeaturesTest {
     }
 
     @Test
+    fun pcSavedPromptsGetWorkshopStyleNamesAndRoundTrip() {
+        assertEquals("run-the-tests", Snippets.slug("Run the tests and fix what fails.", emptyList()))
+        assertEquals("review-2", Snippets.slug("Review!", listOf("review")))
+        assertEquals("prompt", Snippets.slug("¿?", emptyList()))
+        val list = listOf(PcPrompt("go", "Keep going."), PcPrompt("x", "a\n\"b\""))
+        assertEquals(list, Snippets.decodePc(Snippets.encodePc(list)))
+        assertNull(Snippets.decodePc(null))
+    }
+
+    @Test
     fun snippetsGoToTheFrontWithoutDuplicatesAndSurviveARoundTrip() {
         var list = Snippets.add(listOf("a", "b"), "  b ")
         assertEquals(listOf("b", "a"), list)

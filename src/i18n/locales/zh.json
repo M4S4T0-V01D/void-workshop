@@ -1074,5 +1074,13 @@
   "Ways of working": "工作方式",
   "Quality": "质量",
   "Platforms and languages": "平台与语言",
-  "Style": "风格"
+  "Style": "风格",
+  "Saved prompts": "已保存的提示",
+  "No saved prompt starts with that. Manage them in Settings → Instructions & profiles.": "没有以此开头的已保存提示。请在 设置 → 指令与配置 中管理。",
+  "Saved prompts (type / in the box)": "已保存的提示(在输入框中输入 /)",
+  "No saved prompts yet.": "还没有已保存的提示。",
+  "Manage saved prompts…": "管理已保存的提示…",
+  "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "反复使用的提示。在输入框中输入 / 来选择;VOID Portal 会将它们显示为标签。",
+  "New saved prompt": "新建已保存提示",
+  "Name (what you type after the /)": "名称(在 / 后输入的内容)"
 }

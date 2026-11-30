@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Eye, EyeOff, Lock, Pencil, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { call, errorText } from '../../api';
-import type { ListedProfile, ModelEntry, Profile, ProfileGroup, Project, ProjectPrompt, PromptInfo, PromptSection as Section, Settings } from '../../types';
+import type { ListedProfile, ModelEntry, Profile, ProfileGroup, Project, ProjectPrompt, PromptInfo, PromptSection as Section, SavedPrompt, Settings } from '../../types';
 import { GROUP_LABEL, PROFILE_GROUPS, listProfiles, profileId, profileName } from '../../profiles';
 import { msg, t } from '../../i18n';
 
@@ -54,6 +54,7 @@ export function PromptSettings({
       <GlobalInstructions settings={settings} save={save} />
       {project && <ProjectInstructions project={project} profiles={profiles} builtins={info.builtins} toast={toast} />}
       <Profiles info={info} profiles={profiles} settings={settings} save={save} models={models} />
+      <SavedPrompts settings={settings} save={save} />
       <BuiltinRules info={info} settings={settings} save={save} />
       <Preview project={project} profiles={profiles} builtins={info.builtins} settings={settings} toast={toast} />
     </>
@@ -437,6 +438,88 @@ function Preview({
           {text !== null && <pre className="prompt-text">{text}</pre>}
         </>
       )}
+    </>
+  );
+}
+
+/** A name for a saved prompt: lowercase words joined by dashes, unique among the others. */
+export function promptName(raw: string, taken: string[]): string {
+  const base = raw.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^[-_]+|-+$/g, '').slice(0, 36) || 'prompt';
+  let name = base;
+  for (let i = 2; taken.includes(name); i++) name = `${base}-${i}`;
+  return name;
+}
+
+function SavedPrompts({ settings, save }: { settings: Settings; save: Save }) {
+  const [draft, setDraft] = useState<{ was: string | null; prompt: SavedPrompt } | null>(null);
+  const list = settings.savedPrompts;
+  const store = async () => {
+    if (!draft || !draft.prompt.text.trim()) return;
+    const others = list.filter((p) => p.name !== draft.was).map((p) => p.name);
+    const next = { name: promptName(draft.prompt.name, others), text: draft.prompt.text.trim() };
+    await save({ savedPrompts: draft.was === null ? [...list, next] : list.map((p) => (p.name === draft.was ? next : p)) });
+    setDraft(null);
+  };
+  return (
+    <>
+      <h4>{t('Saved prompts')}</h4>
+      <p>{t('Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.')}</p>
+      <div className="row">
+        <button className="btn" disabled={list.length >= 100} onClick={() => setDraft({ was: null, prompt: { name: '', text: '' } })}>
+          <Plus size={14} /> {t('New saved prompt')}
+        </button>
+      </div>
+      {draft && (
+        <div className="profile-editor">
+          <label className="field">
+            {t('Name (what you type after the /)')}
+            <input
+              className="input mono"
+              maxLength={40}
+              placeholder="review"
+              value={draft.prompt.name}
+              onChange={(e) => setDraft({ ...draft, prompt: { ...draft.prompt, name: e.target.value } })}
+            />
+          </label>
+          <label className="field">
+            {t('Text')}
+            <textarea
+              className="textarea"
+              rows={4}
+              maxLength={4000}
+              value={draft.prompt.text}
+              onChange={(e) => setDraft({ ...draft, prompt: { ...draft.prompt, text: e.target.value } })}
+            />
+          </label>
+          <div className="row">
+            <button className="btn primary" disabled={!draft.prompt.text.trim()} onClick={() => void store()}>
+              {t('Save')}
+            </button>
+            <button className="btn" onClick={() => setDraft(null)}>
+              {t('Cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+      {list.map((p) => (
+        <div key={p.name} className="profile-row">
+          <div className="grow">
+            <div className="profile-name mono">/{p.name}</div>
+            <div className="profile-text muted">{p.text.split('\n')[0]}</div>
+          </div>
+          <button className="btn small ghost" title={t('Edit')} aria-label={t('Edit')} onClick={() => setDraft({ was: p.name, prompt: p })}>
+            <Pencil size={13} />
+          </button>
+          <button
+            className="btn small ghost"
+            title={t('Delete')}
+            aria-label={t('Delete')}
+            onClick={() => void save({ savedPrompts: list.filter((x) => x.name !== p.name) })}
+          >
+            <Trash2 size={13} />
+          </button>
+        </div>
+      ))}
     </>
   );
 }

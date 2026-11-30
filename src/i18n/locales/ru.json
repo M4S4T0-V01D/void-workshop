@@ -1134,5 +1134,13 @@
   "Ways of working": "Способы работы",
   "Quality": "Качество",
   "Platforms and languages": "Платформы и языки",
-  "Style": "Стиль"
+  "Style": "Стиль",
+  "Saved prompts": "Сохранённые промпты",
+  "No saved prompt starts with that. Manage them in Settings → Instructions & profiles.": "Нет сохранённого промпта с таким началом. Управляйте ими в Настройки → Инструкции и профили.",
+  "Saved prompts (type / in the box)": "Сохранённые промпты (введите / в поле)",
+  "No saved prompts yet.": "Сохранённых промптов пока нет.",
+  "Manage saved prompts…": "Управлять сохранёнными промптами…",
+  "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "Промпты, которые вы используете снова и снова. Введите / в поле, чтобы выбрать; VOID Portal показывает их как чипы.",
+  "New saved prompt": "Новый сохранённый промпт",
+  "Name (what you type after the /)": "Имя (то, что вводится после /)"
 }

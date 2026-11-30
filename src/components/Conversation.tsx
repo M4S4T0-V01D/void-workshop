@@ -640,6 +640,7 @@ export function Conversation({
           onManageModels={() => onOpenSettings('model')}
           account={account}
           profile={profilePick}
+          saved={{ items: init.settings.savedPrompts, onManage: () => onOpenSettings('prompts') }}
           tuning={
             anthropic
               ? {

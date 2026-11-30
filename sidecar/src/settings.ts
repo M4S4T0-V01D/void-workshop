@@ -180,6 +180,23 @@ export const TOKEN_SAVER_CONTEXT = 120_000;
 /** Characters of a shell command's output the agent keeps in its context (the runtime's BASH_MAX_OUTPUT_LENGTH). */
 export const COMMAND_OUTPUT_CHARS = { normal: 30_000, saver: 12_000 };
 
+export const MAX_SAVED_PROMPTS = 100;
+/** A saved prompt: `name` is what follows the slash in the composer. */
+export const SavedPromptSchema = z.object({
+  name: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9_-]{0,39}$/, 'A name uses lowercase letters, digits, - and _ (up to 40).'),
+  text: z.string().min(1).max(4000),
+});
+export type SavedPrompt = z.infer<typeof SavedPromptSchema>;
+export const DEFAULT_SAVED_PROMPTS: SavedPrompt[] = [
+  { name: 'test', text: 'Run the tests and fix what fails.' },
+  { name: 'explain', text: 'Explain what you changed and why.' },
+  { name: 'commit', text: 'Commit this with a clear message.' },
+  { name: 'go', text: 'Keep going.' },
+  { name: 'review', text: 'Review this for bugs and edge cases.' },
+];
+
 export const SettingsSchema = z.object({
   provider: z.enum(PROVIDERS),
   anthropicAuth: z.enum(ANTHROPIC_AUTHS),
@@ -256,6 +273,11 @@ export const SettingsSchema = z.object({
   defaultProfile: z.string().max(64),
   /** The user's text for Workshop's editable prompt sections; null = the built-in text. Security and authorship stay fixed. */
   promptOverrides: z.object({ workflow: z.string().max(20_000).nullable(), efficiency: z.string().max(20_000).nullable() }),
+  /** Prompts used again and again: /name in the composer puts the text in; the phone shows them as chips. */
+  savedPrompts: z
+    .array(SavedPromptSchema)
+    .max(MAX_SAVED_PROMPTS)
+    .refine((list) => new Set(list.map((p) => p.name)).size === list.length, 'Each saved prompt needs its own name.'),
   /** Anthropic fast mode: faster output at a higher price (uses extra usage on a Claude plan). */
   fastMode: z.boolean(),
   /** Messages queued while the agent works go out as one message when the turn ends (one request instead of several). */
@@ -318,6 +340,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hiddenProfiles: [],
   defaultProfile: '',
   promptOverrides: { workflow: null, efficiency: null },
+  savedPrompts: DEFAULT_SAVED_PROMPTS,
   fastMode: false,
   sendQueuedTogether: true,
   runInBackground: false,

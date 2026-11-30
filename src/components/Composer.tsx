@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowUp,
+  BookMarked,
   Brain,
   Check,
   ChevronUp,
@@ -19,7 +20,7 @@ import {
   Zap,
   X,
 } from 'lucide-react';
-import type { AgentMode, AnthropicAuth, ContextInfo, Effort, ListedProfile, ModelEntry, Profile } from '../types';
+import type { AgentMode, AnthropicAuth, ContextInfo, Effort, ListedProfile, ModelEntry, Profile, SavedPrompt } from '../types';
 import { GROUP_LABEL, PROFILE_GROUPS, profileName } from '../profiles';
 import { formatTokens } from './common';
 import { MODE_LABEL } from '../timeline';
@@ -62,6 +63,20 @@ export interface ProfilePick {
   builtins: Profile[];
   onChange: (id: string | undefined) => void;
   onManage: () => void;
+}
+
+/** Saved prompts: /name in the box (or the pill) puts one in. */
+export interface SavedPrompts {
+  items: SavedPrompt[];
+  onManage: () => void;
+}
+
+/** The saved prompts a lone "/word" in the box matches, or null when the box holds something else. */
+export function slashMatches(text: string, items: SavedPrompt[]): SavedPrompt[] | null {
+  const m = /^\/([a-z0-9_-]*)$/i.exec(text);
+  if (!m) return null;
+  const q = m[1]!.toLowerCase();
+  return items.filter((p) => p.name.startsWith(q)).concat(items.filter((p) => !p.name.startsWith(q) && p.name.includes(q)));
 }
 
 /** Effort and fast mode (Anthropic only); both apply to a running session immediately. */
@@ -130,6 +145,7 @@ export function Composer({
   onManageModels,
   account,
   profile,
+  saved,
   tuning,
   context,
   onCompact,
@@ -150,6 +166,7 @@ export function Composer({
   account: AccountSwitch | null;
   /** Shown for a new task only. */
   profile: ProfilePick | null;
+  saved: SavedPrompts | null;
   tuning: Tuning | null;
   context: ContextInfo | null;
   /** Set when compacting is possible right now. */
@@ -170,6 +187,16 @@ export function Composer({
   const area = useRef<HTMLTextAreaElement>(null);
   const nextKey = useRef(0);
   const uploading = pictures.some((p) => !p.imageId && !p.error);
+  const [slashAt, setSlashAt] = useState(0);
+  const [slashClosed, setSlashClosed] = useState(false);
+  const slash = saved && !slashClosed ? slashMatches(text, saved.items) : null;
+
+  /** Put a saved prompt in: it replaces a "/word", otherwise it goes after the text. */
+  const insert = (p: SavedPrompt) => {
+    setText((cur) => (/^\/[a-z0-9_-]*$/i.test(cur) || !cur.trim() ? p.text : `${cur.trimEnd()}\n\n${p.text}`));
+    setSlashAt(0);
+    area.current?.focus();
+  };
 
   const dropPicture = (key: number) =>
     setPictures((ps) => {
@@ -249,6 +276,24 @@ export function Composer({
           ))}
         </div>
       )}
+      {slash && (
+        <div className="slash-menu" role="listbox" aria-label={t('Saved prompts')}>
+          {slash.length === 0 && <div className="sub pad">{t('No saved prompt starts with that. Manage them in Settings → Instructions & profiles.')}</div>}
+          {slash.map((p, i) => (
+            <button
+              key={p.name}
+              role="option"
+              aria-selected={i === Math.min(slashAt, slash.length - 1)}
+              className={i === Math.min(slashAt, slash.length - 1) ? 'selected' : ''}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => insert(p)}
+            >
+              <span className="mono">/{p.name}</span>
+              <span className="sub">{p.text.split('\n')[0]}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <textarea
         ref={area}
         className="composer-input"
@@ -257,7 +302,11 @@ export function Composer({
         value={text}
         disabled={busy}
         autoFocus
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          setSlashAt(0);
+          setSlashClosed(false);
+        }}
         onPaste={(e) => {
           const files = [...e.clipboardData.files].filter(isPicture);
           if (!files.length) return;
@@ -265,6 +314,24 @@ export function Composer({
           addPictures(files);
         }}
         onKeyDown={(e) => {
+          if (slash?.length) {
+            const pick = slash[Math.min(slashAt, slash.length - 1)]!;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              setSlashAt((i) => (Math.min(i, slash.length - 1) + (e.key === 'ArrowDown' ? 1 : slash.length - 1)) % slash.length);
+              return;
+            }
+            if ((e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) || (e.key === 'Tab' && !e.shiftKey)) {
+              e.preventDefault();
+              insert(pick);
+              return;
+            }
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              setSlashClosed(true);
+              return;
+            }
+          }
           if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             void submit();
@@ -344,6 +411,38 @@ export function Composer({
           )}
         </Dropdown>
         {profile && <ProfileDropdown pick={profile} />}
+        {saved && (
+          <Dropdown title={t('Saved prompts (type / in the box)')} trigger={<BookMarked size={13} />}>
+            {(close) => (
+              <>
+                {saved.items.length === 0 && <div className="sub pad">{t('No saved prompts yet.')}</div>}
+                {saved.items.map((p) => (
+                  <button
+                    key={p.name}
+                    onClick={() => {
+                      close();
+                      insert(p);
+                    }}
+                  >
+                    <span className="grow">
+                      <span className="label mono">/{p.name}</span>
+                      <span className="sub">{p.text.split('\n')[0]}</span>
+                    </span>
+                  </button>
+                ))}
+                <button
+                  className="manage"
+                  onClick={() => {
+                    close();
+                    saved.onManage();
+                  }}
+                >
+                  {t('Manage saved prompts…')}
+                </button>
+              </>
+            )}
+          </Dropdown>
+        )}
         {account && (
           <Dropdown
             title={

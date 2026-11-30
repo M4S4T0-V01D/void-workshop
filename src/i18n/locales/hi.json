@@ -1110,5 +1110,13 @@
   "Ways of working": "काम करने के तरीके",
   "Quality": "गुणवत्ता",
   "Platforms and languages": "प्लेटफ़ॉर्म और भाषाएँ",
-  "Style": "शैली"
+  "Style": "शैली",
+  "Saved prompts": "सहेजे गए प्रॉम्प्ट",
+  "No saved prompt starts with that. Manage them in Settings → Instructions & profiles.": "इस तरह शुरू होने वाला कोई सहेजा गया प्रॉम्प्ट नहीं है। सेटिंग्स → निर्देश और प्रोफ़ाइल में इन्हें प्रबंधित करें।",
+  "Saved prompts (type / in the box)": "सहेजे गए प्रॉम्प्ट (बॉक्स में / टाइप करें)",
+  "No saved prompts yet.": "अभी कोई सहेजा गया प्रॉम्प्ट नहीं।",
+  "Manage saved prompts…": "सहेजे गए प्रॉम्प्ट प्रबंधित करें…",
+  "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "बार-बार इस्तेमाल होने वाले प्रॉम्प्ट। चुनने के लिए बॉक्स में / टाइप करें; VOID Portal इन्हें चिप के रूप में दिखाता है।",
+  "New saved prompt": "नया सहेजा गया प्रॉम्प्ट",
+  "Name (what you type after the /)": "नाम (/ के बाद जो टाइप करते हैं)"
 }

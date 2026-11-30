@@ -1074,5 +1074,13 @@
   "Ways of working": "働き方",
   "Quality": "品質",
   "Platforms and languages": "プラットフォームと言語",
-  "Style": "スタイル"
+  "Style": "スタイル",
+  "Saved prompts": "保存したプロンプト",
+  "No saved prompt starts with that. Manage them in Settings → Instructions & profiles.": "そう始まる保存済みプロンプトはありません。設定 → 指示とプロファイルで管理できます。",
+  "Saved prompts (type / in the box)": "保存したプロンプト(入力欄で / を入力)",
+  "No saved prompts yet.": "保存したプロンプトはまだありません。",
+  "Manage saved prompts…": "保存したプロンプトを管理…",
+  "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "繰り返し使うプロンプト。入力欄で / を入力して選びます。VOID Portal ではチップとして表示されます。",
+  "New saved prompt": "新しい保存プロンプト",
+  "Name (what you type after the /)": "名前(/ の後に入力する語)"
 }

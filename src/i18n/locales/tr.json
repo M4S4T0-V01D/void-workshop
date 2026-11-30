@@ -1074,5 +1074,13 @@
   "Ways of working": "Çalışma biçimleri",
   "Quality": "Kalite",
   "Platforms and languages": "Platformlar ve diller",
-  "Style": "Stil"
+  "Style": "Stil",
+  "Saved prompts": "Kayıtlı istemler",
+  "No saved prompt starts with that. Manage them in Settings → Instructions & profiles.": "Böyle başlayan kayıtlı istem yok. Ayarlar → Talimatlar ve profiller bölümünden yönet.",
+  "Saved prompts (type / in the box)": "Kayıtlı istemler (kutuya / yaz)",
+  "No saved prompts yet.": "Henüz kayıtlı istem yok.",
+  "Manage saved prompts…": "Kayıtlı istemleri yönet…",
+  "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "Tekrar tekrar kullandığın istemler. Birini seçmek için kutuya / yaz; VOID Portal bunları çip olarak gösterir.",
+  "New saved prompt": "Yeni kayıtlı istem",
+  "Name (what you type after the /)": "Ad (/ işaretinden sonra yazdığın)"
 }

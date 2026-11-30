@@ -84,6 +84,7 @@ export const REMOTE_SETTINGS = [
   'hiddenProfiles',
   'defaultProfile',
   'promptOverrides',
+  'savedPrompts',
   'perTaskBudgetUsd',
   'dailyBudgetUsd',
   'confirmTaskBudgetAboveUsd',
@@ -100,7 +101,7 @@ export const REMOTE_SETTINGS = [
 ];
 
 /** Long settings left out of the phone's state snapshot (sent on every refresh); prompt.info carries them. */
-export const REMOTE_STATE_SKIP = ['customInstructions', 'profiles', 'promptOverrides'];
+export const REMOTE_STATE_SKIP = ['customInstructions', 'profiles', 'promptOverrides', 'savedPrompts'];
 
 /** Calls about one project: from the phone only for folders next to the recent projects. */
 const PROJECT_METHODS = ['task.start', 'task.list', 'project.prompt', 'project.setPrompt', 'prompt.preview'];

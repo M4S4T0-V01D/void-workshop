@@ -1110,5 +1110,13 @@
   "Ways of working": "Arbeitsweisen",
   "Quality": "Qualität",
   "Platforms and languages": "Plattformen und Sprachen",
-  "Style": "Stil"
+  "Style": "Stil",
+  "Saved prompts": "Gespeicherte Prompts",
+  "No saved prompt starts with that. Manage them in Settings → Instructions & profiles.": "Kein gespeicherter Prompt beginnt so. Verwalte sie unter Einstellungen → Anweisungen & Profile.",
+  "Saved prompts (type / in the box)": "Gespeicherte Prompts (tippe / ins Feld)",
+  "No saved prompts yet.": "Noch keine gespeicherten Prompts.",
+  "Manage saved prompts…": "Gespeicherte Prompts verwalten…",
+  "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "Prompts, die du immer wieder brauchst. Tippe / ins Eingabefeld, um einen zu wählen; VOID Portal zeigt sie als Chips.",
+  "New saved prompt": "Neuer gespeicherter Prompt",
+  "Name (what you type after the /)": "Name (was du nach dem / tippst)"
 }
