@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { DatabaseSync } from 'node:sqlite';
 import { Store } from '../src/db.js';
 import { tempDir } from './helpers.js';
 
@@ -107,5 +108,30 @@ describe('search, usage by model and export', () => {
     expect(md).toContain('The 100%_ widget renders now');
     expect(md).toContain('- `Bash` login only in a tool');
     expect(exportName({ ...task, title: '../etc/pass wd' })).toBe(`etc-pass-wd-${B.slice(0, 8)}.md`);
+  });
+});
+
+describe('prompts and profiles', () => {
+  it('adds the profile column to an older database and keeps a task profile', () => {
+    const file = path.join(tempDir(), 'old.db');
+    const a = new Store(file);
+    a.close();
+    const raw = new DatabaseSync(file);
+    raw.exec('ALTER TABLE tasks DROP COLUMN profile');
+    raw.close();
+    const b = new Store(file);
+    const t = b.createTask({ id: '22222222-2222-4222-8222-222222222222', project: '/p', title: 't', prompt: 'p', model: 'm', state: 'idle', profile: 'reviewer' });
+    expect(t.profile).toBe('reviewer');
+    b.close();
+  });
+
+  it('stores per-project instructions and forgets empty ones', () => {
+    const s = new Store(path.join(tempDir(), 'p.db'));
+    expect(s.getProjectPrompt('/p')).toEqual({ instructions: '', profile: '' });
+    s.setProjectPrompt('/p', { instructions: 'Use tabs.', profile: 'android' });
+    expect(s.getProjectPrompt('/p')).toEqual({ instructions: 'Use tabs.', profile: 'android' });
+    s.setProjectPrompt('/p', { instructions: '', profile: '' });
+    expect(s.getFlag('project-prompt:/p')).toBeNull();
+    s.close();
   });
 });

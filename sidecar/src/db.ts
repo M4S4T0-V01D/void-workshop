@@ -19,6 +19,13 @@ export type TaskState =
 
 export const ACTIVE_STATES: TaskState[] = ['planning', 'awaiting-plan-approval', 'executing'];
 
+export interface ProjectPrompt {
+  /** Added to the prompt of every task in the project. */
+  instructions: string;
+  /** Profile id for new tasks in the project; '' = the default profile. */
+  profile: string;
+}
+
 export interface TaskRow {
   id: string;
   project: string;
@@ -39,6 +46,8 @@ export interface TaskRow {
   error: string | null;
   checkpoint: string | null;
   cost_basis: string | null;
+  /** The agent profile the task started with (profiles.ts); null = none. */
+  profile: string | null;
 }
 
 export type FileChangeStatus = 'proposed' | 'applied' | 'accepted' | 'rejected' | 'tested' | 'committed' | 'conflict';
@@ -84,7 +93,8 @@ CREATE TABLE IF NOT EXISTS tasks (
   summary TEXT,
   error TEXT,
   checkpoint TEXT,
-  cost_basis TEXT
+  cost_basis TEXT,
+  profile TEXT
 );
 CREATE INDEX IF NOT EXISTS tasks_project ON tasks(project, created_at);
 CREATE TABLE IF NOT EXISTS task_events (
@@ -149,6 +159,9 @@ export class Store {
       }
     }
     this.db.exec(SCHEMA);
+    // Columns added after the first release.
+    const cols = new Set((this.db.prepare(`PRAGMA table_info(tasks)`).all() as Array<{ name: string }>).map((c) => c.name));
+    if (!cols.has('profile')) this.db.exec(`ALTER TABLE tasks ADD COLUMN profile TEXT`);
     this.db.prepare(`INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', '1')`).run();
   }
 
@@ -212,12 +225,21 @@ export class Store {
     this.db.prepare(`UPDATE projects SET permissions = ? WHERE path = ?`).run(JSON.stringify(perms), path);
   }
 
+  /** The project's own prompt instructions and the profile its tasks use by default. */
+  getProjectPrompt(path: string): ProjectPrompt {
+    return { instructions: '', profile: '', ...(this.getFlag<Partial<ProjectPrompt>>(`project-prompt:${path}`) ?? {}) };
+  }
+
+  setProjectPrompt(path: string, prompt: ProjectPrompt): void {
+    this.setFlag(`project-prompt:${path}`, prompt.instructions || prompt.profile ? prompt : null);
+  }
+
   // ---- tasks -----------------------------------------------------------------------------
-  createTask(t: Pick<TaskRow, 'id' | 'project' | 'title' | 'prompt' | 'model' | 'state'>): TaskRow {
+  createTask(t: Pick<TaskRow, 'id' | 'project' | 'title' | 'prompt' | 'model' | 'state'> & { profile?: string | null }): TaskRow {
     const now = Date.now();
     this.db
-      .prepare(`INSERT INTO tasks(id, project, title, prompt, model, state, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(t.id, t.project, t.title, t.prompt, t.model, t.state, now, now);
+      .prepare(`INSERT INTO tasks(id, project, title, prompt, model, state, created_at, updated_at, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(t.id, t.project, t.title, t.prompt, t.model, t.state, now, now, t.profile ?? null);
     return this.getTask(t.id)!;
   }
 

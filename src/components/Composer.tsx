@@ -15,10 +15,12 @@ import {
   Rabbit,
   Sparkles,
   Square,
+  UserCog,
   Zap,
   X,
 } from 'lucide-react';
-import type { AgentMode, AnthropicAuth, ContextInfo, Effort, ModelEntry } from '../types';
+import type { AgentMode, AnthropicAuth, ContextInfo, Effort, ListedProfile, ModelEntry, Profile } from '../types';
+import { GROUP_LABEL, PROFILE_GROUPS, profileName } from '../profiles';
 import { formatTokens } from './common';
 import { MODE_LABEL } from '../timeline';
 import { call, errorText } from '../api';
@@ -47,6 +49,18 @@ export interface AccountSwitch {
   using: AnthropicAuth | null;
   options: Array<{ id: AnthropicAuth; label: string; sub: string; usable: boolean }>;
   onChange: (a: AnthropicAuth) => void;
+  onManage: () => void;
+}
+
+/** The agent profile a new task starts with. */
+export interface ProfilePick {
+  /** undefined: the project's (or the default) profile; '' none. */
+  value: string | undefined;
+  /** The profile a new task gets when value is undefined ('' = none). */
+  fallback: string;
+  profiles: ListedProfile[];
+  builtins: Profile[];
+  onChange: (id: string | undefined) => void;
   onManage: () => void;
 }
 
@@ -115,6 +129,7 @@ export function Composer({
   onModelChange,
   onManageModels,
   account,
+  profile,
   tuning,
   context,
   onCompact,
@@ -133,6 +148,8 @@ export function Composer({
   onModelChange: (id: string) => void;
   onManageModels: () => void;
   account: AccountSwitch | null;
+  /** Shown for a new task only. */
+  profile: ProfilePick | null;
   tuning: Tuning | null;
   context: ContextInfo | null;
   /** Set when compacting is possible right now. */
@@ -326,6 +343,7 @@ export function Composer({
             </>
           )}
         </Dropdown>
+        {profile && <ProfileDropdown pick={profile} />}
         {account && (
           <Dropdown
             title={
@@ -451,5 +469,65 @@ export function Composer({
         )}
       </div>
     </div>
+  );
+}
+
+function ProfileDropdown({ pick }: { pick: ProfilePick }) {
+  const id = pick.value ?? pick.fallback;
+  const current = pick.profiles.find((p) => p.id === id);
+  const name = (p: ListedProfile) => profileName(p, pick.builtins);
+  const choose = (close: () => void, v: string | undefined) => {
+    close();
+    pick.onChange(v);
+  };
+  return (
+    <Dropdown title={t('Agent profile for this task')} className={current ? 'profile-pill' : ''} trigger={<><UserCog size={13} /> {current ? name(current) : t('No profile')}</>}>
+      {(close) => (
+        <>
+          {pick.fallback && (
+            <button className={pick.value === undefined ? 'selected' : ''} onClick={() => choose(close, undefined)}>
+              <span className="grow">
+                <span className="label">{t('Project default')}</span>
+                <span className="sub">{name(pick.profiles.find((p) => p.id === pick.fallback) ?? { id: pick.fallback, name: pick.fallback, builtin: false } as ListedProfile)}</span>
+              </span>
+              {pick.value === undefined && <Check size={14} />}
+            </button>
+          )}
+          <button className={id === '' ? 'selected' : ''} onClick={() => choose(close, '')}>
+            <span className="grow">
+              <span className="label">{t('No profile')}</span>
+            </span>
+            {id === '' && <Check size={14} />}
+          </button>
+          {PROFILE_GROUPS.map((g) => {
+            const of = pick.profiles.filter((p) => p.group === g);
+            if (!of.length) return null;
+            return (
+              <div key={g}>
+                <div className="sub pad">{t(GROUP_LABEL[g])}</div>
+                {of.map((p) => (
+                  <button key={p.id} className={pick.value === p.id ? 'selected' : ''} onClick={() => choose(close, p.id)}>
+                    <span className="grow">
+                      <span className="label">{name(p)}</span>
+                      <span className="sub">{p.instructions.split('\n')[0]?.replace(/^- /, '')}</span>
+                    </span>
+                    {pick.value === p.id && <Check size={14} />}
+                  </button>
+                ))}
+              </div>
+            );
+          })}
+          <button
+            className="manage"
+            onClick={() => {
+              close();
+              pick.onManage();
+            }}
+          >
+            {t('Manage profiles…')}
+          </button>
+        </>
+      )}
+    </Dropdown>
   );
 }

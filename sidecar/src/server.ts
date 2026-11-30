@@ -23,6 +23,8 @@ import { REMOTE_SETTINGS, RemoteBridge, type RemoteHost, type SocketFactory } fr
 import { ACTIVE_STATES } from './db.js';
 import { syncAutostart } from './autostart.js';
 import { log } from './log.js';
+import { BUILTIN_PROFILES, PROFILE_GROUPS, listProfiles } from './profiles.js';
+import { DEFAULT_SECTIONS, LOCKED_SECTIONS } from './prompts.js';
 import { exportName, taskMarkdown } from './export.js';
 import { dayKey } from './budget.js';
 import { PLAN_USAGE_FLAG, PlanUsageWatcher, type PlanUsage } from './planUsage.js';
@@ -660,6 +662,30 @@ export class Server implements RemoteHost {
       });
       return this.store.getProjectPermissions(real);
     },
+    'project.prompt': async (p) => this.store.getProjectPrompt(canonicalProjectRoot(Root.parse(p).root)),
+    'project.setPrompt': async (p) => {
+      const { root, instructions, profile } = Root.extend({
+        instructions: z.string().max(20_000),
+        profile: z.string().max(64),
+      }).parse(p);
+      const real = canonicalProjectRoot(root);
+      this.store.setProjectPrompt(real, { instructions, profile });
+      return this.store.getProjectPrompt(real);
+    },
+    'prompt.info': async () => {
+      const settings = this.store.getSettings();
+      return {
+        profiles: listProfiles(settings.profiles, settings.hiddenProfiles),
+        builtins: BUILTIN_PROFILES,
+        groups: PROFILE_GROUPS,
+        defaults: DEFAULT_SECTIONS,
+        locked: LOCKED_SECTIONS,
+      };
+    },
+    'prompt.preview': async (p) => {
+      const { root, profile } = Root.extend({ profile: z.string().max(64).optional() }).parse(p);
+      return this.agents.previewPrompt(this.policy(root).root, profile);
+    },
     'project.allowedCommands': async (p) => this.store.getProjectPermissions(canonicalProjectRoot(Root.parse(p).root)).alwaysAllowCommands,
     'project.forgetCommand': async (p) => {
       const { root, command } = Root.extend({ command: z.string().max(2000) }).parse(p);
@@ -801,12 +827,13 @@ export class Server implements RemoteHost {
       return { path: file };
     },
     'task.start': async (p) => {
-      const { root, prompt, mode, planFirst, checkpoint, imageIds } = Root.extend({
+      const { root, prompt, mode, planFirst, checkpoint, imageIds, profile } = Root.extend({
         prompt: z.string().min(1).max(50_000),
         mode: Mode.optional(),
         planFirst: z.boolean().optional(),
         checkpoint: z.boolean().optional(),
         imageIds: ImageIds,
+        profile: z.string().max(64).optional(),
       }).parse(p);
       const policy = this.policy(root);
       const settings = this.store.getSettings();
@@ -814,7 +841,7 @@ export class Server implements RemoteHost {
       if (checkpoint ?? settings.checkpointBeforeTasks) {
         checkpointInfo = await createCheckpoint(policy.root, `task-${Date.now()}`).catch((err: Error) => ({ error: err.message }));
       }
-      const task = await this.agents.startTask({ projectRoot: policy.root, prompt, mode, planFirst, imageIds });
+      const task = await this.agents.startTask({ projectRoot: policy.root, prompt, mode, planFirst, imageIds, profile });
       if (checkpointInfo && typeof checkpointInfo === 'object' && 'ref' in checkpointInfo) {
         this.store.updateTask(task.id, { checkpoint: (checkpointInfo as { ref: string }).ref });
         this.store.addEvent(task.id, 'checkpoint', checkpointInfo);

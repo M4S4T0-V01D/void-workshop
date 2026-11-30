@@ -49,13 +49,14 @@ import {
   PLANNING_SUFFIX,
   RESTART_TOOL,
   adminPrompt,
-  findProjectMemory,
-  memoryPrompt,
   planApproved,
+  projectMemoryPrompt,
+  userPrompt,
   workshopPrompt,
   type AdminContext,
   type RestartRequest,
 } from './prompts.js';
+import { findProfile } from './profiles.js';
 
 export { RESTART_TOOL, adminPrompt, workshopPrompt, type AdminContext, type RestartRequest };
 
@@ -245,6 +246,8 @@ export interface StartTaskInput {
   imageIds?: string[];
   /** Older callers: true = plan mode, false = ask mode. */
   planFirst?: boolean;
+  /** Agent profile id; '' = none, undefined = the project's or the default one. */
+  profile?: string;
 }
 
 /** Push-based async iterable feeding user messages into a streaming-input query. */
@@ -420,13 +423,8 @@ export class TaskSession {
     private mode: AgentMode,
     readonly auth: AuthKind,
   ) {
-    const perms = mgr.deps.store.getProjectPermissions(task.project);
     this.admin = mgr.adminContext();
-    const extra = [...perms.extraPaths];
-    // An admin session can change Workshop's own source wherever the task's project is.
-    const src = this.admin?.sourceDir;
-    if (src && !isWithin(src, task.project) && !extra.some((x) => isWithin(src, x))) extra.push(src);
-    this.policy = new PathPolicy(task.project, extra, undefined, settings.fullAccess, !!this.admin);
+    this.policy = mgr.policyFor(task.project, settings, this.admin);
     this.state = task.state;
     this.cost = new CostTracker(task.cost_usd);
   }
@@ -483,14 +481,6 @@ export class TaskSession {
     this.state = state;
     const row = this.store.updateTask(this.id, { state, ...extra });
     this.mgr.deps.emit('task.updated', redactValue(row));
-  }
-
-  /** The project memory section of the prompt: only when it is on and the agent may read the memory file. */
-  private memoryPrompt(): string {
-    if (!this.settings.projectMemory) return '';
-    const mem = findProjectMemory(this.policy.root);
-    if (!mem || !this.policy.check(mem.file, 'read').allowed) return '';
-    return memoryPrompt(mem.db && this.policy.check(mem.db, 'read').allowed ? mem : { ...mem, db: null });
   }
 
   /** Start (or resume) the SDK session and send the first message once authentication is verified. */
@@ -565,7 +555,7 @@ export class TaskSession {
       systemPrompt: {
         type: 'preset',
         preset: 'claude_code',
-        append: workshopPrompt(this.settings) + this.memoryPrompt() + (this.admin ? adminPrompt(this.admin) : ''),
+        append: this.mgr.promptFor(this.settings, this.policy, this.admin, this.task.profile),
         snapshot: true,
       },
       abortController: this.abort,
@@ -1503,6 +1493,43 @@ export class AgentManager {
     return a;
   }
 
+  /** What the agent may touch in a project: its permissions, plus Workshop's own source in an admin session. */
+  policyFor(project: string, settings: Settings, admin: AdminContext | null): PathPolicy {
+    const extra = [...this.deps.store.getProjectPermissions(project).extraPaths];
+    // An admin session can change Workshop's own source wherever the task's project is.
+    const src = admin?.sourceDir;
+    if (src && !isWithin(src, project) && !extra.some((x) => isWithin(src, x))) extra.push(src);
+    return new PathPolicy(project, extra, undefined, settings.fullAccess, !!admin);
+  }
+
+  /**
+   * Everything Workshop appends to the agent's system prompt: its rules, the project memory, the admin
+   * section and the user's profile and instructions. Settings' live preview shows exactly this.
+   */
+  promptFor(settings: Settings, policy: PathPolicy, admin: AdminContext | null, profileId: string | null): string {
+    const profile = findProfile(profileId, settings.profiles, settings.hiddenProfiles);
+    return (
+      workshopPrompt(settings) +
+      projectMemoryPrompt(settings, policy) +
+      (admin ? adminPrompt(admin) : '') +
+      userPrompt({ profile, global: settings.customInstructions, project: this.deps.store.getProjectPrompt(policy.root).instructions })
+    );
+  }
+
+  /** The profile a new task in the project gets: the one asked for ('' = none), else the project's, else the default. */
+  profileFor(project: string, requested: string | undefined, settings: Settings): string | null {
+    const id = requested ?? (this.deps.store.getProjectPrompt(project).profile || settings.defaultProfile);
+    return findProfile(id, settings.profiles, settings.hiddenProfiles)?.id ?? null;
+  }
+
+  /** The prompt a new task in the project would get, for Settings' live preview. */
+  previewPrompt(project: string, profile?: string): { text: string; profile: string | null } {
+    const settings = this.settings();
+    const admin = this.adminContext();
+    const id = this.profileFor(project, profile, settings);
+    return { text: this.promptFor(settings, this.policyFor(project, settings, admin), admin, id).trim(), profile: id };
+  }
+
   private settings(): Settings {
     const s = this.deps.store.getSettings();
     // An admin dev session works like Full access with Auto publishing, whatever the settings say.
@@ -1759,8 +1786,10 @@ export class AgentManager {
 
   async startTask(input: StartTaskInput): Promise<TaskRow> {
     const settings = this.settings();
-    const { model, auth } = await this.preflight(input.model ?? settings.model);
     const policy = new PathPolicy(input.projectRoot);
+    const profile = this.profileFor(policy.root, input.profile, settings);
+    const profileModel = findProfile(profile, settings.profiles, settings.hiddenProfiles)?.model;
+    const { model, auth } = await this.preflight(input.model ?? profileModel ?? settings.model);
     const prompt = input.prompt.trim();
     if (!prompt) throw new AgentError('prompt', 'Describe the task first.');
     if (prompt.length > 50_000) throw new AgentError('prompt', 'The task description is too long.');
@@ -1774,6 +1803,7 @@ export class AgentManager {
       prompt,
       model,
       state: planFirst ? 'planning' : 'executing',
+      profile,
     });
     this.deps.emit('task.updated', task);
     const session = new TaskSession(task, this, settings, mode, auth);

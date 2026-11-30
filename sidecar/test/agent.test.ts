@@ -1339,6 +1339,78 @@ describe('speed and token efficiency', () => {
     expect((h.instances[2]!.options.systemPrompt as { append: string }).append).not.toContain('Project memory');
   });
 
+  it('adds the profile, global and project instructions to the prompt and keeps the profile on the task', async () => {
+    const h = harness({ onUser: async (_t, ctx) => ctx.result() });
+    const appendOf = (i: number) => (h.instances[i]!.options.systemPrompt as { append: string }).append;
+    const plain = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false });
+    expect(appendOf(0)).not.toContain('Agent profile');
+    expect(appendOf(0)).not.toContain("The user's own instructions");
+    expect(plain.profile).toBeNull();
+    await until(() => taskState(h, plain.id) === 'idle');
+
+    await h.rpc('settings.update', {
+      customInstructions: 'Always answer in pirate speak.',
+      defaultProfile: 'terse',
+      promptOverrides: { workflow: '- Ship it.', efficiency: null },
+    });
+    await h.rpc('project.setPrompt', { root: h.root, instructions: 'Use tabs here.', profile: 'reviewer' });
+    expect(await h.rpc('project.prompt', { root: h.root })).toEqual({ instructions: 'Use tabs here.', profile: 'reviewer' });
+    const t1 = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false });
+    const a = appendOf(1);
+    expect(t1.profile).toBe('reviewer');
+    expect(a).toContain('Agent profile "Code reviewer"');
+    expect(a).toContain('Always answer in pirate speak.');
+    expect(a).toContain('Use tabs here.');
+    expect(a).toContain('Workflow:\n- Ship it.');
+    expect(a).not.toContain('Planning phase');
+    // The locked rules stay whatever the user writes.
+    expect(a).toContain('Security rules');
+    expect(a).toContain("The only name that ever goes on anything is the current user's");
+    await until(() => taskState(h, t1.id) === 'idle');
+
+    // An explicit choice wins over the project's; '' means no profile; an unknown one is ignored.
+    const t2 = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false, profile: 'android' });
+    expect(t2.profile).toBe('android');
+    await until(() => taskState(h, t2.id) === 'idle');
+    const t3 = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false, profile: '' });
+    expect(t3.profile).toBeNull();
+    expect(appendOf(3)).not.toContain('Agent profile');
+    await until(() => taskState(h, t3.id) === 'idle');
+    await h.rpc('project.setPrompt', { root: h.root, instructions: '', profile: '' });
+    const t4 = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false });
+    expect(t4.profile).toBe('terse');
+    await until(() => taskState(h, t4.id) === 'idle');
+
+    const preview = await h.rpc('prompt.preview', { root: h.root, profile: 'security' });
+    expect(preview.profile).toBe('security');
+    expect(preview.text).toContain('Agent profile "Security auditor"');
+    const info = await h.rpc('prompt.info', {});
+    expect(info.profiles.length).toBeGreaterThanOrEqual(30);
+    expect(info.defaults.workflow).toContain('Planning phase');
+  });
+
+  it("starts a profile's tasks with its model and lets the user's own profiles replace or hide built-ins", async () => {
+    const h = harness({ onUser: async (_t, ctx) => ctx.result() });
+    await h.rpc('settings.update', {
+      profiles: [
+        { id: 'reviewer', name: 'My reviewer', group: 'quality', instructions: 'Be picky.', model: null },
+        { id: 'mine', name: 'Mine', group: 'style', instructions: 'Mine only.', model: 'claude-haiku-4-5' },
+      ],
+      hiddenProfiles: ['android'],
+    });
+    const info = await h.rpc('prompt.info', {});
+    const ids = info.profiles.map((p: { id: string }) => p.id);
+    expect(ids).not.toContain('android');
+    expect(info.profiles.find((p: { id: string }) => p.id === 'reviewer')).toMatchObject({ name: 'My reviewer', builtin: true, edited: true });
+    expect(info.profiles.at(-1)).toMatchObject({ id: 'mine', builtin: false });
+    const t = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false, profile: 'mine' });
+    expect(h.instances[0]!.options.model).toBe('claude-haiku-4-5');
+    expect((h.instances[0]!.options.systemPrompt as { append: string }).append).toContain('Mine only.');
+    await until(() => taskState(h, t.id) === 'idle');
+    const hidden = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false, profile: 'android' });
+    expect(hidden.profile).toBeNull();
+  });
+
   it('finds the nearest MEMORY.txt in the project or a parent, below the home folder only', () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'mem-home-'));
     const projects = path.join(home, 'Projects');

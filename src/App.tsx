@@ -79,7 +79,7 @@ export default function App() {
   const { runs, clearRuns, applyRunEvent } = useRuns();
   const [settingsOpen, setSettingsOpen] = useState<SettingsSection | null>(null);
   const [prepared, setPrepared] = useState<PreparedCommand | null>(null);
-  const [confirmStart, setConfirmStart] = useState<{ prompt: string; imageIds: string[]; resolve: (ok: boolean) => void } | null>(null);
+  const [confirmStart, setConfirmStart] = useState<{ prompt: string; imageIds: string[]; profile?: string; resolve: (ok: boolean) => void } | null>(null);
   const [mode, setMode] = useState<AgentMode>('ask');
   const [queue, setQueue] = useState<QueuedMessage[]>([]);
   const [context, setContext] = useState<ContextInfo | null>(null);
@@ -462,11 +462,17 @@ export default function App() {
     await saveSettings({ model });
   };
 
-  const doStart = async (prompt: string, imageIds: string[] = []): Promise<boolean> => {
+  const doStart = async (prompt: string, imageIds: string[] = [], profile?: string): Promise<boolean> => {
     if (!project) return false;
     startingRef.current = prompt.trim();
     try {
-      const t = await call<Task>('task.start', { root: project.root, prompt, mode, ...(imageIds.length ? { imageIds } : {}) });
+      const t = await call<Task>('task.start', {
+        root: project.root,
+        prompt,
+        mode,
+        ...(imageIds.length ? { imageIds } : {}),
+        ...(profile !== undefined ? { profile } : {}),
+      });
       startingRef.current = null;
       if (activeRef.current !== t.id) {
         activeRef.current = t.id;
@@ -482,7 +488,7 @@ export default function App() {
     }
   };
 
-  const startTask = (prompt: string, imageIds: string[] = []): Promise<boolean> => {
+  const startTask = (prompt: string, imageIds: string[] = [], profile?: string): Promise<boolean> => {
     const threshold = init?.settings.confirmTaskBudgetAboveUsd;
     if (
       init &&
@@ -492,9 +498,9 @@ export default function App() {
       threshold !== undefined &&
       init.settings.perTaskBudgetUsd >= threshold
     ) {
-      return new Promise((resolve) => setConfirmStart({ prompt, imageIds, resolve }));
+      return new Promise((resolve) => setConfirmStart({ prompt, imageIds, profile, resolve }));
     }
-    return doStart(prompt, imageIds);
+    return doStart(prompt, imageIds, profile);
   };
 
   const sendFollowUp = async (text: string, imageIds: string[] = []): Promise<boolean> => {
@@ -1034,7 +1040,7 @@ export default function App() {
           onConfirm={() => {
             const c = confirmStart;
             setConfirmStart(null);
-            void doStart(c.prompt, c.imageIds).then(c.resolve);
+            void doStart(c.prompt, c.imageIds, c.profile).then(c.resolve);
           }}
         >
           <p>

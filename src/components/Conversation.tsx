@@ -29,11 +29,12 @@ import {
   ClipboardCopy,
   FileDown,
 } from 'lucide-react';
-import type { AgentMode, AnthropicAuth, ContextInfo, InitData, Project, QueuedMessage, Settings, Task } from '../types';
+import type { AgentMode, AnthropicAuth, ContextInfo, InitData, Profile, Project, ProjectPrompt, QueuedMessage, Settings, Task } from '../types';
 import type { TimelineItem, TimelineState } from '../timeline';
 import { ACTIVE, Callout, RUNNING, StateBadge, formatTokens, formatUsd } from './common';
 import logo from '../assets/logo.svg';
-import { Composer, type AccountSwitch } from './Composer';
+import { Composer, type AccountSwitch, type ProfilePick } from './Composer';
+import { listProfiles } from '../profiles';
 import { AUTH_NAME, authProblem, effectiveAuth } from '../account';
 import { call, errorText } from '../api';
 import type { WindowMethod } from '../rpcMethods';
@@ -401,12 +402,12 @@ export function Conversation({
   timeline: TimelineState;
   loading: boolean;
   onOpenProject: () => void;
-  onStart: (prompt: string, imageIds: string[]) => Promise<boolean>;
+  onStart: (prompt: string, imageIds: string[], profile?: string) => Promise<boolean>;
   onSend: (text: string, imageIds: string[]) => Promise<boolean>;
   onApprovePlan: (mode: Exclude<AgentMode, 'plan'>) => void;
   onCancel: () => void;
   onFinish: () => void;
-  onOpenSettings: (section: 'key' | 'model' | 'billing') => void;
+  onOpenSettings: (section: 'key' | 'model' | 'billing' | 'prompts') => void;
   mode: AgentMode;
   onModeChange: (m: AgentMode) => void;
   model: string | null;
@@ -491,8 +492,23 @@ export function Conversation({
     : null;
 
   const isNewTask = !task || task.state === 'cancelled';
+  const [builtins, setBuiltins] = useState<Profile[] | null>(null);
+  const [projectProfile, setProjectProfile] = useState('');
+  const [profile, setProfile] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (!isNewTask || !project) return;
+    if (!builtins) call<{ builtins: Profile[] }>('prompt.info', {}).then((i) => setBuiltins(i.builtins), () => undefined);
+    call<ProjectPrompt>('project.prompt', { root: project.root }).then((p) => setProjectProfile(p.profile), () => undefined);
+  }, [isNewTask, project?.root, init.settings]);
+  useEffect(() => setProfile(undefined), [project?.root]);
+  const profiles = builtins ? listProfiles(builtins, init.settings.profiles, init.settings.hiddenProfiles) : [];
+  const fallback = [projectProfile, init.settings.defaultProfile].find((id) => id && profiles.some((p) => p.id === id)) ?? '';
+  const profilePick: ProfilePick | null =
+    isNewTask && builtins
+      ? { value: profile, fallback, profiles, builtins, onChange: setProfile, onManage: () => onOpenSettings('prompts') }
+      : null;
   // While the agent works, messages to this task are queued by the backend.
-  const submit = (t: string, imageIds: string[]) => (!isNewTask && task ? onSend(t, imageIds) : onStart(t, imageIds));
+  const submit = (t: string, imageIds: string[]) => (!isNewTask && task ? onSend(t, imageIds) : onStart(t, imageIds, profile));
   const canCompact = !!task && !isNewTask && (task.state === 'idle' || task.state === 'completed' || task.state === 'interrupted');
 
   return (
@@ -623,6 +639,7 @@ export function Conversation({
           onModelChange={onModelChange}
           onManageModels={() => onOpenSettings('model')}
           account={account}
+          profile={profilePick}
           tuning={
             anthropic
               ? {

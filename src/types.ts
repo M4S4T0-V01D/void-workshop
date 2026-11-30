@@ -33,6 +33,36 @@ export interface Task {
   error: string | null;
   checkpoint: string | null;
   cost_basis: string | null;
+  profile?: string | null;
+}
+
+export type ProfileGroup = 'work' | 'quality' | 'platform' | 'style';
+export type PromptSection = 'workflow' | 'efficiency';
+
+export interface Profile {
+  id: string;
+  name: string;
+  group: ProfileGroup;
+  instructions: string;
+  model: string | null;
+}
+
+export interface ListedProfile extends Profile {
+  builtin: boolean;
+  edited: boolean;
+}
+
+export interface PromptInfo {
+  profiles: ListedProfile[];
+  builtins: Profile[];
+  groups: ProfileGroup[];
+  defaults: Record<PromptSection, string>;
+  locked: { security: string; authorship: string };
+}
+
+export interface ProjectPrompt {
+  instructions: string;
+  profile: string;
 }
 
 export interface ThemeColors {
@@ -216,6 +246,15 @@ export interface Settings {
   projectMemory: boolean;
   implementModel: string | null;
   promptCacheTtl: 'auto' | '5m' | '1h';
+  /** Added to every task's system prompt. */
+  customInstructions: string;
+  /** The user's own profiles; one with a built-in's id replaces it. */
+  profiles: Profile[];
+  hiddenProfiles: string[];
+  /** Profile for new tasks when the project has none; empty = no profile. */
+  defaultProfile: string;
+  /** The user's versions of the editable prompt sections; null = the default. */
+  promptOverrides: Record<PromptSection, string | null>;
   fastMode: boolean;
   sendQueuedTogether: boolean;
   runInBackground: boolean;

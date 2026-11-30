@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ProfileSchema } from './profiles.js';
 import { FORK_DEFAULTS } from './fork.js';
 
 export const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
@@ -245,6 +246,16 @@ export const SettingsSchema = z.object({
   /** Compact the conversation before its context grows past this many tokens. null = the model's own window. */
   contextCapTokens: z.number().int().min(100_000).max(1_000_000).nullable(),
   promptCacheTtl: z.enum(CACHE_TTLS),
+  /** The user's own instructions, added to every session's prompt after Workshop's rules. */
+  customInstructions: z.string().max(20_000),
+  /** Profiles the user made or edited (built-ins are in profiles.ts; one with a built-in's id replaces it). */
+  profiles: z.array(ProfileSchema).max(300),
+  /** Built-in profiles the user removed from the list. */
+  hiddenProfiles: z.array(z.string().max(64)).max(300),
+  /** The profile new tasks use when neither the task nor its project picks one; '' = none. */
+  defaultProfile: z.string().max(64),
+  /** The user's text for Workshop's editable prompt sections; null = the built-in text. Security and authorship stay fixed. */
+  promptOverrides: z.object({ workflow: z.string().max(20_000).nullable(), efficiency: z.string().max(20_000).nullable() }),
   /** Anthropic fast mode: faster output at a higher price (uses extra usage on a Claude plan). */
   fastMode: z.boolean(),
   /** Messages queued while the agent works go out as one message when the turn ends (one request instead of several). */
@@ -302,6 +313,11 @@ export const DEFAULT_SETTINGS: Settings = {
   projectMemory: true,
   implementModel: null,
   promptCacheTtl: 'auto',
+  customInstructions: '',
+  profiles: [],
+  hiddenProfiles: [],
+  defaultProfile: '',
+  promptOverrides: { workflow: null, efficiency: null },
   fastMode: false,
   sendQueuedTogether: true,
   runInBackground: false,
