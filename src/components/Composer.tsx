@@ -9,6 +9,7 @@ import {
   ClipboardList,
   FilePen,
   Gauge,
+  GitBranch,
   Hand,
   KeyRound,
   ListPlus,
@@ -145,6 +146,7 @@ export function Composer({
   onManageModels,
   account,
   profile,
+  worktree,
   saved,
   tuning,
   context,
@@ -166,6 +168,8 @@ export function Composer({
   account: AccountSwitch | null;
   /** Shown for a new task only. */
   profile: ProfilePick | null;
+  /** New task in a Git repository: work in a separate worktree. */
+  worktree: { on: boolean; onChange: (on: boolean) => void } | null;
   saved: SavedPrompts | null;
   tuning: Tuning | null;
   context: ContextInfo | null;
@@ -411,6 +415,17 @@ export function Composer({
           )}
         </Dropdown>
         {profile && <ProfileDropdown pick={profile} />}
+        {worktree && (
+          <button
+            type="button"
+            className={`pill ${worktree.on ? 'worktree-pill' : ''}`}
+            aria-pressed={worktree.on}
+            title={t('Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.')}
+            onClick={() => worktree.onChange(!worktree.on)}
+          >
+            <GitBranch size={13} /> {worktree.on ? t('Worktree') : t('Here')}
+          </button>
+        )}
         {saved && (
           <Dropdown title={t('Saved prompts (type / in the box)')} trigger={<BookMarked size={13} />}>
             {(close) => (

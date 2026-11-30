@@ -1186,5 +1186,27 @@
   "Last: {when}": "पिछला: {when}",
   "Start it now": "अभी शुरू करें",
   "Run now": "अभी चलाएँ",
-  "Delete the schedule “{name}”?": "शेड्यूल “{name}” हटाएँ?"
+  "Delete the schedule “{name}”?": "शेड्यूल “{name}” हटाएँ?",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "अलग Git worktree में काम करें, ताकि यह कार्य आपके checkout या दूसरे कार्यों को न छुए। पूरा होने पर इसे merge करें।",
+  "Worktree": "Worktree",
+  "Here": "यहीं",
+  "Merged into your checkout.": "आपके checkout में merge हो गया।",
+  "Nothing new to merge.": "merge करने को कुछ नया नहीं।",
+  "Worktree removed; the unmerged branch {branch} is kept.": "Worktree हटाया गया; बिना merge की branch {branch} रखी गई है।",
+  "Worktree removed.": "Worktree हटाया गया।",
+  "{n} uncommitted files": {
+    "one": "{n} बिना commit की फ़ाइल",
+    "other": "{n} बिना commit की फ़ाइलें"
+  },
+  "{n} commits to merge": {
+    "one": "merge करने को {n} commit",
+    "other": "merge करने को {n} commits"
+  },
+  "The worktree folder is gone.": "Worktree फ़ोल्डर मौजूद नहीं है।",
+  "Wait for the task to finish or stop it first.": "कार्य पूरा होने तक रुकें या पहले उसे रोकें।",
+  "Commit what is left and merge the branch into your current branch": "बचा हुआ commit करें और branch को अपनी मौजूदा branch में merge करें",
+  "Merge {branch} into your checkout?": "{branch} को अपने checkout में merge करें?",
+  "Merge": "Merge",
+  "Delete the worktree folder": "Worktree फ़ोल्डर हटाएँ",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "Worktree फ़ोल्डर हटाएँ? उसमें बिना commit के बदलाव खो जाएँगे; branch तभी हटेगी जब वह merge हो चुकी हो। इस कार्य के आगे के संदेश प्रोजेक्ट फ़ोल्डर में काम करेंगे।"
 }

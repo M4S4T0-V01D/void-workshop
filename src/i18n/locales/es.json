@@ -1186,5 +1186,27 @@
   "Last: {when}": "Última: {when}",
   "Start it now": "Iniciarla ahora",
   "Run now": "Ejecutar ahora",
-  "Delete the schedule “{name}”?": "¿Eliminar la programación «{name}»?"
+  "Delete the schedule “{name}”?": "¿Eliminar la programación «{name}»?",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "Trabajar en un worktree de Git aparte, para que esta tarea no toque tu checkout ni otras tareas. Fusiónalo cuando termine.",
+  "Worktree": "Worktree",
+  "Here": "Aquí",
+  "Merged into your checkout.": "Fusionado en tu checkout.",
+  "Nothing new to merge.": "Nada nuevo que fusionar.",
+  "Worktree removed; the unmerged branch {branch} is kept.": "Worktree eliminado; se conserva la rama sin fusionar {branch}.",
+  "Worktree removed.": "Worktree eliminado.",
+  "{n} uncommitted files": {
+    "one": "{n} archivo sin confirmar",
+    "other": "{n} archivos sin confirmar"
+  },
+  "{n} commits to merge": {
+    "one": "{n} commit por fusionar",
+    "other": "{n} commits por fusionar"
+  },
+  "The worktree folder is gone.": "La carpeta del worktree ya no existe.",
+  "Wait for the task to finish or stop it first.": "Espera a que la tarea termine o detenla primero.",
+  "Commit what is left and merge the branch into your current branch": "Confirmar lo que queda y fusionar la rama en tu rama actual",
+  "Merge {branch} into your checkout?": "¿Fusionar {branch} en tu checkout?",
+  "Merge": "Fusionar",
+  "Delete the worktree folder": "Eliminar la carpeta del worktree",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "¿Eliminar la carpeta del worktree? Los cambios sin confirmar se pierden; la rama se conserva salvo que esté fusionada. Los mensajes posteriores a esta tarea trabajan en la carpeta del proyecto."
 }

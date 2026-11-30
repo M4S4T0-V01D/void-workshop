@@ -1210,5 +1210,31 @@
   "Last: {when}": "Последний: {when}",
   "Start it now": "Запустить сейчас",
   "Run now": "Запустить сейчас",
-  "Delete the schedule “{name}”?": "Удалить расписание «{name}»?"
+  "Delete the schedule “{name}”?": "Удалить расписание «{name}»?",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "Работать в отдельном Git worktree, чтобы задача не трогала ваш checkout и другие задачи. Слейте его, когда она завершится.",
+  "Worktree": "Worktree",
+  "Here": "Здесь",
+  "Merged into your checkout.": "Слито в ваш checkout.",
+  "Nothing new to merge.": "Нечего сливать.",
+  "Worktree removed; the unmerged branch {branch} is kept.": "Worktree удалён; неслитая ветка {branch} сохранена.",
+  "Worktree removed.": "Worktree удалён.",
+  "{n} uncommitted files": {
+    "one": "{n} незакоммиченный файл",
+    "few": "{n} незакоммиченных файла",
+    "many": "{n} незакоммиченных файлов",
+    "other": "{n} незакоммиченного файла"
+  },
+  "{n} commits to merge": {
+    "one": "{n} коммит для слияния",
+    "few": "{n} коммита для слияния",
+    "many": "{n} коммитов для слияния",
+    "other": "{n} коммита для слияния"
+  },
+  "The worktree folder is gone.": "Папка worktree исчезла.",
+  "Wait for the task to finish or stop it first.": "Дождитесь завершения задачи или сначала остановите её.",
+  "Commit what is left and merge the branch into your current branch": "Закоммитить остаток и слить ветку в текущую",
+  "Merge {branch} into your checkout?": "Слить {branch} в ваш checkout?",
+  "Merge": "Слить",
+  "Delete the worktree folder": "Удалить папку worktree",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "Удалить папку worktree? Незакоммиченные изменения в ней пропадут; ветка сохранится, если не слита. Следующие сообщения этой задаче будут работать в папке проекта."
 }

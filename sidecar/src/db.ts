@@ -48,6 +48,8 @@ export interface TaskRow {
   cost_basis: string | null;
   /** The agent profile the task started with (profiles.ts); null = none. */
   profile: string | null;
+  /** The git worktree the task works in (worktree.ts); null = the project folder itself. */
+  worktree: string | null;
 }
 
 export type FileChangeStatus = 'proposed' | 'applied' | 'accepted' | 'rejected' | 'tested' | 'committed' | 'conflict';
@@ -94,7 +96,8 @@ CREATE TABLE IF NOT EXISTS tasks (
   error TEXT,
   checkpoint TEXT,
   cost_basis TEXT,
-  profile TEXT
+  profile TEXT,
+  worktree TEXT
 );
 CREATE INDEX IF NOT EXISTS tasks_project ON tasks(project, created_at);
 CREATE TABLE IF NOT EXISTS task_events (
@@ -162,6 +165,7 @@ export class Store {
     // Columns added after the first release.
     const cols = new Set((this.db.prepare(`PRAGMA table_info(tasks)`).all() as Array<{ name: string }>).map((c) => c.name));
     if (!cols.has('profile')) this.db.exec(`ALTER TABLE tasks ADD COLUMN profile TEXT`);
+    if (!cols.has('worktree')) this.db.exec(`ALTER TABLE tasks ADD COLUMN worktree TEXT`);
     this.db.prepare(`INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', '1')`).run();
   }
 
@@ -235,11 +239,13 @@ export class Store {
   }
 
   // ---- tasks -----------------------------------------------------------------------------
-  createTask(t: Pick<TaskRow, 'id' | 'project' | 'title' | 'prompt' | 'model' | 'state'> & { profile?: string | null }): TaskRow {
+  createTask(t: Pick<TaskRow, 'id' | 'project' | 'title' | 'prompt' | 'model' | 'state'> & { profile?: string | null; worktree?: string | null }): TaskRow {
     const now = Date.now();
     this.db
-      .prepare(`INSERT INTO tasks(id, project, title, prompt, model, state, created_at, updated_at, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(t.id, t.project, t.title, t.prompt, t.model, t.state, now, now, t.profile ?? null);
+      .prepare(
+        `INSERT INTO tasks(id, project, title, prompt, model, state, created_at, updated_at, profile, worktree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(t.id, t.project, t.title, t.prompt, t.model, t.state, now, now, t.profile ?? null, t.worktree ?? null);
     return this.getTask(t.id)!;
   }
 
@@ -275,6 +281,7 @@ export class Store {
         'error',
         'checkpoint',
         'cost_basis',
+        'worktree',
         'updated_at',
       ]);
       for (const k of keys) if (!allowed.has(k)) throw new Error(`Unknown task column ${k}`);

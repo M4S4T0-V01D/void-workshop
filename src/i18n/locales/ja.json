@@ -1150,5 +1150,21 @@
   "Last: {when}": "前回: {when}",
   "Start it now": "今すぐ開始",
   "Run now": "今すぐ実行",
-  "Delete the schedule “{name}”?": "スケジュール「{name}」を削除しますか？"
+  "Delete the schedule “{name}”?": "スケジュール「{name}」を削除しますか？",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "別の Git worktree で作業し、このタスクがチェックアウトや他のタスクに触れないようにします。終わったらマージしてください。",
+  "Worktree": "Worktree",
+  "Here": "ここ",
+  "Merged into your checkout.": "チェックアウトにマージしました。",
+  "Nothing new to merge.": "マージする新しい変更はありません。",
+  "Worktree removed; the unmerged branch {branch} is kept.": "Worktree を削除しました。未マージのブランチ {branch} は残しています。",
+  "Worktree removed.": "Worktree を削除しました。",
+  "{n} uncommitted files": "未コミットのファイル {n} 件",
+  "{n} commits to merge": "マージするコミット {n} 件",
+  "The worktree folder is gone.": "Worktree フォルダがありません。",
+  "Wait for the task to finish or stop it first.": "タスクの完了を待つか、先に停止してください。",
+  "Commit what is left and merge the branch into your current branch": "残りをコミットし、ブランチを現在のブランチにマージ",
+  "Merge {branch} into your checkout?": "{branch} をチェックアウトにマージしますか？",
+  "Merge": "マージ",
+  "Delete the worktree folder": "Worktree フォルダを削除",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "Worktree フォルダを削除しますか？未コミットの変更は失われます。ブランチはマージ済みでなければ残ります。このタスクへの以降のメッセージはプロジェクトフォルダで作業します。"
 }

@@ -1234,5 +1234,35 @@
   "Last: {when}": "الأخير: {when}",
   "Start it now": "ابدأها الآن",
   "Run now": "شغّل الآن",
-  "Delete the schedule “{name}”?": "حذف الجدول «{name}»؟"
+  "Delete the schedule “{name}”?": "حذف الجدول «{name}»؟",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "العمل في Git worktree منفصل، حتى لا تمسّ هذه المهمة نسختك المسحوبة أو المهام الأخرى. ادمجها عند انتهائها.",
+  "Worktree": "Worktree",
+  "Here": "هنا",
+  "Merged into your checkout.": "دُمج في نسختك المسحوبة.",
+  "Nothing new to merge.": "لا جديد للدمج.",
+  "Worktree removed; the unmerged branch {branch} is kept.": "أُزيل الـ worktree؛ وأُبقي على الفرع غير المدموج {branch}.",
+  "Worktree removed.": "أُزيل الـ worktree.",
+  "{n} uncommitted files": {
+    "zero": "لا ملفات غير مودعة",
+    "one": "ملف واحد غير مودع",
+    "two": "ملفان غير مودعين",
+    "few": "{n} ملفات غير مودعة",
+    "many": "{n} ملفًا غير مودع",
+    "other": "{n} ملف غير مودع"
+  },
+  "{n} commits to merge": {
+    "zero": "لا إيداعات للدمج",
+    "one": "إيداع واحد للدمج",
+    "two": "إيداعان للدمج",
+    "few": "{n} إيداعات للدمج",
+    "many": "{n} إيداعًا للدمج",
+    "other": "{n} إيداع للدمج"
+  },
+  "The worktree folder is gone.": "مجلد الـ worktree لم يعد موجودًا.",
+  "Wait for the task to finish or stop it first.": "انتظر انتهاء المهمة أو أوقفها أولًا.",
+  "Commit what is left and merge the branch into your current branch": "أودِع ما تبقى وادمج الفرع في فرعك الحالي",
+  "Merge {branch} into your checkout?": "دمج {branch} في نسختك المسحوبة؟",
+  "Merge": "دمج",
+  "Delete the worktree folder": "حذف مجلد الـ worktree",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "حذف مجلد الـ worktree؟ تضيع التغييرات غير المودعة فيه؛ ويبقى الفرع ما لم يكن مدموجًا. الرسائل اللاحقة لهذه المهمة تعمل في مجلد المشروع."
 }

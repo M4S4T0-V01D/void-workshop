@@ -53,6 +53,7 @@ import {
   projectMemoryPrompt,
   userPrompt,
   workshopPrompt,
+  worktreePrompt,
   type AdminContext,
   type RestartRequest,
 } from './prompts.js';
@@ -250,6 +251,8 @@ export interface StartTaskInput {
   planFirst?: boolean;
   /** Agent profile id; '' = none, undefined = the project's or the default one. */
   profile?: string;
+  /** The git worktree folder the task works in (worktree.ts), instead of the project folder. */
+  worktree?: string;
 }
 
 /** Push-based async iterable feeding user messages into a streaming-input query. */
@@ -428,7 +431,7 @@ export class TaskSession {
     readonly auth: AuthKind,
   ) {
     this.admin = mgr.adminContext();
-    this.policy = mgr.policyFor(task.project, settings, this.admin);
+    this.policy = mgr.policyFor(task.project, settings, this.admin, task.worktree);
     this.state = task.state;
     this.cost = new CostTracker(task.cost_usd);
   }
@@ -563,7 +566,7 @@ export class TaskSession {
       systemPrompt: {
         type: 'preset',
         preset: 'claude_code',
-        append: this.mgr.promptFor(this.settings, this.policy, this.admin, this.task.profile),
+        append: this.mgr.promptFor(this.settings, this.policy, this.admin, this.task.profile, this.task.project),
         snapshot: true,
       },
       abortController: this.abort,
@@ -909,7 +912,7 @@ export class TaskSession {
             const input = (block.input ?? {}) as Record<string, unknown>;
             this.trackPlan(String(block.id), name, input);
             if (name === 'Read' && typeof input.file_path === 'string' && imageMediaType(input.file_path))
-              this.imageReads.set(String(block.id), path.resolve(this.task.project, input.file_path));
+              this.imageReads.set(String(block.id), path.resolve(this.policy.root, input.file_path));
             const summary = this.summarizeTool(name, input);
             this.store.addEvent(this.id, 'tool', { id: block.id, name, summary });
             this.emit('agent.tool', { id: block.id, name, summary });
@@ -1521,25 +1524,28 @@ export class AgentManager {
   }
 
   /** What the agent may touch in a project: its permissions, plus Workshop's own source in an admin session. */
-  policyFor(project: string, settings: Settings, admin: AdminContext | null): PathPolicy {
+  policyFor(project: string, settings: Settings, admin: AdminContext | null, worktree?: string | null): PathPolicy {
     const extra = [...this.deps.store.getProjectPermissions(project).extraPaths];
+    // A worktree task works in its own folder; its commits land in the project's .git.
+    if (worktree) extra.push(path.join(project, '.git'));
     // An admin session can change Workshop's own source wherever the task's project is.
     const src = admin?.sourceDir;
     if (src && !isWithin(src, project) && !extra.some((x) => isWithin(src, x))) extra.push(src);
-    return new PathPolicy(project, extra, undefined, settings.fullAccess, !!admin);
+    return new PathPolicy(worktree || project, extra, undefined, settings.fullAccess, !!admin);
   }
 
   /**
    * Everything Workshop appends to the agent's system prompt: its rules, the project memory, the admin
    * section and the user's profile and instructions. Settings' live preview shows exactly this.
    */
-  promptFor(settings: Settings, policy: PathPolicy, admin: AdminContext | null, profileId: string | null): string {
+  promptFor(settings: Settings, policy: PathPolicy, admin: AdminContext | null, profileId: string | null, project = policy.root): string {
     const profile = findProfile(profileId, settings.profiles, settings.hiddenProfiles);
     return (
       workshopPrompt(settings) +
       projectMemoryPrompt(settings, policy) +
+      (policy.root !== project ? worktreePrompt(project, policy.root) : '') +
       (admin ? adminPrompt(admin) : '') +
-      userPrompt({ profile, global: settings.customInstructions, project: this.deps.store.getProjectPrompt(policy.root).instructions })
+      userPrompt({ profile, global: settings.customInstructions, project: this.deps.store.getProjectPrompt(project).instructions })
     );
   }
 
@@ -1831,6 +1837,7 @@ export class AgentManager {
       model,
       state: planFirst ? 'planning' : 'executing',
       profile,
+      worktree: input.worktree ?? null,
     });
     this.deps.emit('task.updated', task);
     const session = new TaskSession(task, this, settings, mode, auth);

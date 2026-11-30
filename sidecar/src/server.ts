@@ -5,7 +5,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import type { AppPaths } from './config.js';
 import { APP_VERSION } from './config.js';
-import { Store } from './db.js';
+import { Store, type TaskRow } from './db.js';
 import { KeyFormatError, KeyStore } from './keystore.js';
 import { listOllamaModels, modelsFlagKey, ollamaStatus, verifyKeyAndListModels, type ModelEntry } from './auth.js';
 import { AgentError, AgentManager, buildRuntimeEnv, MAX_ATTACHMENTS, type QueryFn, type RestartRequest } from './agent.js';
@@ -15,6 +15,7 @@ import { ClaudeLogin, PLAN_LIMIT_FLAG, SUBSCRIPTION_FLAG, SUBSCRIPTION_MODELS_FL
 import { PathPolicy, canonicalProjectRoot } from './paths.js';
 import { listDir, readFileForView, PreimageStore, unifiedDiff, fileHash, writeFileFromEditor, SaveConflictError } from './files.js';
 import { commitPaths, createCheckpoint, gitDiffFile, gitStatus } from './git.js';
+import { createWorktree, mergeWorktree, removeWorktree, worktreeState } from './worktree.js';
 import { CommandRunner, commandEnv, detectCommands } from './runner.js';
 import { assessCommand, splitArgv, type CommandAssessment } from './commandPolicy.js';
 import {
@@ -69,6 +70,8 @@ function memoryCall<T>(fn: () => T): T {
 /** Largest piece of an image the window reads at once. */
 const MAX_WINDOW_CHUNK = 4 * 1024 * 1024;
 
+/** Where a task's files are: its worktree, else the project folder. */
+const workDir = (t: TaskRow) => t.worktree ?? t.project;
 const Root = z.object({ root: z.string().min(1).max(4096) });
 const TaskId = z.object({ taskId: z.string().uuid() });
 const Mode = z.enum(AGENT_MODES);
@@ -229,21 +232,35 @@ export class Server implements RemoteHost {
     checkpoint?: boolean;
     imageIds?: string[];
     profile?: string;
+    /** Work in a new git worktree instead of the project folder (worktree.ts). */
+    worktree?: boolean;
   }) {
     const policy = this.policy(a.root);
     const settings = this.store.getSettings();
     let checkpointInfo: unknown = null;
-    if (a.checkpoint ?? settings.checkpointBeforeTasks) {
+    let worktree: string | undefined;
+    if (a.worktree) {
+      // A fresh checkout of HEAD: nothing there to keep a checkpoint of.
+      worktree = await createWorktree(policy.root, crypto.randomUUID().slice(0, 8)).catch((err: Error) => {
+        throw new RpcError('worktree', err.message);
+      });
+    } else if (a.checkpoint ?? settings.checkpointBeforeTasks) {
       checkpointInfo = await createCheckpoint(policy.root, `task-${Date.now()}`).catch((err: Error) => ({ error: err.message }));
     }
-    const task = await this.agents.startTask({
-      projectRoot: policy.root,
-      prompt: a.prompt,
-      mode: a.mode,
-      planFirst: a.planFirst,
-      imageIds: a.imageIds,
-      profile: a.profile,
-    });
+    const task = await this.agents
+      .startTask({
+        projectRoot: policy.root,
+        prompt: a.prompt,
+        mode: a.mode,
+        planFirst: a.planFirst,
+        imageIds: a.imageIds,
+        profile: a.profile,
+        worktree,
+      })
+      .catch(async (err: unknown) => {
+        if (worktree) await removeWorktree(policy.root, worktree).catch(() => undefined);
+        throw err;
+      });
     if (checkpointInfo && typeof checkpointInfo === 'object' && 'ref' in checkpointInfo) {
       this.store.updateTask(task.id, { checkpoint: (checkpointInfo as { ref: string }).ref });
       this.store.addEvent(task.id, 'checkpoint', checkpointInfo);
@@ -915,15 +932,40 @@ export class Server implements RemoteHost {
       return { path: file };
     },
     'task.start': async (p) => {
-      const { root, prompt, mode, planFirst, checkpoint, imageIds, profile } = Root.extend({
+      const { root, prompt, mode, planFirst, checkpoint, imageIds, profile, worktree } = Root.extend({
         prompt: z.string().min(1).max(50_000),
         mode: Mode.optional(),
         planFirst: z.boolean().optional(),
         checkpoint: z.boolean().optional(),
         imageIds: ImageIds,
         profile: z.string().max(64).optional(),
+        worktree: z.boolean().optional(),
       }).parse(p);
-      return this.startTask({ root, prompt, mode, planFirst, checkpoint, imageIds, profile });
+      return this.startTask({ root, prompt, mode, planFirst, checkpoint, imageIds, profile, worktree });
+    },
+    /** Desktop only: a worktree task's branch and what it has not merged yet; null without a worktree. */
+    'worktree.status': async (p) => {
+      const task = this.worktreeTask(TaskId.parse(p).taskId);
+      return task.worktree ? worktreeState(task.project, task.worktree) : null;
+    },
+    /** Desktop only: commit what the task left and merge its branch into the project's current branch. */
+    'worktree.merge': async (p) => {
+      const task = this.worktreeTask(TaskId.parse(p).taskId, true);
+      const out = await mergeWorktree(task.project, task.worktree!, task.title).catch((err: Error) => {
+        throw new RpcError('worktree', err.message);
+      });
+      this.store.addEvent(task.id, 'worktree.merge', out);
+      return out;
+    },
+    /** Desktop only: delete the worktree folder; its branch is kept unless merged. The task then belongs to the project folder. */
+    'worktree.remove': async (p) => {
+      const task = this.worktreeTask(TaskId.parse(p).taskId, true);
+      const out = await removeWorktree(task.project, task.worktree!).catch((err: Error) => {
+        throw new RpcError('worktree', err.message);
+      });
+      this.store.addEvent(task.id, 'worktree.remove', out);
+      this.emit('task.updated', this.store.updateTask(task.id, { worktree: null }));
+      return out;
     },
     /** Desktop only: each schedule's last and next run. */
     'schedule.status': async () => this.scheduler.status(),
@@ -1030,7 +1072,7 @@ export class Server implements RemoteHost {
       const task = this.store.getTask(taskId);
       if (!task) throw new RpcError('not-found', 'Task not found');
       return this.store.fileChanges(taskId).map((fc) => {
-        const rel = path.relative(task.project, fc.path);
+        const rel = path.relative(workDir(task), fc.path);
         let current: string | null;
         let externallyModified = false;
         try {
@@ -1059,9 +1101,9 @@ export class Server implements RemoteHost {
       }).parse(p);
       const task = this.store.getTask(taskId);
       if (!task) throw new RpcError('not-found', 'Task not found');
-      const changed = new Set(this.store.fileChanges(taskId).map((fc) => path.relative(task.project, fc.path)));
+      const changed = new Set(this.store.fileChanges(taskId).map((fc) => path.relative(workDir(task), fc.path)));
       for (const rel of paths) if (!changed.has(rel)) throw new RpcError('path', `${rel} was not changed by this task.`);
-      return this.methods['git.commit']!({ root: task.project, paths, message, taskId });
+      return this.methods['git.commit']!({ root: workDir(task), paths, message, taskId });
     },
     'review.accept': async (p) => {
       const { taskId, rel } = TaskId.extend({ rel: z.string().min(1) }).parse(p);
@@ -1168,10 +1210,19 @@ export class Server implements RemoteHost {
     return new PathPolicy(real, this.store.getProjectPermissions(real).extraPaths);
   }
 
+  /** A task for the worktree RPCs; [idle] = not while it is working. */
+  private worktreeTask(taskId: string, idle = false): TaskRow {
+    const task = this.store.getTask(taskId);
+    if (!task) throw new RpcError('not-found', 'Task not found');
+    if (idle && !task.worktree) throw new RpcError('worktree', 'This task has no worktree.');
+    if (idle && ACTIVE_STATES.includes(task.state)) throw new RpcError('worktree', 'Wait for the task to finish or stop it first.');
+    return task;
+  }
+
   private fileChangeFor(taskId: string, rel: string): string {
     const task = this.store.getTask(taskId);
     if (!task) throw new RpcError('not-found', 'Task not found');
-    const abs = path.resolve(task.project, rel);
+    const abs = path.resolve(workDir(task), rel);
     const fc = this.store.getFileChange(taskId, abs);
     if (!fc) throw new RpcError('not-found', 'No recorded change for that file in this task');
     return abs;

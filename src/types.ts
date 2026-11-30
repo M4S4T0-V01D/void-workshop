@@ -34,6 +34,8 @@ export interface Task {
   checkpoint: string | null;
   cost_basis: string | null;
   profile?: string | null;
+  /** The git worktree folder the task works in; null = the project folder. */
+  worktree?: string | null;
 }
 
 export type ProfileGroup = 'work' | 'quality' | 'platform' | 'style';
@@ -659,3 +661,12 @@ export interface WorkerDetail {
 
 /** Editor tabs that show a service item instead of a file. */
 export type ServiceView = { kind: 'gh-item'; number: number; title?: string } | { kind: 'cf-worker'; accountId: string; name: string };
+
+/** worktree.status */
+export interface WorktreeState {
+  dir: string;
+  branch: string;
+  exists: boolean;
+  changes: number;
+  ahead: number;
+}

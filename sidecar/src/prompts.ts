@@ -135,6 +135,15 @@ export function projectMemoryPrompt(
   return memoryPrompt(mem.db && policy.check(mem.db, 'read').allowed ? mem : { ...mem, db: null });
 }
 
+/** A task working in its own git worktree (worktree.ts). */
+export function worktreePrompt(project: string, dir: string): string {
+  return (
+    `\n\nWorktree:\n- This task works in a separate git worktree, ${dir}, on the branch void/${path.basename(dir)}, so other tasks can change ${project} at the same time. ` +
+    `Make every change there, never in ${project} itself. The project is ${path.basename(project)} (use that name for project memory).\n` +
+    `- You may commit on this branch; what is left uncommitted is committed when the user merges it from Workshop. Do not merge, rebase or switch branches.`
+  );
+}
+
 export function memoryPrompt(mem: ProjectMemory): string {
   const db = mem.db
     ? ` and ${mem.db} (SQLite: projects(name, path, category, status, summary, tech_stack, last_touched), facts(id, project, date, category, detail); read it with sqlite3 -readonly)`

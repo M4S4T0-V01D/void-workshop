@@ -1186,5 +1186,27 @@
   "Last: {when}": "Letzter: {when}",
   "Start it now": "Jetzt starten",
   "Run now": "Jetzt ausführen",
-  "Delete the schedule “{name}”?": "Zeitplan „{name}“ löschen?"
+  "Delete the schedule “{name}”?": "Zeitplan „{name}“ löschen?",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "In einem eigenen Git-Worktree arbeiten, damit diese Aufgabe weder deinen Checkout noch andere Aufgaben berührt. Führe sie zusammen, wenn sie fertig ist.",
+  "Worktree": "Worktree",
+  "Here": "Hier",
+  "Merged into your checkout.": "In deinen Checkout gemergt.",
+  "Nothing new to merge.": "Nichts Neues zum Mergen.",
+  "Worktree removed; the unmerged branch {branch} is kept.": "Worktree entfernt; der nicht gemergte Branch {branch} bleibt erhalten.",
+  "Worktree removed.": "Worktree entfernt.",
+  "{n} uncommitted files": {
+    "one": "{n} nicht committete Datei",
+    "other": "{n} nicht committete Dateien"
+  },
+  "{n} commits to merge": {
+    "one": "{n} Commit zum Mergen",
+    "other": "{n} Commits zum Mergen"
+  },
+  "The worktree folder is gone.": "Der Worktree-Ordner ist weg.",
+  "Wait for the task to finish or stop it first.": "Warte, bis die Aufgabe fertig ist, oder stoppe sie zuerst.",
+  "Commit what is left and merge the branch into your current branch": "Den Rest committen und den Branch in deinen aktuellen Branch mergen",
+  "Merge {branch} into your checkout?": "{branch} in deinen Checkout mergen?",
+  "Merge": "Mergen",
+  "Delete the worktree folder": "Worktree-Ordner löschen",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "Worktree-Ordner löschen? Nicht committete Änderungen darin gehen verloren; der Branch bleibt, sofern er nicht gemergt ist. Spätere Nachrichten an diese Aufgabe arbeiten im Projektordner."
 }

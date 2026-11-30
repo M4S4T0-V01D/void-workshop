@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, File, FileLock2, Folder, FolderOpen, History, Package, RefreshCw, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, File, FileLock2, Folder, FolderOpen, GitBranch, History, Package, RefreshCw, Search, X } from 'lucide-react';
 import { call, errorText } from '../api';
 import type { DirEntry, Project, Task } from '../types';
 import { StateBadge, formatUsd, timeAgo } from './common';
@@ -179,6 +179,7 @@ export function TaskList({ root, tasks, activeId, onSelect }: { root: string; ta
         {rows.map(({ task, snippet }) => (
           <div key={task.id} className={`task-row ${task.id === activeId ? 'selected' : ''}`} onClick={() => onSelect(task.id)}>
             <span className="title" title={task.prompt}>
+              {task.worktree && <GitBranch size={11} className="worktree-icon" aria-label={t('Worktree')} />}
               {task.title}
             </span>
             {snippet && <span className="snippet">{snippet}</span>}

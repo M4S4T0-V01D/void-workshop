@@ -1186,5 +1186,27 @@
   "Last: {when}": "Dernière : {when}",
   "Start it now": "La lancer maintenant",
   "Run now": "Lancer maintenant",
-  "Delete the schedule “{name}”?": "Supprimer la planification « {name} » ?"
+  "Delete the schedule “{name}”?": "Supprimer la planification « {name} » ?",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "Travailler dans un worktree Git séparé, pour que cette tâche ne touche ni ton checkout ni les autres tâches. Fusionne-le une fois terminé.",
+  "Worktree": "Worktree",
+  "Here": "Ici",
+  "Merged into your checkout.": "Fusionné dans ton checkout.",
+  "Nothing new to merge.": "Rien de nouveau à fusionner.",
+  "Worktree removed; the unmerged branch {branch} is kept.": "Worktree supprimé ; la branche non fusionnée {branch} est conservée.",
+  "Worktree removed.": "Worktree supprimé.",
+  "{n} uncommitted files": {
+    "one": "{n} fichier non commité",
+    "other": "{n} fichiers non commités"
+  },
+  "{n} commits to merge": {
+    "one": "{n} commit à fusionner",
+    "other": "{n} commits à fusionner"
+  },
+  "The worktree folder is gone.": "Le dossier du worktree n’existe plus.",
+  "Wait for the task to finish or stop it first.": "Attends que la tâche se termine ou arrête-la d’abord.",
+  "Commit what is left and merge the branch into your current branch": "Commiter le reste et fusionner la branche dans ta branche actuelle",
+  "Merge {branch} into your checkout?": "Fusionner {branch} dans ton checkout ?",
+  "Merge": "Fusionner",
+  "Delete the worktree folder": "Supprimer le dossier du worktree",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "Supprimer le dossier du worktree ? Les modifications non commitées sont perdues ; la branche est conservée sauf si elle est fusionnée. Les messages suivants de cette tâche travaillent dans le dossier du projet."
 }

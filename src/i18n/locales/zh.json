@@ -1150,5 +1150,21 @@
   "Last: {when}": "上次：{when}",
   "Start it now": "立即开始",
   "Run now": "立即运行",
-  "Delete the schedule “{name}”?": "删除计划“{name}”？"
+  "Delete the schedule “{name}”?": "删除计划“{name}”？",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "在单独的 Git worktree 中工作，使此任务不影响你的检出或其他任务。完成后再合并。",
+  "Worktree": "Worktree",
+  "Here": "此处",
+  "Merged into your checkout.": "已合并到你的检出。",
+  "Nothing new to merge.": "没有新内容可合并。",
+  "Worktree removed; the unmerged branch {branch} is kept.": "已移除 worktree；未合并的分支 {branch} 已保留。",
+  "Worktree removed.": "已移除 worktree。",
+  "{n} uncommitted files": "{n} 个未提交的文件",
+  "{n} commits to merge": "{n} 个待合并的提交",
+  "The worktree folder is gone.": "worktree 文件夹已不存在。",
+  "Wait for the task to finish or stop it first.": "请等待任务完成或先停止它。",
+  "Commit what is left and merge the branch into your current branch": "提交剩余更改并将分支合并到当前分支",
+  "Merge {branch} into your checkout?": "将 {branch} 合并到你的检出？",
+  "Merge": "合并",
+  "Delete the worktree folder": "删除 worktree 文件夹",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "删除 worktree 文件夹？其中未提交的更改将丢失；分支除非已合并否则会保留。之后发给此任务的消息将在项目文件夹中工作。"
 }

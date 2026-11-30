@@ -1150,5 +1150,21 @@
   "Last: {when}": "마지막: {when}",
   "Start it now": "지금 시작",
   "Run now": "지금 실행",
-  "Delete the schedule “{name}”?": "예약 “{name}”을(를) 삭제할까요?"
+  "Delete the schedule “{name}”?": "예약 “{name}”을(를) 삭제할까요?",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "별도의 Git worktree에서 작업하여 이 작업이 체크아웃이나 다른 작업을 건드리지 않게 합니다. 끝나면 병합하세요.",
+  "Worktree": "Worktree",
+  "Here": "여기",
+  "Merged into your checkout.": "체크아웃에 병합했습니다.",
+  "Nothing new to merge.": "병합할 새 내용이 없습니다.",
+  "Worktree removed; the unmerged branch {branch} is kept.": "Worktree를 제거했습니다. 병합되지 않은 브랜치 {branch}는 유지됩니다.",
+  "Worktree removed.": "Worktree를 제거했습니다.",
+  "{n} uncommitted files": "커밋되지 않은 파일 {n}개",
+  "{n} commits to merge": "병합할 커밋 {n}개",
+  "The worktree folder is gone.": "Worktree 폴더가 없습니다.",
+  "Wait for the task to finish or stop it first.": "작업이 끝날 때까지 기다리거나 먼저 중지하세요.",
+  "Commit what is left and merge the branch into your current branch": "남은 변경을 커밋하고 브랜치를 현재 브랜치에 병합",
+  "Merge {branch} into your checkout?": "{branch}을(를) 체크아웃에 병합할까요?",
+  "Merge": "병합",
+  "Delete the worktree folder": "Worktree 폴더 삭제",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "Worktree 폴더를 삭제할까요? 커밋되지 않은 변경은 사라지며, 브랜치는 병합되지 않았다면 유지됩니다. 이 작업에 대한 이후 메시지는 프로젝트 폴더에서 작업합니다."
 }

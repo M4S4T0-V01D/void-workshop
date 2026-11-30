@@ -34,6 +34,7 @@ import type { TimelineItem, TimelineState } from '../timeline';
 import { ACTIVE, Callout, RUNNING, StateBadge, formatTokens, formatUsd } from './common';
 import logo from '../assets/logo.svg';
 import { Composer, type AccountSwitch, type ProfilePick } from './Composer';
+import { WorktreeBar } from './WorktreeBar';
 import { listProfiles } from '../profiles';
 import { AUTH_NAME, authProblem, effectiveAuth } from '../account';
 import { call, errorText } from '../api';
@@ -402,7 +403,7 @@ export function Conversation({
   timeline: TimelineState;
   loading: boolean;
   onOpenProject: () => void;
-  onStart: (prompt: string, imageIds: string[], profile?: string) => Promise<boolean>;
+  onStart: (prompt: string, imageIds: string[], profile?: string, worktree?: boolean) => Promise<boolean>;
   onSend: (text: string, imageIds: string[]) => Promise<boolean>;
   onApprovePlan: (mode: Exclude<AgentMode, 'plan'>) => void;
   onCancel: () => void;
@@ -500,15 +501,20 @@ export function Conversation({
     if (!builtins) call<{ builtins: Profile[] }>('prompt.info', {}).then((i) => setBuiltins(i.builtins), () => undefined);
     call<ProjectPrompt>('project.prompt', { root: project.root }).then((p) => setProjectProfile(p.profile), () => undefined);
   }, [isNewTask, project?.root, init.settings]);
-  useEffect(() => setProfile(undefined), [project?.root]);
+  const [worktree, setWorktree] = useState(false);
+  useEffect(() => {
+    setProfile(undefined);
+    setWorktree(false);
+  }, [project?.root]);
   const profiles = builtins ? listProfiles(builtins, init.settings.profiles, init.settings.hiddenProfiles) : [];
   const fallback = [projectProfile, init.settings.defaultProfile].find((id) => id && profiles.some((p) => p.id === id)) ?? '';
   const profilePick: ProfilePick | null =
     isNewTask && builtins
       ? { value: profile, fallback, profiles, builtins, onChange: setProfile, onManage: () => onOpenSettings('prompts') }
       : null;
+  const worktreePick = isNewTask && project?.git.isRepo && project.git.head ? { on: worktree, onChange: setWorktree } : null;
   // While the agent works, messages to this task are queued by the backend.
-  const submit = (t: string, imageIds: string[]) => (!isNewTask && task ? onSend(t, imageIds) : onStart(t, imageIds, profile));
+  const submit = (t: string, imageIds: string[]) => (!isNewTask && task ? onSend(t, imageIds) : onStart(t, imageIds, profile, worktree || undefined));
   const canCompact = !!task && !isNewTask && (task.state === 'idle' || task.state === 'completed' || task.state === 'interrupted');
 
   return (
@@ -537,6 +543,7 @@ export function Conversation({
           )}
         </div>
       )}
+      {task && <WorktreeBar key={task.id} task={task} />}
       <div className="convo" ref={scroller}>
         {loading && <div className="empty-small">{t('Loading task…')}</div>}
         {!task && !loading && (
@@ -640,6 +647,7 @@ export function Conversation({
           onManageModels={() => onOpenSettings('model')}
           account={account}
           profile={profilePick}
+          worktree={worktreePick}
           saved={{ items: init.settings.savedPrompts, onManage: () => onOpenSettings('prompts') }}
           tuning={
             anthropic

@@ -1150,5 +1150,21 @@
   "Last: {when}": "Terakhir: {when}",
   "Start it now": "Mulai sekarang",
   "Run now": "Jalankan sekarang",
-  "Delete the schedule “{name}”?": "Hapus jadwal “{name}”?"
+  "Delete the schedule “{name}”?": "Hapus jadwal “{name}”?",
+  "Work in a separate Git worktree, so this task does not touch your checkout or other tasks. Merge it when it is done.": "Bekerja di Git worktree terpisah, agar tugas ini tidak menyentuh checkout Anda atau tugas lain. Gabungkan setelah selesai.",
+  "Worktree": "Worktree",
+  "Here": "Di sini",
+  "Merged into your checkout.": "Digabungkan ke checkout Anda.",
+  "Nothing new to merge.": "Tidak ada yang baru untuk digabungkan.",
+  "Worktree removed; the unmerged branch {branch} is kept.": "Worktree dihapus; branch {branch} yang belum digabung disimpan.",
+  "Worktree removed.": "Worktree dihapus.",
+  "{n} uncommitted files": "{n} file belum di-commit",
+  "{n} commits to merge": "{n} commit untuk digabungkan",
+  "The worktree folder is gone.": "Folder worktree sudah tidak ada.",
+  "Wait for the task to finish or stop it first.": "Tunggu tugas selesai atau hentikan dulu.",
+  "Commit what is left and merge the branch into your current branch": "Commit sisanya dan gabungkan branch ke branch Anda saat ini",
+  "Merge {branch} into your checkout?": "Gabungkan {branch} ke checkout Anda?",
+  "Merge": "Gabungkan",
+  "Delete the worktree folder": "Hapus folder worktree",
+  "Delete the worktree folder? Uncommitted changes there are lost; the branch is kept unless it is merged. Later messages to this task work in the project folder.": "Hapus folder worktree? Perubahan yang belum di-commit di sana hilang; branch tetap disimpan kecuali sudah digabung. Pesan berikutnya ke tugas ini bekerja di folder proyek."
 }

@@ -1048,6 +1048,35 @@ label.check input {
   border-color: var(--accent-2);
   background: var(--accent-2-soft);
 }
+.worktree-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--accent);
+}
+.worktree-bar .muted,
+.worktree-bar .mono {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.worktree-bar.error,
+.worktree-bar .error-text {
+  color: var(--danger);
+}
+.task-row .worktree-icon {
+  color: var(--accent);
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.worktree-pill {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 .pill.warn {
   color: var(--warning);
   border-color: var(--warning);
