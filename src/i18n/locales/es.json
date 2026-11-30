@@ -1118,5 +1118,21 @@
   "Manage saved prompts…": "Gestionar prompts guardados…",
   "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "Prompts que usas una y otra vez. Escribe / en el cuadro para elegir uno; VOID Portal los muestra como chips.",
   "New saved prompt": "Nuevo prompt guardado",
-  "Name (what you type after the /)": "Nombre (lo que escribes después de /)"
+  "Name (what you type after the /)": "Nombre (lo que escribes después de /)",
+  "Open a project to see its memory.": "Abre un proyecto para ver su memoria.",
+  "Agents keep notes in a MEMORY.txt in the project folder or a folder above it (and dated facts in memory.db beside it). Create one to start.": "Los agentes guardan notas en un MEMORY.txt en la carpeta del proyecto o en una superior (y hechos con fecha en un memory.db al lado). Crea uno para empezar.",
+  "Memory saved.": "Memoria guardada.",
+  "This project is not named in MEMORY.txt.": "Este proyecto no aparece en MEMORY.txt.",
+  "What agents remember between tasks. Fix a wrong note here and the next task reads the right one.": "Lo que los agentes recuerdan entre tareas. Corrige aquí una nota errónea y la siguiente tarea leerá la correcta.",
+  "Jump to this project": "Ir a este proyecto",
+  "This project": "Este proyecto",
+  "Too big to edit here; open it in the editor.": "Demasiado grande para editarlo aquí; ábrelo en el editor.",
+  "Undo changes": "Deshacer cambios",
+  "Summary": "Resumen",
+  "Last touched {date}": "Última vez {date}",
+  "memory.db has no row for this project; showing the newest facts of all projects.": "memory.db no tiene fila para este proyecto; se muestran los hechos más recientes de todos los proyectos.",
+  "A fact worth remembering": "Un hecho que vale la pena recordar",
+  "Add": "Añadir",
+  "Search facts": "Buscar hechos",
+  "No facts yet.": "Aún no hay hechos."
 }

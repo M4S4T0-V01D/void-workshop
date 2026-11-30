@@ -32,6 +32,7 @@ import { Updater, githubSource } from './updater.js';
 import { UPDATE_PUBLIC_KEY } from './updateKey.js';
 import { GithubService, ServiceError } from './github.js';
 import { CloudflareService } from './cloudflare.js';
+import { addFact, deleteFact, MemoryError, readMemory, saveMemory, updateProject } from './memory.js';
 
 const UPDATE_PENDING_FLAG = 'update.pending';
 const UPDATE_RESULT_FLAG = 'update.last';
@@ -42,6 +43,15 @@ export class RpcError extends Error {
     message: string,
   ) {
     super(message);
+  }
+}
+
+/** Memory file errors keep their code (stale, none, …) for the window. */
+function memoryCall<T>(fn: () => T): T {
+  try {
+    return fn();
+  } catch (err) {
+    throw err instanceof MemoryError ? new RpcError(err.code, err.message) : err;
   }
 }
 
@@ -689,6 +699,23 @@ export class Server implements RemoteHost {
     'prompt.preview': async (p) => {
       const { root, profile } = Root.extend({ profile: z.string().max(64).optional() }).parse(p);
       return this.agents.previewPrompt(this.policy(root).root, profile);
+    },
+    'memory.get': async (p) => memoryCall(() => readMemory(this.policy(Root.parse(p).root).root)),
+    'memory.save': async (p) => {
+      const { root, text, mtimeMs } = Root.extend({ text: z.string().max(2_000_000), mtimeMs: z.number() }).parse(p);
+      return memoryCall(() => saveMemory(this.policy(root).root, text, mtimeMs));
+    },
+    'memory.addFact': async (p) => {
+      const { root, category, detail } = Root.extend({ category: z.string().trim().min(1).max(60), detail: z.string().trim().min(1).max(4000) }).parse(p);
+      return memoryCall(() => addFact(this.policy(root).root, category, detail));
+    },
+    'memory.deleteFact': async (p) => {
+      const { root, id } = Root.extend({ id: z.number().int().positive() }).parse(p);
+      return memoryCall(() => deleteFact(this.policy(root).root, id));
+    },
+    'memory.updateProject': async (p) => {
+      const { root, status, summary } = Root.extend({ status: z.string().trim().min(1).max(200), summary: z.string().trim().min(1).max(4000) }).parse(p);
+      return memoryCall(() => updateProject(this.policy(root).root, { status, summary }));
     },
     'project.allowedCommands': async (p) => this.store.getProjectPermissions(canonicalProjectRoot(Root.parse(p).root)).alwaysAllowCommands,
     'project.forgetCommand': async (p) => {

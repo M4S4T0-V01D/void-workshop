@@ -1082,5 +1082,21 @@
   "Manage saved prompts…": "保存したプロンプトを管理…",
   "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "繰り返し使うプロンプト。入力欄で / を入力して選びます。VOID Portal ではチップとして表示されます。",
   "New saved prompt": "新しい保存プロンプト",
-  "Name (what you type after the /)": "名前(/ の後に入力する語)"
+  "Name (what you type after the /)": "名前(/ の後に入力する語)",
+  "Open a project to see its memory.": "プロジェクトを開くとメモリーが表示されます。",
+  "Agents keep notes in a MEMORY.txt in the project folder or a folder above it (and dated facts in memory.db beside it). Create one to start.": "エージェントはプロジェクトフォルダーかその上のフォルダーにある MEMORY.txt にメモを残します(日付付きの事実は隣の memory.db に)。始めるには作成してください。",
+  "Memory saved.": "メモリーを保存しました。",
+  "This project is not named in MEMORY.txt.": "このプロジェクトは MEMORY.txt に記載されていません。",
+  "What agents remember between tasks. Fix a wrong note here and the next task reads the right one.": "エージェントがタスク間で覚えている内容です。ここで誤ったメモを直せば、次のタスクは正しい内容を読みます。",
+  "Jump to this project": "このプロジェクトへ移動",
+  "This project": "このプロジェクト",
+  "Too big to edit here; open it in the editor.": "大きすぎてここでは編集できません。エディターで開いてください。",
+  "Undo changes": "変更を取り消す",
+  "Summary": "概要",
+  "Last touched {date}": "最終更新 {date}",
+  "memory.db has no row for this project; showing the newest facts of all projects.": "memory.db にこのプロジェクトの行がありません。全プロジェクトの最新の事実を表示しています。",
+  "A fact worth remembering": "覚えておくべき事実",
+  "Add": "追加",
+  "Search facts": "事実を検索",
+  "No facts yet.": "事実はまだありません。"
 }

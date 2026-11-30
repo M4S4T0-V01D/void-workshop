@@ -1082,5 +1082,21 @@
   "Manage saved prompts…": "Kayıtlı istemleri yönet…",
   "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "Tekrar tekrar kullandığın istemler. Birini seçmek için kutuya / yaz; VOID Portal bunları çip olarak gösterir.",
   "New saved prompt": "Yeni kayıtlı istem",
-  "Name (what you type after the /)": "Ad (/ işaretinden sonra yazdığın)"
+  "Name (what you type after the /)": "Ad (/ işaretinden sonra yazdığın)",
+  "Open a project to see its memory.": "Belleğini görmek için bir proje aç.",
+  "Agents keep notes in a MEMORY.txt in the project folder or a folder above it (and dated facts in memory.db beside it). Create one to start.": "Ajanlar notlarını proje klasöründeki ya da üst klasördeki bir MEMORY.txt dosyasında tutar (tarihli bilgileri yanındaki memory.db içinde). Başlamak için bir tane oluştur.",
+  "Memory saved.": "Bellek kaydedildi.",
+  "This project is not named in MEMORY.txt.": "Bu proje MEMORY.txt içinde geçmiyor.",
+  "What agents remember between tasks. Fix a wrong note here and the next task reads the right one.": "Ajanların görevler arasında hatırladıkları. Yanlış bir notu burada düzelt, sonraki görev doğrusunu okur.",
+  "Jump to this project": "Bu projeye git",
+  "This project": "Bu proje",
+  "Too big to edit here; open it in the editor.": "Burada düzenlemek için çok büyük; düzenleyicide aç.",
+  "Undo changes": "Değişiklikleri geri al",
+  "Summary": "Özet",
+  "Last touched {date}": "Son işlem {date}",
+  "memory.db has no row for this project; showing the newest facts of all projects.": "memory.db içinde bu proje için satır yok; tüm projelerin en yeni bilgileri gösteriliyor.",
+  "A fact worth remembering": "Hatırlanmaya değer bir bilgi",
+  "Add": "Ekle",
+  "Search facts": "Bilgilerde ara",
+  "No facts yet.": "Henüz bilgi yok."
 }

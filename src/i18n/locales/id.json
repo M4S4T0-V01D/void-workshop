@@ -1082,5 +1082,21 @@
   "Manage saved prompts…": "Kelola prompt tersimpan…",
   "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "Prompt yang Anda pakai berulang kali. Ketik / di kotak untuk memilih; VOID Portal menampilkannya sebagai chip.",
   "New saved prompt": "Prompt tersimpan baru",
-  "Name (what you type after the /)": "Nama (yang Anda ketik setelah /)"
+  "Name (what you type after the /)": "Nama (yang Anda ketik setelah /)",
+  "Open a project to see its memory.": "Buka proyek untuk melihat memorinya.",
+  "Agents keep notes in a MEMORY.txt in the project folder or a folder above it (and dated facts in memory.db beside it). Create one to start.": "Agen menyimpan catatan di MEMORY.txt di folder proyek atau folder di atasnya (dan fakta bertanggal di memory.db di sebelahnya). Buat satu untuk memulai.",
+  "Memory saved.": "Memori disimpan.",
+  "This project is not named in MEMORY.txt.": "Proyek ini tidak disebut di MEMORY.txt.",
+  "What agents remember between tasks. Fix a wrong note here and the next task reads the right one.": "Apa yang diingat agen antar tugas. Perbaiki catatan yang salah di sini dan tugas berikutnya membaca yang benar.",
+  "Jump to this project": "Lompat ke proyek ini",
+  "This project": "Proyek ini",
+  "Too big to edit here; open it in the editor.": "Terlalu besar untuk diedit di sini; buka di editor.",
+  "Undo changes": "Batalkan perubahan",
+  "Summary": "Ringkasan",
+  "Last touched {date}": "Terakhir disentuh {date}",
+  "memory.db has no row for this project; showing the newest facts of all projects.": "memory.db tidak punya baris untuk proyek ini; menampilkan fakta terbaru dari semua proyek.",
+  "A fact worth remembering": "Fakta yang layak diingat",
+  "Add": "Tambah",
+  "Search facts": "Cari fakta",
+  "No facts yet.": "Belum ada fakta."
 }

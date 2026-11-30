@@ -1082,5 +1082,21 @@
   "Manage saved prompts…": "管理已保存的提示…",
   "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "反复使用的提示。在输入框中输入 / 来选择;VOID Portal 会将它们显示为标签。",
   "New saved prompt": "新建已保存提示",
-  "Name (what you type after the /)": "名称(在 / 后输入的内容)"
+  "Name (what you type after the /)": "名称(在 / 后输入的内容)",
+  "Open a project to see its memory.": "打开一个项目以查看其记忆。",
+  "Agents keep notes in a MEMORY.txt in the project folder or a folder above it (and dated facts in memory.db beside it). Create one to start.": "代理会在项目文件夹或其上级文件夹中的 MEMORY.txt 里记笔记(带日期的事实记在旁边的 memory.db 中)。创建一个即可开始。",
+  "Memory saved.": "记忆已保存。",
+  "This project is not named in MEMORY.txt.": "MEMORY.txt 中没有提到此项目。",
+  "What agents remember between tasks. Fix a wrong note here and the next task reads the right one.": "代理在任务之间记住的内容。在这里修正错误的笔记,下一个任务就会读到正确的内容。",
+  "Jump to this project": "跳到此项目",
+  "This project": "此项目",
+  "Too big to edit here; open it in the editor.": "太大,无法在此编辑;请在编辑器中打开。",
+  "Undo changes": "撤销更改",
+  "Summary": "摘要",
+  "Last touched {date}": "最后更新 {date}",
+  "memory.db has no row for this project; showing the newest facts of all projects.": "memory.db 中没有此项目的记录;显示所有项目的最新事实。",
+  "A fact worth remembering": "值得记住的事实",
+  "Add": "添加",
+  "Search facts": "搜索事实",
+  "No facts yet.": "还没有事实。"
 }

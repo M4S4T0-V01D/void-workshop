@@ -1166,5 +1166,21 @@
   "Manage saved prompts…": "إدارة الموجّهات المحفوظة…",
   "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "موجّهات تستخدمها مرارًا. اكتب / في المربع لاختيار واحد؛ ويعرضها VOID Portal كشرائح.",
   "New saved prompt": "موجّه محفوظ جديد",
-  "Name (what you type after the /)": "الاسم (ما تكتبه بعد /)"
+  "Name (what you type after the /)": "الاسم (ما تكتبه بعد /)",
+  "Open a project to see its memory.": "افتح مشروعًا لترى ذاكرته.",
+  "Agents keep notes in a MEMORY.txt in the project folder or a folder above it (and dated facts in memory.db beside it). Create one to start.": "يحتفظ الوكلاء بملاحظات في ملف MEMORY.txt في مجلد المشروع أو مجلد أعلى منه (وبحقائق مؤرخة في memory.db بجانبه). أنشئ واحدًا للبدء.",
+  "Memory saved.": "تم حفظ الذاكرة.",
+  "This project is not named in MEMORY.txt.": "هذا المشروع غير مذكور في MEMORY.txt.",
+  "What agents remember between tasks. Fix a wrong note here and the next task reads the right one.": "ما يتذكره الوكلاء بين المهام. صحّح هنا ملاحظة خاطئة وستقرأ المهمة التالية الصحيحة.",
+  "Jump to this project": "انتقل إلى هذا المشروع",
+  "This project": "هذا المشروع",
+  "Too big to edit here; open it in the editor.": "أكبر من أن يُحرَّر هنا؛ افتحه في المحرر.",
+  "Undo changes": "تراجع عن التغييرات",
+  "Summary": "الملخص",
+  "Last touched {date}": "آخر تعديل {date}",
+  "memory.db has no row for this project; showing the newest facts of all projects.": "لا يحتوي memory.db على صف لهذا المشروع؛ تُعرض أحدث حقائق كل المشاريع.",
+  "A fact worth remembering": "حقيقة تستحق التذكر",
+  "Add": "إضافة",
+  "Search facts": "ابحث في الحقائق",
+  "No facts yet.": "لا توجد حقائق بعد."
 }

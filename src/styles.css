@@ -2403,3 +2403,22 @@ button.link:hover {
 .prompt-text.locked {
   color: var(--text-dim);
 }
+
+.memory-text {
+  width: 100%;
+  font-size: 12px;
+  line-height: 18px;
+  resize: vertical;
+}
+.memory-cat {
+  width: 130px;
+}
+.memory-facts {
+  max-height: 360px;
+  overflow-y: auto;
+}
+.memory-fact {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12.5px;
+}

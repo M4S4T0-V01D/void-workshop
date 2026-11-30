@@ -15,6 +15,7 @@ import {
   Trash2,
   Download,
   ScrollText,
+  Brain,
 } from 'lucide-react';
 import { call, errorText, onSidecarEvent } from '../api';
 import type {
@@ -37,19 +38,21 @@ import { Callout, Modal, formatUsd, timeAgo } from './common';
 import { CONSOLE, CopyLink, KeySection, SubscriptionSection } from './settings/AccountSections';
 import { AdminSection } from './settings/AdminSection';
 import { AppearanceSection } from './settings/AppearanceSection';
+import { MemorySection } from './settings/MemorySection';
 import { PromptSettings } from './settings/PromptSection';
 import { RelayField, UpdateSection } from './settings/UpdateSection';
 import { CloudflareSection, GithubSection, ServicesPlacement } from './settings/ServiceSections';
 import { msg, t, tx } from '../i18n';
 
 export type SettingsSection =
-  'key' | 'accounts' | 'model' | 'prompts' | 'speed' | 'portal' | 'limits' | 'safety' | 'admin' | 'project' | 'appearance' | 'billing' | 'updates';
+  'key' | 'accounts' | 'model' | 'prompts' | 'memory' | 'speed' | 'portal' | 'limits' | 'safety' | 'admin' | 'project' | 'appearance' | 'billing' | 'updates';
 
 const SECTIONS: Array<[SettingsSection, string, typeof KeyRound]> = [
   ['key', msg('Sign-in & API key'), KeyRound],
   ['accounts', msg('GitHub & Cloudflare'), Plug],
   ['model', msg('Provider & model'), Sparkles],
   ['prompts', msg('Instructions & profiles'), ScrollText],
+  ['memory', msg('Project memory'), Brain],
   ['speed', msg('Speed & tokens'), Gauge],
   ['portal', msg('VOID Portal (phone)'), Smartphone],
   ['limits', msg('Spending limits'), SlidersHorizontal],
@@ -150,6 +153,7 @@ export function SettingsDialog({
           {section === 'speed' && (
             <SpeedSection settings={settings} save={save} models={settings.provider === 'anthropic' ? (init.models?.models ?? []) : []} />
           )}
+          {section === 'memory' && <MemorySection project={project} toast={toast} />}
           {section === 'portal' && <PortalSection settings={settings} save={save} toast={toast} />}
           {section === 'limits' && <LimitsSection settings={settings} save={save} spentToday={init.spentTodayUsd} />}
           {section === 'safety' && <SafetySection settings={settings} save={save} sandbox={init.sandbox} />}

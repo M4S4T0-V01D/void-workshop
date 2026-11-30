@@ -1082,5 +1082,21 @@
   "Manage saved prompts…": "저장된 프롬프트 관리…",
   "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "자주 쓰는 프롬프트입니다. 입력란에 /를 입력해 고르세요. VOID Portal에서는 칩으로 보입니다.",
   "New saved prompt": "새 저장된 프롬프트",
-  "Name (what you type after the /)": "이름 (/ 뒤에 입력하는 말)"
+  "Name (what you type after the /)": "이름 (/ 뒤에 입력하는 말)",
+  "Open a project to see its memory.": "프로젝트를 열면 메모리를 볼 수 있습니다.",
+  "Agents keep notes in a MEMORY.txt in the project folder or a folder above it (and dated facts in memory.db beside it). Create one to start.": "에이전트는 프로젝트 폴더나 그 상위 폴더의 MEMORY.txt에 메모를 남깁니다(날짜가 있는 사실은 옆의 memory.db에). 시작하려면 하나 만드세요.",
+  "Memory saved.": "메모리를 저장했습니다.",
+  "This project is not named in MEMORY.txt.": "이 프로젝트는 MEMORY.txt에 언급되지 않았습니다.",
+  "What agents remember between tasks. Fix a wrong note here and the next task reads the right one.": "에이전트가 작업 사이에 기억하는 내용입니다. 여기서 잘못된 메모를 고치면 다음 작업은 올바른 내용을 읽습니다.",
+  "Jump to this project": "이 프로젝트로 이동",
+  "This project": "이 프로젝트",
+  "Too big to edit here; open it in the editor.": "너무 커서 여기서 편집할 수 없습니다. 편집기에서 여세요.",
+  "Undo changes": "변경 취소",
+  "Summary": "요약",
+  "Last touched {date}": "마지막 작업 {date}",
+  "memory.db has no row for this project; showing the newest facts of all projects.": "memory.db에 이 프로젝트의 행이 없습니다. 모든 프로젝트의 최신 사실을 보여 줍니다.",
+  "A fact worth remembering": "기억할 만한 사실",
+  "Add": "추가",
+  "Search facts": "사실 검색",
+  "No facts yet.": "아직 사실이 없습니다."
 }

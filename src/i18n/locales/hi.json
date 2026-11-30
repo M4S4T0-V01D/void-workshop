@@ -1118,5 +1118,21 @@
   "Manage saved prompts…": "सहेजे गए प्रॉम्प्ट प्रबंधित करें…",
   "Prompts you use again and again. Type / in the prompt box to pick one; VOID Portal shows them as chips.": "बार-बार इस्तेमाल होने वाले प्रॉम्प्ट। चुनने के लिए बॉक्स में / टाइप करें; VOID Portal इन्हें चिप के रूप में दिखाता है।",
   "New saved prompt": "नया सहेजा गया प्रॉम्प्ट",
-  "Name (what you type after the /)": "नाम (/ के बाद जो टाइप करते हैं)"
+  "Name (what you type after the /)": "नाम (/ के बाद जो टाइप करते हैं)",
+  "Open a project to see its memory.": "इसकी मेमोरी देखने के लिए कोई प्रोजेक्ट खोलें।",
+  "Agents keep notes in a MEMORY.txt in the project folder or a folder above it (and dated facts in memory.db beside it). Create one to start.": "एजेंट प्रोजेक्ट फ़ोल्डर या उसके ऊपर के फ़ोल्डर में MEMORY.txt में नोट्स रखते हैं (और तारीख वाले तथ्य बगल की memory.db में)। शुरू करने के लिए एक बनाएँ।",
+  "Memory saved.": "मेमोरी सहेजी गई।",
+  "This project is not named in MEMORY.txt.": "यह प्रोजेक्ट MEMORY.txt में नहीं है।",
+  "What agents remember between tasks. Fix a wrong note here and the next task reads the right one.": "एजेंट कामों के बीच क्या याद रखते हैं। यहाँ गलत नोट ठीक करें, अगला काम सही वाला पढ़ेगा।",
+  "Jump to this project": "इस प्रोजेक्ट पर जाएँ",
+  "This project": "यह प्रोजेक्ट",
+  "Too big to edit here; open it in the editor.": "यहाँ संपादित करने के लिए बहुत बड़ा है; इसे एडिटर में खोलें।",
+  "Undo changes": "बदलाव पूर्ववत करें",
+  "Summary": "सारांश",
+  "Last touched {date}": "आखिरी बार {date}",
+  "memory.db has no row for this project; showing the newest facts of all projects.": "memory.db में इस प्रोजेक्ट की कोई पंक्ति नहीं है; सभी प्रोजेक्ट के नवीनतम तथ्य दिखाए जा रहे हैं।",
+  "A fact worth remembering": "याद रखने लायक तथ्य",
+  "Add": "जोड़ें",
+  "Search facts": "तथ्य खोजें",
+  "No facts yet.": "अभी कोई तथ्य नहीं।"
 }
