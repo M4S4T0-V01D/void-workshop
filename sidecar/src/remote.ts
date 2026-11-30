@@ -99,6 +99,12 @@ export const REMOTE_SETTINGS = [
   ...SAFETY_SETTINGS,
 ];
 
+/** Long settings left out of the phone's state snapshot (sent on every refresh); prompt.info carries them. */
+export const REMOTE_STATE_SKIP = ['customInstructions', 'profiles', 'promptOverrides'];
+
+/** Calls about one project: from the phone only for folders next to the recent projects. */
+const PROJECT_METHODS = ['task.start', 'task.list', 'project.prompt', 'project.setPrompt', 'prompt.preview'];
+
 /** Events mirrored to a connected phone. */
 const FORWARD = new Set([
   'task.updated',
@@ -506,7 +512,7 @@ export class RemoteBridge {
           params.origin = 'phone';
           params.device = link.device.name;
         }
-        if ((method === 'task.start' || method === 'task.list') && !this.host.isRecentProject(String(params.root ?? '')))
+        if (PROJECT_METHODS.includes(method) && !this.host.isRecentProject(String(params.root ?? '')))
           throw new RemoteError('project', 'That folder is not next to your projects. Open it in VOID Workshop on the PC first.');
         result = await this.host.handle(method, params);
         if (method === 'task.get' && result && typeof result === 'object') {

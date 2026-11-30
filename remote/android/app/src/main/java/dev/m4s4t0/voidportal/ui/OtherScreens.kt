@@ -59,6 +59,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -158,6 +159,14 @@ fun NewTaskScreen(onBack: () -> Unit, onStarted: (String) -> Unit) {
     var prompt by rememberSaveable { mutableStateOf("") }
     var mode by remember { mutableStateOf(state?.obj("settings")?.str("agentMode") ?: "ask") }
     var busy by remember { mutableStateOf(false) }
+    // null: the project's profile (else the default one), "": none, else a profile id.
+    var profile by remember { mutableStateOf<String?>(null) }
+    val info = rememberPromptInfo()
+    var projectProfile by remember { mutableStateOf("") }
+    LaunchedEffect(root) {
+        profile = null
+        projectProfile = root?.let { r -> runCatching { (Portal.call("project.prompt", json("root" to r)) as JsonObject).str("profile") }.getOrNull() } ?: ""
+    }
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
@@ -215,12 +224,18 @@ fun NewTaskScreen(onBack: () -> Unit, onStarted: (String) -> Unit) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for ((m, label) in MODES) FilterChip(selected = mode == m, onClick = { mode = m }, label = { Text(label) })
             }
+            info?.let { i ->
+                SectionTitle(tr("Agent profile for this task"))
+                val fallback = projectProfile.ifEmpty { state?.obj("settings")?.str("defaultProfile").orEmpty() }
+                val auto = i.name(fallback)?.let { "${tr("Project default")} ($it)" } ?: tr("Project default")
+                ProfilePicker(i, profile, listOf(null to auto, "" to tr("No profile")), Modifier.fillMaxWidth()) { profile = it }
+            }
             Button(
                 onClick = {
                     busy = true
                     scope.launch {
                         try {
-                            val t = Portal.call("task.start", json("root" to root, "prompt" to prompt.trim(), "mode" to mode)) as JsonObject
+                            val t = Portal.call("task.start", json("root" to root, "prompt" to prompt.trim(), "mode" to mode, "profile" to profile)) as JsonObject
                             UiSounds.play(UiSounds.Kind.NEW_TASK)
                             Haptics.confirm(ctx)
                             t.str("id")?.let(onStarted)

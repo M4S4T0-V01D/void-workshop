@@ -1,6 +1,7 @@
 package dev.m4s4t0.voidportal.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -83,7 +84,7 @@ private data class PendingSafety(val key: String, val value: Boolean, val label:
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PcSettingsScreen(onBack: () -> Unit) {
+fun PcSettingsScreen(onBack: () -> Unit, onPrompts: () -> Unit) {
     val state by Portal.state.collectAsState()
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -140,6 +141,13 @@ fun PcSettingsScreen(onBack: () -> Unit) {
                     SwitchRow(tr("Git checkpoint before each task"), tr("A private ref; branches, the index and your files stay as they are."), s.bool("checkpointBeforeTasks") == true) {
                         update("checkpointBeforeTasks" to it)
                     }
+                }
+            }
+
+            item {
+                Card(Modifier.clickable(onClick = onPrompts)) {
+                    Text(tr("Instructions & profiles"), fontWeight = FontWeight.Medium)
+                    Text(tr("Your own instructions, agent profiles and a preview of the prompt."), color = Void.dim, fontSize = 12.sp)
                 }
             }
 

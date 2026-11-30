@@ -39,6 +39,7 @@ import dev.m4s4t0.voidportal.ui.NewTaskScreen
 import dev.m4s4t0.voidportal.ui.PairScreen
 import dev.m4s4t0.voidportal.ui.PcSettingsScreen
 import dev.m4s4t0.voidportal.ui.PortalTheme
+import dev.m4s4t0.voidportal.ui.PromptScreen
 import dev.m4s4t0.voidportal.ui.SettingsScreen
 import dev.m4s4t0.voidportal.ui.ShareScreen
 import dev.m4s4t0.voidportal.ui.TaskScreen
@@ -51,6 +52,7 @@ sealed interface Screen {
     data object NewTask : Screen
     data object Settings : Screen
     data object PcSettings : Screen
+    data object Prompts : Screen
     data class Task(val id: String) : Screen
     /** Text and pictures shared from another app. */
     data class Share(val text: String, val uris: List<Uri>) : Screen
@@ -79,6 +81,7 @@ class MainActivity : ComponentActivity() {
                 "new" -> Screen.NewTask
                 "settings" -> Screen.Settings
                 "pc-settings" -> Screen.PcSettings
+                "prompts" -> Screen.Prompts
                 else -> Screen.Home
             }
             approval = b.getString(KEY_APPROVAL)
@@ -109,6 +112,7 @@ class MainActivity : ComponentActivity() {
             Screen.NewTask -> outState.putString(KEY_SCREEN, "new")
             Screen.Settings -> outState.putString(KEY_SCREEN, "settings")
             Screen.PcSettings -> outState.putString(KEY_SCREEN, "pc-settings")
+            Screen.Prompts -> outState.putString(KEY_SCREEN, "prompts")
             Screen.Home, is Screen.Share -> Unit
         }
         approval?.let { outState.putString(KEY_APPROVAL, it) }
@@ -167,7 +171,7 @@ class MainActivity : ComponentActivity() {
             if (pairing == null) {
                 PairScreen(pairError) { link -> pairError = tryPair(link) }
             } else {
-                BackHandler(enabled = screen != Screen.Home) { screen = if (screen == Screen.PcSettings) Screen.Settings else Screen.Home }
+                BackHandler(enabled = screen != Screen.Home) { screen = when (screen) { Screen.PcSettings -> Screen.Settings; Screen.Prompts -> Screen.PcSettings; else -> Screen.Home } }
                 AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { s ->
                     when (s) {
                         Screen.Home -> HomeScreen(
@@ -179,7 +183,8 @@ class MainActivity : ComponentActivity() {
                         )
                         Screen.NewTask -> NewTaskScreen(onBack = { screen = Screen.Home }, onStarted = { screen = Screen.Task(it) })
                         Screen.Settings -> SettingsScreen(onBack = { screen = Screen.Home }, onPcSettings = { screen = Screen.PcSettings })
-                        Screen.PcSettings -> PcSettingsScreen(onBack = { screen = Screen.Settings })
+                        Screen.PcSettings -> PcSettingsScreen(onBack = { screen = Screen.Settings }, onPrompts = { screen = Screen.Prompts })
+                        Screen.Prompts -> PromptScreen(onBack = { screen = Screen.PcSettings })
                         is Screen.Task -> TaskScreen(s.id, onBack = { screen = Screen.Home }, onApproval = { approval = it })
                         is Screen.Share -> ShareScreen(s.text, s.uris, onCancel = { screen = Screen.Home }, onSent = { screen = Screen.Task(it) })
                     }

@@ -19,7 +19,7 @@ import { CommandRunner, commandEnv, detectCommands } from './runner.js';
 import { assessCommand, splitArgv, type CommandAssessment } from './commandPolicy.js';
 import { AGENT_MODES, PROVIDERS, ProjectPermissionsSchema, SettingsPatchSchema, normalizeOllamaUrl, type Provider } from './settings.js';
 import { redactValue, clip } from './redact.js';
-import { REMOTE_SETTINGS, RemoteBridge, type RemoteHost, type SocketFactory } from './remote.js';
+import { REMOTE_SETTINGS, REMOTE_STATE_SKIP, RemoteBridge, type RemoteHost, type SocketFactory } from './remote.js';
 import { ACTIVE_STATES } from './db.js';
 import { syncAutostart } from './autostart.js';
 import { log } from './log.js';
@@ -302,7 +302,7 @@ export class Server implements RemoteHost {
   /** What the phone shows on its home screen. */
   async remoteState(): Promise<unknown> {
     const init = (await this.methods['app.init']!(undefined)) as Record<string, unknown> & { settings: Record<string, unknown> };
-    const pick = REMOTE_SETTINGS;
+    const pick = REMOTE_SETTINGS.filter((k) => !REMOTE_STATE_SKIP.includes(k));
     const recent = this.store.recentProjects(10);
     // Working tasks first (from any folder), then the latest ones of the recent projects.
     const active = this.store.activeTasks();
@@ -680,6 +680,9 @@ export class Server implements RemoteHost {
         groups: PROFILE_GROUPS,
         defaults: DEFAULT_SECTIONS,
         locked: LOCKED_SECTIONS,
+        // For the phone, whose state snapshot leaves the long settings out.
+        customInstructions: settings.customInstructions,
+        defaultProfile: settings.defaultProfile,
       };
     },
     'prompt.preview': async (p) => {

@@ -196,6 +196,15 @@ describe('remote bridge', () => {
     expect((await call('settings.update', { gradleBuilds: true })).ok).toBe(true);
     expect(server.store.getSettings().gradleBuilds).toBe(true);
     expect((await call('task.start', { root: '/tmp', prompt: 'x' })).error.code).toBe('project');
+    // Project instructions only for projects next to the recent ones, and the long prompt settings stay out of the snapshot.
+    for (const m of ['project.prompt', 'project.setPrompt', 'prompt.preview'])
+      expect((await call(m, { root: '/tmp', instructions: 'x', profile: '' })).error.code, m).toBe('project');
+    expect((await call('settings.update', { customInstructions: 'Be brief.', defaultProfile: 'terse' })).ok).toBe(true);
+    const state = (await call('remote.state', {})).result as { settings: Record<string, unknown> };
+    expect(state.settings).toMatchObject({ defaultProfile: 'terse' });
+    expect(state.settings).not.toHaveProperty('customInstructions');
+    expect(state.settings).not.toHaveProperty('profiles');
+    expect((await call('prompt.info', {})).result).toMatchObject({ customInstructions: 'Be brief.', defaultProfile: 'terse' });
     await server.shutdown();
   });
 
