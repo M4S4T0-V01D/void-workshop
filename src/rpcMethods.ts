@@ -95,6 +95,8 @@ export const WINDOW_METHODS = [
   'task.queue.sendNow',
   'task.queue.flush',
   'task.finish',
+  'task.update',
+  'task.handoff',
   'approval.respond',
   'approval.pending',
   'review.list',

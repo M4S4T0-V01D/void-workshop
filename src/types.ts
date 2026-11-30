@@ -36,6 +36,10 @@ export interface Task {
   profile?: string | null;
   /** The git worktree folder the task works in; null = the project folder. */
   worktree?: string | null;
+  /** Pinned to the top of the session list since then; null = not pinned. */
+  pinned_at?: number | null;
+  /** Archived (hidden from the session list) since then. */
+  archived_at?: number | null;
 }
 
 export type ProfileGroup = 'work' | 'quality' | 'platform' | 'style';

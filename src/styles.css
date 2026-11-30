@@ -1067,6 +1067,94 @@ label.check input {
 .worktree-bar .error-text {
   color: var(--danger);
 }
+.task-row .title-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.task-row .title-line .title {
+  flex: 1;
+  min-width: 0;
+}
+.task-row .row-more {
+  opacity: 0;
+  padding: 1px 3px;
+}
+.task-row:hover .row-more,
+.task-row:focus-within .row-more,
+.task-row.menu-open .row-more {
+  opacity: 1;
+}
+.task-row:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.task-row.menu-open {
+  background: var(--hover);
+}
+.task-row .rename {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 500;
+  padding: 1px 4px;
+}
+.task-row .pin-icon {
+  color: var(--accent);
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.task-group {
+  padding: 6px 10px 3px;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.icon-btn.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.context-menu {
+  position: fixed;
+  z-index: 100;
+  min-width: 220px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 4px;
+}
+.context-menu button {
+  display: flex;
+  width: 100%;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: calc(var(--radius) * 0.75);
+  padding: 6px 9px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.context-menu button:hover:not(:disabled),
+.context-menu button:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.context-menu button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.context-menu .sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
 .task-row .worktree-icon {
   color: var(--accent);
   margin-right: 4px;

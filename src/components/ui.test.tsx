@@ -12,6 +12,8 @@ const { ImageLightbox } = await import('./Conversation');
 
 const task = (id: string, title: string): Task => ({ id, title, prompt: title, state: 'completed', cost_usd: 0, created_at: Date.now() }) as unknown as Task;
 
+const actions = () => ({ onContinue: vi.fn(), onHandoff: vi.fn(), onFinish: vi.fn(), onStop: vi.fn(), onNote: vi.fn() });
+
 beforeEach(() => call.mockReset());
 afterEach(cleanup);
 
@@ -21,7 +23,7 @@ describe('session search', () => {
     try {
       call.mockResolvedValue([{ task: task('b', 'Found it'), snippet: '…the login bug' }]);
       const onSelect = vi.fn();
-      render(<TaskList root="/p" tasks={[task('a', 'First'), task('b', 'Found it')]} activeId={null} onSelect={onSelect} />);
+      render(<TaskList root="/p" tasks={[task('a', 'First'), task('b', 'Found it')]} activeId={null} onSelect={onSelect} actions={actions()} />);
       expect(screen.getByText('First')).toBeTruthy();
       fireEvent.change(screen.getByLabelText('Search sessions'), { target: { value: 'l' } });
       await act(() => vi.advanceTimersByTimeAsync(500));
@@ -38,6 +40,43 @@ describe('session search', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('session menu', () => {
+  it('puts pinned sessions first, hides archived ones and acts from the right-click menu', async () => {
+    const acts = actions();
+    const pinned = { ...task('p', 'Pinned one'), pinned_at: 5 };
+    const gone = { ...task('g', 'Archived one'), archived_at: 5 };
+    const running = { ...task('r', 'Running one'), state: 'executing' } as Task;
+    call.mockResolvedValue({});
+    render(<TaskList root="/p" tasks={[task('a', 'Plain'), pinned, gone, running]} activeId={null} onSelect={vi.fn()} actions={acts} />);
+    expect(screen.queryByText('Archived one')).toBeNull();
+    const titles = [...document.querySelectorAll('.task-row .title')].map((e) => e.textContent);
+    expect(titles).toEqual(['Pinned one', 'Plain', 'Running one']);
+
+    fireEvent.contextMenu(screen.getByText('Plain'));
+    fireEvent.click(screen.getByText('Continue'));
+    expect(acts.onContinue).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+
+    fireEvent.contextMenu(screen.getByText('Plain'));
+    fireEvent.click(screen.getByText('Pin to top'));
+    expect(call).toHaveBeenCalledWith('task.update', { taskId: 'a', pinned: true });
+
+    // A working session can be stopped but not continued or archived.
+    fireEvent.contextMenu(screen.getByText('Running one'));
+    expect((screen.getByText('Continue').closest('button') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByText('Archive').closest('button') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByText('Stop'));
+    expect(acts.onStop).toHaveBeenCalled();
+
+    fireEvent.contextMenu(screen.getByText('Plain'));
+    fireEvent.click(screen.getByText('Rename'));
+    const input = screen.getByLabelText('Session name');
+    fireEvent.change(input, { target: { value: 'Better name' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    fireEvent.blur(input);
+    expect(call).toHaveBeenCalledWith('task.update', { taskId: 'a', title: 'Better name' });
   });
 });
 

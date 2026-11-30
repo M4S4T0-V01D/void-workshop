@@ -41,7 +41,7 @@ import { useRuns } from './hooks/useRuns';
 import { Resizer } from './components/Resizer';
 import { UiEditor } from './components/UiEditor';
 import { Conversation } from './components/Conversation';
-import { FileTree, TaskList } from './components/LeftPanel';
+import { FileTree, type SessionActions, TaskList } from './components/LeftPanel';
 import { EditorArea, type EditorAreaHandle } from './components/EditorArea';
 import { RightPanel } from './components/RightPanel';
 import { CloudflarePanel, GithubMark, GithubPanel } from './components/ServicePanels';
@@ -79,7 +79,13 @@ export default function App() {
   const { runs, clearRuns, applyRunEvent } = useRuns();
   const [settingsOpen, setSettingsOpen] = useState<SettingsSection | null>(null);
   const [prepared, setPrepared] = useState<PreparedCommand | null>(null);
-  const [confirmStart, setConfirmStart] = useState<{ prompt: string; imageIds: string[]; profile?: string; worktree?: boolean; resolve: (ok: boolean) => void } | null>(null);
+  const [confirmStart, setConfirmStart] = useState<{
+    prompt: string;
+    imageIds: string[];
+    profile?: string;
+    worktree?: boolean;
+    resolve: (ok: boolean) => void;
+  } | null>(null);
   const [mode, setMode] = useState<AgentMode>('ask');
   const [queue, setQueue] = useState<QueuedMessage[]>([]);
   const [context, setContext] = useState<ContextInfo | null>(null);
@@ -526,6 +532,29 @@ export default function App() {
 
   const active = tasks.find((t) => t.id === activeId) ?? null;
 
+  /** What the session list's right-click menu does to a session. */
+  const sessionActions: SessionActions = {
+    onContinue: async (task) => {
+      await selectTask(task.id);
+      try {
+        await call('task.send', { taskId: task.id, text: t('Continue where you left off.'), mode });
+      } catch (err) {
+        toast('error', errorText(err));
+      }
+    },
+    onHandoff: async (task) => {
+      try {
+        const h = await call<{ prompt: string; profile: string | null }>('task.handoff', { taskId: task.id });
+        await startTask(h.prompt, [], h.profile ?? undefined);
+      } catch (err) {
+        toast('error', errorText(err));
+      }
+    },
+    onFinish: (task) => void simple('task.finish', { taskId: task.id }, t('Task marked as completed.'))(),
+    onStop: (task) => void simple('task.cancel', { taskId: task.id }, t('Task stopped.'))(),
+    onNote: toast,
+  };
+
   /** Jump to a working task, opening its project first when it is another one. */
   const openWorking = async (t: Task) => {
     setWorkingMenu(false);
@@ -796,7 +825,7 @@ export default function App() {
                 onEnd={(leftSplit) => setLayout({ leftSplit })}
                 onReset={() => setLayout({ leftSplit: DEFAULT_LAYOUT.leftSplit })}
               />
-              <TaskList root={project.root} tasks={tasks} activeId={activeId} onSelect={(id) => void selectTask(id)} />
+              <TaskList root={project.root} tasks={tasks} activeId={activeId} onSelect={(id) => void selectTask(id)} actions={sessionActions} />
             </div>
           </>
         ) : (

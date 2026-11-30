@@ -37,7 +37,7 @@ import { Scheduler } from './schedules.js';
 import { log } from './log.js';
 import { BUILTIN_PROFILES, PROFILE_GROUPS, listProfiles } from './profiles.js';
 import { DEFAULT_SECTIONS, LOCKED_SECTIONS } from './prompts.js';
-import { exportName, taskMarkdown } from './export.js';
+import { exportName, handoffPrompt, taskMarkdown } from './export.js';
 import { dayKey } from './budget.js';
 import { PLAN_USAGE_FLAG, PlanUsageWatcher, type PlanUsage } from './planUsage.js';
 import { Updater, githubSource } from './updater.js';
@@ -871,7 +871,36 @@ export class Server implements RemoteHost {
     },
 
     // ---- tasks -------------------------------------------------------------------------
-    'task.list': async (p) => this.store.listTasks(this.policy(Root.parse(p).root).root),
+    'task.list': async (p) => {
+      const { root, archived } = Root.extend({ archived: z.boolean().optional() }).parse(p);
+      return this.store.listTasks(this.policy(root).root, 100, archived);
+    },
+    /** Session list bookkeeping: rename, pin to the top, archive. */
+    'task.update': async (p) => {
+      const { taskId, title, pinned, archived } = TaskId.extend({
+        title: z.string().trim().min(1).max(200).optional(),
+        pinned: z.boolean().optional(),
+        archived: z.boolean().optional(),
+      }).parse(p);
+      const task = this.store.getTask(taskId);
+      if (!task) throw new RpcError('not-found', 'Task not found');
+      if (archived && ACTIVE_STATES.includes(task.state)) throw new RpcError('busy', 'Wait for the task to finish or stop it first.');
+      const now = Date.now();
+      const row = this.store.updateTask(taskId, {
+        ...(title !== undefined ? { title } : {}),
+        ...(pinned !== undefined ? { pinned_at: pinned ? now : null } : {}),
+        ...(archived !== undefined ? { archived_at: archived ? now : null, ...(archived ? { pinned_at: null } : {}) } : {}),
+      });
+      this.emit('task.updated', row);
+      return row;
+    },
+    /** The first message for a fresh session that continues this one. */
+    'task.handoff': async (p) => {
+      const { taskId } = TaskId.parse(p);
+      const task = this.store.getTask(taskId);
+      if (!task) throw new RpcError('not-found', 'Task not found');
+      return { prompt: handoffPrompt(task, this.store.events(taskId, 5000), this.store.fileChanges(taskId)), profile: task.profile };
+    },
     'task.get': async (p) => {
       const { taskId } = TaskId.parse(p);
       const task = this.store.getTask(taskId);

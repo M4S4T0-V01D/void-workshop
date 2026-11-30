@@ -50,6 +50,10 @@ export interface TaskRow {
   profile: string | null;
   /** The git worktree the task works in (worktree.ts); null = the project folder itself. */
   worktree: string | null;
+  /** When the user pinned the task to the top of the session list; null = not pinned. */
+  pinned_at: number | null;
+  /** When the user archived the task (hidden from the session list); null = not archived. */
+  archived_at: number | null;
 }
 
 export type FileChangeStatus = 'proposed' | 'applied' | 'accepted' | 'rejected' | 'tested' | 'committed' | 'conflict';
@@ -97,7 +101,9 @@ CREATE TABLE IF NOT EXISTS tasks (
   checkpoint TEXT,
   cost_basis TEXT,
   profile TEXT,
-  worktree TEXT
+  worktree TEXT,
+  pinned_at INTEGER,
+  archived_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS tasks_project ON tasks(project, created_at);
 CREATE TABLE IF NOT EXISTS task_events (
@@ -166,6 +172,8 @@ export class Store {
     const cols = new Set((this.db.prepare(`PRAGMA table_info(tasks)`).all() as Array<{ name: string }>).map((c) => c.name));
     if (!cols.has('profile')) this.db.exec(`ALTER TABLE tasks ADD COLUMN profile TEXT`);
     if (!cols.has('worktree')) this.db.exec(`ALTER TABLE tasks ADD COLUMN worktree TEXT`);
+    if (!cols.has('pinned_at')) this.db.exec(`ALTER TABLE tasks ADD COLUMN pinned_at INTEGER`);
+    if (!cols.has('archived_at')) this.db.exec(`ALTER TABLE tasks ADD COLUMN archived_at INTEGER`);
     this.db.prepare(`INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', '1')`).run();
   }
 
@@ -242,9 +250,7 @@ export class Store {
   createTask(t: Pick<TaskRow, 'id' | 'project' | 'title' | 'prompt' | 'model' | 'state'> & { profile?: string | null; worktree?: string | null }): TaskRow {
     const now = Date.now();
     this.db
-      .prepare(
-        `INSERT INTO tasks(id, project, title, prompt, model, state, created_at, updated_at, profile, worktree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      )
+      .prepare(`INSERT INTO tasks(id, project, title, prompt, model, state, created_at, updated_at, profile, worktree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(t.id, t.project, t.title, t.prompt, t.model, t.state, now, now, t.profile ?? null, t.worktree ?? null);
     return this.getTask(t.id)!;
   }
@@ -253,8 +259,14 @@ export class Store {
     return (this.db.prepare(`SELECT * FROM tasks WHERE id = ?`).get(id) as unknown as TaskRow | undefined) ?? null;
   }
 
-  listTasks(project: string, limit = 100): TaskRow[] {
-    return this.db.prepare(`SELECT * FROM tasks WHERE project = ? ORDER BY created_at DESC LIMIT ?`).all(project, limit) as unknown as TaskRow[];
+  /** The project's sessions, pinned ones first; archived ones only when asked for (and then only those). */
+  listTasks(project: string, limit = 100, archived = false): TaskRow[] {
+    return this.db
+      .prepare(
+        `SELECT * FROM tasks WHERE project = ? AND archived_at IS ${archived ? 'NOT ' : ''}NULL
+         ORDER BY pinned_at IS NULL, pinned_at DESC, created_at DESC LIMIT ?`,
+      )
+      .all(project, limit) as unknown as TaskRow[];
   }
 
   /** Tasks working or waiting for a plan approval, in every project. */
@@ -282,6 +294,8 @@ export class Store {
         'checkpoint',
         'cost_basis',
         'worktree',
+        'pinned_at',
+        'archived_at',
         'updated_at',
       ]);
       for (const k of keys) if (!allowed.has(k)) throw new Error(`Unknown task column ${k}`);

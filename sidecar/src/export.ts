@@ -66,6 +66,42 @@ export function taskMarkdown(task: TaskRow, events: Event[]): string {
 
 /** A file name for the report: the title with anything unusual replaced. */
 export function exportName(task: TaskRow): string {
-  const stem = task.title.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '').slice(0, 60) || 'task';
+  const stem =
+    task.title
+      .replace(/[^A-Za-z0-9._-]+/g, '-')
+      .replace(/^[-.]+|[-.]+$/g, '')
+      .slice(0, 60) || 'task';
   return `${stem}-${task.id.slice(0, 8)}.md`;
+}
+
+const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text);
+
+/**
+ * The first message of a fresh session that picks up an earlier one: what was asked, where the agent
+ * left off, its todo list and the files it changed. A few thousand tokens instead of re-sending a long
+ * conversation with every step.
+ */
+export function handoffPrompt(task: TaskRow, events: Event[], changed: Array<{ path: string; status: string }>): string {
+  const asks = events.filter((e) => e.kind === 'user').map((e) => str((e.payload as Record<string, unknown>)?.text).trim());
+  const replies = events.filter((e) => e.kind === 'assistant').map((e) => str((e.payload as Record<string, unknown>)?.text).trim());
+  const todos = [...events].reverse().find((e) => e.kind === 'todos');
+  const items = ((todos?.payload as { items?: Array<Record<string, unknown>> } | undefined)?.items ?? []).slice(0, 40);
+  const out = [
+    `Continue the work of an earlier session, "${task.title}" (started ${when(task.created_at)}). You do not have that conversation; this is its handoff. Check the current state of the files before you change anything.`,
+    '',
+    '## What I asked',
+    '',
+    clip(task.prompt.trim(), 4000),
+  ];
+  const later = asks.filter((a) => a && a !== task.prompt.trim()).slice(-8);
+  if (later.length) out.push('', '## My later messages', '', ...later.map((a) => `- ${clip(a.replace(/\s+/g, ' '), 800)}`));
+  const last = replies.filter(Boolean).slice(-3);
+  if (last.length) out.push('', '## Where the agent left off', '', ...last.map((r) => clip(r, 2000)));
+  if (items.length) {
+    const mark = (s: unknown) => (s === 'completed' ? '[x]' : s === 'in_progress' ? '[~]' : '[ ]');
+    out.push('', '## Its todo list', '', ...items.map((i) => `- ${mark(i.status)} ${clip(str(i.subject ?? i.content), 300)}`));
+  }
+  if (changed.length) out.push('', '## Files it changed', '', ...changed.slice(0, 60).map((c) => `- ${c.path} (${c.status})`));
+  if (task.worktree) out.push('', `It worked in the git worktree ${task.worktree}.`);
+  return out.join('\n');
 }

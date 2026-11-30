@@ -97,6 +97,8 @@ pub const ALLOWED_METHODS: &[&str] = &[
     "task.queue.sendNow",
     "task.queue.flush",
     "task.finish",
+    "task.update",
+    "task.handoff",
     "approval.respond",
     "approval.pending",
     "review.list",
