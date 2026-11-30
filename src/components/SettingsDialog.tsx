@@ -17,6 +17,7 @@ import {
   ScrollText,
   Brain,
   Server,
+  CalendarClock,
 } from 'lucide-react';
 import { call, errorText, onSidecarEvent } from '../api';
 import type {
@@ -40,6 +41,7 @@ import { CONSOLE, CopyLink, KeySection, SubscriptionSection } from './settings/A
 import { AdminSection } from './settings/AdminSection';
 import { AppearanceSection } from './settings/AppearanceSection';
 import { McpSection } from './settings/McpSection';
+import { ScheduleSection } from './settings/ScheduleSection';
 import { MemorySection } from './settings/MemorySection';
 import { PromptSettings } from './settings/PromptSection';
 import { RelayField, UpdateSection } from './settings/UpdateSection';
@@ -47,7 +49,7 @@ import { CloudflareSection, GithubSection, ServicesPlacement } from './settings/
 import { msg, t, tx } from '../i18n';
 
 export type SettingsSection =
-  'key' | 'accounts' | 'model' | 'prompts' | 'memory' | 'mcp' | 'speed' | 'portal' | 'limits' | 'safety' | 'admin' | 'project' | 'appearance' | 'billing' | 'updates';
+  'key' | 'accounts' | 'model' | 'prompts' | 'memory' | 'mcp' | 'schedules' | 'speed' | 'portal' | 'limits' | 'safety' | 'admin' | 'project' | 'appearance' | 'billing' | 'updates';
 
 const SECTIONS: Array<[SettingsSection, string, typeof KeyRound]> = [
   ['key', msg('Sign-in & API key'), KeyRound],
@@ -56,6 +58,7 @@ const SECTIONS: Array<[SettingsSection, string, typeof KeyRound]> = [
   ['prompts', msg('Instructions & profiles'), ScrollText],
   ['memory', msg('Project memory'), Brain],
   ['mcp', msg('MCP servers'), Server],
+  ['schedules', msg('Scheduled tasks'), CalendarClock],
   ['speed', msg('Speed & tokens'), Gauge],
   ['portal', msg('VOID Portal (phone)'), Smartphone],
   ['limits', msg('Spending limits'), SlidersHorizontal],
@@ -158,6 +161,7 @@ export function SettingsDialog({
           )}
           {section === 'memory' && <MemorySection project={project} toast={toast} />}
           {section === 'mcp' && <McpSection settings={settings} save={save} project={project} />}
+          {section === 'schedules' && <ScheduleSection settings={settings} save={save} project={project} toast={toast} />}
           {section === 'portal' && <PortalSection settings={settings} save={save} toast={toast} />}
           {section === 'limits' && <LimitsSection settings={settings} save={save} spentToday={init.spentTodayUsd} />}
           {section === 'safety' && <SafetySection settings={settings} save={save} sandbox={init.sandbox} />}

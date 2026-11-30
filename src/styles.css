@@ -2436,3 +2436,7 @@ button.link:hover {
 .mcp-probe.error {
   color: var(--danger);
 }
+.schedule-days {
+  flex-wrap: wrap;
+  gap: 10px;
+}

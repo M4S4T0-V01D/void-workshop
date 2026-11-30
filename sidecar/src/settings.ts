@@ -222,6 +222,30 @@ export const McpServerSchema = z
   });
 export type McpServer = z.infer<typeof McpServerSchema>;
 
+export const MAX_SCHEDULES = 50;
+/** A task Workshop starts by itself: every N hours, or at a time of day on chosen weekdays. */
+export const ScheduleSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]{1,40}$/),
+    name: z.string().trim().min(1).max(80),
+    enabled: z.boolean(),
+    /** The project folder the task runs in. */
+    root: z.string().min(1).max(4096),
+    prompt: z.string().trim().min(1).max(20_000),
+    /** Profile id; '' = the project's or the default one. */
+    profile: z.string().max(64),
+    mode: z.enum(AGENT_MODES),
+    kind: z.enum(['every', 'at']),
+    /** kind 'every': hours between runs. */
+    everyHours: z.number().int().min(1).max(168),
+    /** kind 'at': local time HH:MM. */
+    time: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+    /** kind 'at': weekdays (0 = Sunday); empty = every day. */
+    days: z.array(z.number().int().min(0).max(6)).max(7),
+  })
+  .strict();
+export type Schedule = z.infer<typeof ScheduleSchema>;
+
 export const SettingsSchema = z.object({
   provider: z.enum(PROVIDERS),
   anthropicAuth: z.enum(ANTHROPIC_AUTHS),
@@ -309,6 +333,11 @@ export const SettingsSchema = z.object({
     .max(MAX_MCP_SERVERS)
     .refine((list) => new Set(list.map((s) => s.name)).size === list.length, 'Each MCP server needs its own name.')
     .refine((list) => list.every((s) => s.name !== 'workshop'), '"workshop" is reserved.'),
+  /** Tasks Workshop starts by itself on a schedule while it runs (desktop only). */
+  schedules: z
+    .array(ScheduleSchema)
+    .max(MAX_SCHEDULES)
+    .refine((list) => new Set(list.map((s) => s.id)).size === list.length, 'Each schedule needs its own id.'),
   /** Anthropic fast mode: faster output at a higher price (uses extra usage on a Claude plan). */
   fastMode: z.boolean(),
   /** Messages queued while the agent works go out as one message when the turn ends (one request instead of several). */
@@ -373,6 +402,7 @@ export const DEFAULT_SETTINGS: Settings = {
   promptOverrides: { workflow: null, efficiency: null },
   savedPrompts: DEFAULT_SAVED_PROMPTS,
   mcpServers: [],
+  schedules: [],
   fastMode: false,
   sendQueuedTogether: true,
   runInBackground: false,

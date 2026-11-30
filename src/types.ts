@@ -53,6 +53,31 @@ export interface McpServer {
   autoApprove: boolean;
 }
 
+/** A task Workshop starts by itself while it runs. */
+export interface Schedule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  root: string;
+  prompt: string;
+  /** Profile id; '' = the project's or the default one. */
+  profile: string;
+  mode: AgentMode;
+  kind: 'every' | 'at';
+  everyHours: number;
+  /** HH:MM, local time. */
+  time: string;
+  /** 0 = Sunday; empty = every day. */
+  days: number[];
+}
+
+export interface ScheduleStatus {
+  lastRun: number | null;
+  lastTaskId: string | null;
+  lastError: string | null;
+  nextRun: number | null;
+}
+
 export type PromptSection = 'workflow' | 'efficiency';
 
 export interface Profile {
@@ -274,6 +299,7 @@ export interface Settings {
   /** /name in the composer puts the text in. */
   savedPrompts: SavedPrompt[];
   mcpServers: McpServer[];
+  schedules: Schedule[];
   fastMode: boolean;
   sendQueuedTogether: boolean;
   runInBackground: boolean;

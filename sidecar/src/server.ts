@@ -17,12 +17,22 @@ import { listDir, readFileForView, PreimageStore, unifiedDiff, fileHash, writeFi
 import { commitPaths, createCheckpoint, gitDiffFile, gitStatus } from './git.js';
 import { CommandRunner, commandEnv, detectCommands } from './runner.js';
 import { assessCommand, splitArgv, type CommandAssessment } from './commandPolicy.js';
-import { AGENT_MODES, McpServerSchema, PROVIDERS, ProjectPermissionsSchema, SettingsPatchSchema, normalizeOllamaUrl, type Provider } from './settings.js';
+import {
+  AGENT_MODES,
+  McpServerSchema,
+  PROVIDERS,
+  ProjectPermissionsSchema,
+  SettingsPatchSchema,
+  normalizeOllamaUrl,
+  type AgentMode,
+  type Provider,
+} from './settings.js';
 import { redactValue, clip } from './redact.js';
 import { REMOTE_SETTINGS, REMOTE_STATE_SKIP, RemoteBridge, type RemoteHost, type SocketFactory } from './remote.js';
 import { ACTIVE_STATES } from './db.js';
 import { syncAutostart } from './autostart.js';
 import { probeMcp } from './mcp.js';
+import { Scheduler } from './schedules.js';
 import { log } from './log.js';
 import { BUILTIN_PROFILES, PROFILE_GROUPS, listProfiles } from './profiles.js';
 import { DEFAULT_SECTIONS, LOCKED_SECTIONS } from './prompts.js';
@@ -99,6 +109,7 @@ export class Server implements RemoteHost {
   readonly updater: Updater;
   readonly github: GithubService;
   readonly cloudflare: CloudflareService;
+  readonly scheduler: Scheduler;
   private updating = false;
   private sourceCache: { dir: string | null; at: number } | null = null;
   /** Every event goes to the window and to paired phones. */
@@ -183,6 +194,15 @@ export class Server implements RemoteHost {
       fetch: opts.updateFetch,
     });
     this.noteUpdateResult();
+    this.scheduler = new Scheduler({
+      store: this.store,
+      settings: () => this.store.getSettings(),
+      emit,
+      start: async (sc) => {
+        const task = await this.startTask({ root: sc.root, prompt: sc.prompt, mode: sc.mode, profile: sc.profile || undefined });
+        return task!.id;
+      },
+    });
     this.planUsage = new PlanUsageWatcher({
       fetch: () => this.agents.probePlanUsage(),
       signedIn: () => this.store.getSettings().provider === 'anthropic' && !!this.store.getFlag<SubscriptionStatus>(SUBSCRIPTION_FLAG)?.signedIn,
@@ -195,8 +215,40 @@ export class Server implements RemoteHost {
   /** Background work that only the real app does (tests drive it by hand). */
   startBackground(): void {
     this.planUsage.start();
+    this.scheduler.start();
     // After an admin restart: continue the task that asked for it, once the window has had a moment to connect.
     setTimeout(() => void this.resumeAfterRestart(), 1500);
+  }
+
+  /** task.start, and the scheduler: a checkpoint first when asked or set, then the task. */
+  private async startTask(a: {
+    root: string;
+    prompt: string;
+    mode?: AgentMode;
+    planFirst?: boolean;
+    checkpoint?: boolean;
+    imageIds?: string[];
+    profile?: string;
+  }) {
+    const policy = this.policy(a.root);
+    const settings = this.store.getSettings();
+    let checkpointInfo: unknown = null;
+    if (a.checkpoint ?? settings.checkpointBeforeTasks) {
+      checkpointInfo = await createCheckpoint(policy.root, `task-${Date.now()}`).catch((err: Error) => ({ error: err.message }));
+    }
+    const task = await this.agents.startTask({
+      projectRoot: policy.root,
+      prompt: a.prompt,
+      mode: a.mode,
+      planFirst: a.planFirst,
+      imageIds: a.imageIds,
+      profile: a.profile,
+    });
+    if (checkpointInfo && typeof checkpointInfo === 'object' && 'ref' in checkpointInfo) {
+      this.store.updateTask(task.id, { checkpoint: (checkpointInfo as { ref: string }).ref });
+      this.store.addEvent(task.id, 'checkpoint', checkpointInfo);
+    }
+    return this.store.getTask(task.id);
   }
 
   // ---- admin dev session ------------------------------------------------------------------------
@@ -871,18 +923,18 @@ export class Server implements RemoteHost {
         imageIds: ImageIds,
         profile: z.string().max(64).optional(),
       }).parse(p);
-      const policy = this.policy(root);
-      const settings = this.store.getSettings();
-      let checkpointInfo: unknown = null;
-      if (checkpoint ?? settings.checkpointBeforeTasks) {
-        checkpointInfo = await createCheckpoint(policy.root, `task-${Date.now()}`).catch((err: Error) => ({ error: err.message }));
+      return this.startTask({ root, prompt, mode, planFirst, checkpoint, imageIds, profile });
+    },
+    /** Desktop only: each schedule's last and next run. */
+    'schedule.status': async () => this.scheduler.status(),
+    /** Desktop only: start a schedule's task now. */
+    'schedule.runNow': async (p) => {
+      const { id } = z.object({ id: z.string().max(40) }).parse(p);
+      try {
+        return await this.scheduler.runNow(id);
+      } catch (err) {
+        throw err instanceof RpcError ? err : new RpcError('schedule', (err as Error).message);
       }
-      const task = await this.agents.startTask({ projectRoot: policy.root, prompt, mode, planFirst, imageIds, profile });
-      if (checkpointInfo && typeof checkpointInfo === 'object' && 'ref' in checkpointInfo) {
-        this.store.updateTask(task.id, { checkpoint: (checkpointInfo as { ref: string }).ref });
-        this.store.addEvent(task.id, 'checkpoint', checkpointInfo);
-      }
-      return this.store.getTask(task.id);
     },
     'task.send': async (p) => {
       const { taskId, text, mode, imageIds } = TaskId.extend({ text: z.string().min(1).max(50_000), mode: Mode.optional(), imageIds: ImageIds }).parse(p);

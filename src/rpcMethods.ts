@@ -61,6 +61,8 @@ export const WINDOW_METHODS = [
   'memory.deleteFact',
   'memory.updateProject',
   'mcp.test',
+  'schedule.status',
+  'schedule.runNow',
   'project.allowedCommands',
   'project.forgetCommand',
   'project.listDir',
