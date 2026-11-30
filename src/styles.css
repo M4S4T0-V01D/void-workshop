@@ -2422,3 +2422,17 @@ button.link:hover {
   word-break: break-word;
   font-size: 12.5px;
 }
+
+.mcp-row {
+  align-items: flex-start;
+}
+.mcp-probe {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--success);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.mcp-probe.error {
+  color: var(--danger);
+}

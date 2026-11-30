@@ -197,6 +197,31 @@ export const DEFAULT_SAVED_PROMPTS: SavedPrompt[] = [
   { name: 'review', text: 'Review this for bugs and edge cases.' },
 ];
 
+export const MAX_MCP_SERVERS = 30;
+/**
+ * An MCP server the user added. stdio servers run as the user's own process (outside the command sandbox);
+ * every tool call asks unless autoApprove is on and the task runs in Auto.
+ */
+export const McpServerSchema = z
+  .object({
+    name: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,31}$/, 'A server name uses lowercase letters, digits, - and _ (up to 32).'),
+    enabled: z.boolean(),
+    type: z.enum(['stdio', 'http', 'sse']),
+    command: z.string().max(500),
+    args: z.array(z.string().max(1000)).max(50),
+    env: z.record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,99}$/), z.string().max(4000)),
+    url: z.string().max(1000),
+    headers: z.record(z.string().regex(/^[A-Za-z0-9-]{1,100}$/), z.string().max(4000)),
+    /** Project folders it is used in; empty = every project. */
+    projects: z.array(z.string().max(1000)).max(50),
+    /** In Auto, its tool calls run without asking. */
+    autoApprove: z.boolean(),
+  })
+  .refine((s) => (s.type === 'stdio' ? s.command.trim().length > 0 : /^https?:\/\/\S+$/.test(s.url)), {
+    message: 'A stdio server needs a command; an http or sse server needs an http(s) URL.',
+  });
+export type McpServer = z.infer<typeof McpServerSchema>;
+
 export const SettingsSchema = z.object({
   provider: z.enum(PROVIDERS),
   anthropicAuth: z.enum(ANTHROPIC_AUTHS),
@@ -278,6 +303,12 @@ export const SettingsSchema = z.object({
     .array(SavedPromptSchema)
     .max(MAX_SAVED_PROMPTS)
     .refine((list) => new Set(list.map((p) => p.name)).size === list.length, 'Each saved prompt needs its own name.'),
+  /** MCP servers whose tools agents may use (desktop only; the phone never sees or changes them). */
+  mcpServers: z
+    .array(McpServerSchema)
+    .max(MAX_MCP_SERVERS)
+    .refine((list) => new Set(list.map((s) => s.name)).size === list.length, 'Each MCP server needs its own name.')
+    .refine((list) => list.every((s) => s.name !== 'workshop'), '"workshop" is reserved.'),
   /** Anthropic fast mode: faster output at a higher price (uses extra usage on a Claude plan). */
   fastMode: z.boolean(),
   /** Messages queued while the agent works go out as one message when the turn ends (one request instead of several). */
@@ -341,6 +372,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultProfile: '',
   promptOverrides: { workflow: null, efficiency: null },
   savedPrompts: DEFAULT_SAVED_PROMPTS,
+  mcpServers: [],
   fastMode: false,
   sendQueuedTogether: true,
   runInBackground: false,

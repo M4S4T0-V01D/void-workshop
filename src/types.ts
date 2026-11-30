@@ -38,6 +38,20 @@ export interface Task {
 
 export type ProfileGroup = 'work' | 'quality' | 'platform' | 'style';
 export type SavedPrompt = { name: string; text: string };
+export interface McpServer {
+  name: string;
+  enabled: boolean;
+  type: 'stdio' | 'http' | 'sse';
+  command: string;
+  args: string[];
+  env: Record<string, string>;
+  url: string;
+  headers: Record<string, string>;
+  /** Project folders it is used in; empty = every project. */
+  projects: string[];
+  /** In Auto, its tool calls run without asking. */
+  autoApprove: boolean;
+}
 
 export type PromptSection = 'workflow' | 'efficiency';
 
@@ -259,6 +273,7 @@ export interface Settings {
   promptOverrides: Record<PromptSection, string | null>;
   /** /name in the composer puts the text in. */
   savedPrompts: SavedPrompt[];
+  mcpServers: McpServer[];
   fastMode: boolean;
   sendQueuedTogether: boolean;
   runInBackground: boolean;

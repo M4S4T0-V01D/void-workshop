@@ -17,11 +17,12 @@ import { listDir, readFileForView, PreimageStore, unifiedDiff, fileHash, writeFi
 import { commitPaths, createCheckpoint, gitDiffFile, gitStatus } from './git.js';
 import { CommandRunner, commandEnv, detectCommands } from './runner.js';
 import { assessCommand, splitArgv, type CommandAssessment } from './commandPolicy.js';
-import { AGENT_MODES, PROVIDERS, ProjectPermissionsSchema, SettingsPatchSchema, normalizeOllamaUrl, type Provider } from './settings.js';
+import { AGENT_MODES, McpServerSchema, PROVIDERS, ProjectPermissionsSchema, SettingsPatchSchema, normalizeOllamaUrl, type Provider } from './settings.js';
 import { redactValue, clip } from './redact.js';
 import { REMOTE_SETTINGS, REMOTE_STATE_SKIP, RemoteBridge, type RemoteHost, type SocketFactory } from './remote.js';
 import { ACTIVE_STATES } from './db.js';
 import { syncAutostart } from './autostart.js';
+import { probeMcp } from './mcp.js';
 import { log } from './log.js';
 import { BUILTIN_PROFILES, PROFILE_GROUPS, listProfiles } from './profiles.js';
 import { DEFAULT_SECTIONS, LOCKED_SECTIONS } from './prompts.js';
@@ -699,6 +700,10 @@ export class Server implements RemoteHost {
     'prompt.preview': async (p) => {
       const { root, profile } = Root.extend({ profile: z.string().max(64).optional() }).parse(p);
       return this.agents.previewPrompt(this.policy(root).root, profile);
+    },
+    'mcp.test': async (p) => {
+      const { server, root } = z.object({ server: McpServerSchema, root: z.string().max(4096).optional() }).parse(p);
+      return probeMcp(server, root ? this.policy(root).root : undefined);
     },
     'memory.get': async (p) => memoryCall(() => readMemory(this.policy(Root.parse(p).root).root)),
     'memory.save': async (p) => {

@@ -453,6 +453,44 @@ describe('plan, approvals and file changes', () => {
     expect(fs.existsSync('/tmp/void-escape.txt')).toBe(false);
   });
 
+  it("runs the user's MCP servers: their tools ask, auto-approve covers Auto, other servers stay blocked", async () => {
+    const outcomes: Array<{ outcome: string }> = [];
+    let servers: unknown;
+    const mcp = (name: string, autoApprove: boolean, projects: string[] = []) => ({
+      name,
+      enabled: true,
+      type: 'stdio',
+      command: 'node',
+      args: ['server.js'],
+      env: {},
+      url: '',
+      headers: {},
+      projects,
+      autoApprove,
+    });
+    const h = harness(
+      {
+        onUser: async (_t, ctx) => {
+          servers = ctx.options.mcpServers;
+          outcomes.push(await ctx.useTool('mcp__docs__search', { q: 'x' }));
+          outcomes.push(await ctx.useTool('mcp__github__create_issue', { title: 'x' }));
+          outcomes.push(await ctx.useTool('mcp__elsewhere__run', {}));
+          outcomes.push(await ctx.useTool('mcp__stranger__run', {}));
+          ctx.result();
+        },
+      },
+      { settings: { mcpServers: [mcp('docs', true), mcp('github', false), mcp('elsewhere', true, ['/nowhere'])] } as never },
+    );
+    const task = await h.rpc('task.start', { root: h.root, prompt: 'x', mode: 'auto' });
+    const approval: ApprovalRequest = await h.waitFor('approval.request');
+    expect(approval.summary).toContain('create_issue');
+    await h.rpc('approval.respond', { approvalId: approval.id, decision: 'allow' });
+    await until(() => taskState(h, task.id) === 'idle');
+    expect(Object.keys(servers as object).sort()).toEqual(['docs', 'github']);
+    expect(outcomes.map((o) => o.outcome)).toEqual(['ran', 'ran', 'denied-by-hook', 'denied-by-hook']);
+    expect(h.events.filter((e) => e.event === 'approval.request')).toHaveLength(1);
+  });
+
   it('asks before reading sensitive files inside the project', async () => {
     let outcome: unknown;
     const h = harness({

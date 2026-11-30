@@ -62,6 +62,7 @@ pub const ALLOWED_METHODS: &[&str] = &[
     "memory.addFact",
     "memory.deleteFact",
     "memory.updateProject",
+    "mcp.test",
     "project.allowedCommands",
     "project.forgetCommand",
     "project.listDir",

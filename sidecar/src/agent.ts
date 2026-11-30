@@ -57,6 +57,8 @@ import {
   type RestartRequest,
 } from './prompts.js';
 import { findProfile } from './profiles.js';
+import { sdkConfig, serverOfTool, serversFor } from './mcp.js';
+import type { McpServer } from './settings.js';
 
 export { RESTART_TOOL, adminPrompt, workshopPrompt, type AdminContext, type RestartRequest };
 
@@ -392,6 +394,8 @@ function preDecision(decision: 'deny' | 'ask', reason: string): HookJSONOutput {
 export class TaskSession {
   state: TaskState;
   private q: Query | null = null;
+  /** The user's MCP servers this session started with. */
+  private mcp: McpServer[] = [];
   private readonly input = new MessageQueue();
   private readonly abort = new AbortController();
   private readonly policy: PathPolicy;
@@ -495,6 +499,7 @@ export class TaskSession {
     const turnsLeft = this.settings.maxTurns;
     const perms = this.store.getProjectPermissions(this.task.project);
     const full = this.settings.fullAccess;
+    this.mcp = serversFor(this.settings, this.policy.root);
 
     const options: Options = {
       cwd: this.policy.root,
@@ -515,7 +520,10 @@ export class TaskSession {
       },
       settingSources: [],
       strictMcpConfig: true,
-      mcpServers: this.admin ? { workshop: this.adminTools() } : {},
+      mcpServers: {
+        ...Object.fromEntries(this.mcp.map((s) => [s.name, sdkConfig(s)])),
+        ...(this.admin ? { workshop: this.adminTools() } : {}),
+      },
       settings: {
         // The key helper (and so the Console key) is only ever configured for API-key sessions.
         ...(this.auth === 'api-key' ? { apiKeyHelper: deps.paths.keyHelper } : {}),
@@ -1187,6 +1195,8 @@ export class TaskSession {
     if (WEB_TOOLS.includes(tool) && this.settings.fullAccess) return { kind: 'ask', reason: 'Web access requires approval' };
     if (tool === RESTART_TOOL)
       return this.admin && this.mgr.adminActive ? { kind: 'pass', reason: '' } : { kind: 'deny', reason: 'Restarting Workshop needs an admin dev session.' };
+    // The user's own MCP servers: every call goes through approveMcp (asks, or runs in Auto when the server allows it).
+    if (serverOfTool(tool, this.mcp)) return { kind: 'ask', reason: 'MCP tools require approval' };
     return { kind: 'deny', reason: `The ${tool} tool is not available in VOID Workshop.` };
   }
 
@@ -1200,6 +1210,8 @@ export class TaskSession {
       if (toolName === 'Bash') return await this.approveCommand(input, signal, toolUseID);
       if (toolName === 'Read' || toolName === 'Glob' || toolName === 'Grep') return await this.approveRead(toolName, input, signal);
       if (WEB_TOOLS.includes(toolName)) return await this.approveWeb(toolName, input, signal);
+      const mcp = serverOfTool(toolName, this.mcp);
+      if (mcp) return await this.approveMcp(mcp.server, mcp.tool, input, signal);
       return deny(`The ${toolName} tool is not available in VOID Workshop.`);
     } catch (err) {
       log.error(`approval error in task ${this.id}`, err);
@@ -1383,6 +1395,21 @@ export class TaskSession {
             signal,
           );
     if (decision.decision !== 'allow') return deny('The user declined this web request.');
+    return { behavior: 'allow', updatedInput: input };
+  }
+
+  private async approveMcp(server: McpServer, tool: string, input: Record<string, unknown>, signal: AbortSignal): Promise<PermissionResult> {
+    const summary = `Use ${tool} from the ${server.name} MCP server`;
+    const args = clip(redactText(JSON.stringify(input)), 600);
+    const coveredByAuto = server.autoApprove;
+    const decision =
+      this.mode === 'auto' && coveredByAuto
+        ? this.autoApproved('read', summary)
+        : await this.mgr.requestApproval(
+            { taskId: this.id, kind: 'read', toolName: `${server.name} → ${tool}`, summary, rel: args, sensitive: null, canAllowAll: false, coveredByAuto },
+            signal,
+          );
+    if (decision.decision !== 'allow') return deny(decision.note ? `The user declined this tool call: ${decision.note}` : 'The user declined this tool call.');
     return { behavior: 'allow', updatedInput: input };
   }
 
