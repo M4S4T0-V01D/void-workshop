@@ -251,6 +251,9 @@ fun PcSettingsScreen(onBack: () -> Unit) {
                         SwitchRow(tr("Auto also pushes and publishes"), tr("git push, gh, wrangler and release scripts run without asking in Auto."), s.bool("autoPublish") == true) {
                             safety("autoPublish", it, tr("Auto publishing"))
                         }
+                        SwitchRow(tr("Full Auto"), tr("In Auto, reads and work in temp or home folders run without asking. Only critical commands ask; blocked things stay blocked."), s.bool("fullAuto") == true) {
+                            safety("fullAuto", it, tr("Full Auto"))
+                        }
                     }
                     val sandboxOk = sandbox?.bool("available") != false
                     SwitchRow(
