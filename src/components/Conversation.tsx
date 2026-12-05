@@ -426,6 +426,22 @@ export function Conversation({
     if (el) el.scrollTop = el.scrollHeight;
   }, [timeline.items.length, timeline.streaming]);
 
+  // Hooks stay above the early return below: the welcome screen and the project view share this component.
+  const isNewTask = !task || task.state === 'cancelled';
+  const [builtins, setBuiltins] = useState<Profile[] | null>(null);
+  const [projectProfile, setProjectProfile] = useState('');
+  const [profile, setProfile] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (!isNewTask || !project) return;
+    if (!builtins) call<{ builtins: Profile[] }>('prompt.info', {}).then((i) => setBuiltins(i.builtins), () => undefined);
+    call<ProjectPrompt>('project.prompt', { root: project.root }).then((p) => setProjectProfile(p.profile), () => undefined);
+  }, [isNewTask, project?.root, init.settings]);
+  const [worktree, setWorktree] = useState(false);
+  useEffect(() => {
+    setProfile(undefined);
+    setWorktree(false);
+  }, [project?.root]);
+
   if (!project) {
     return (
       <div className="empty">
@@ -492,20 +508,6 @@ export function Conversation({
       }
     : null;
 
-  const isNewTask = !task || task.state === 'cancelled';
-  const [builtins, setBuiltins] = useState<Profile[] | null>(null);
-  const [projectProfile, setProjectProfile] = useState('');
-  const [profile, setProfile] = useState<string | undefined>(undefined);
-  useEffect(() => {
-    if (!isNewTask || !project) return;
-    if (!builtins) call<{ builtins: Profile[] }>('prompt.info', {}).then((i) => setBuiltins(i.builtins), () => undefined);
-    call<ProjectPrompt>('project.prompt', { root: project.root }).then((p) => setProjectProfile(p.profile), () => undefined);
-  }, [isNewTask, project?.root, init.settings]);
-  const [worktree, setWorktree] = useState(false);
-  useEffect(() => {
-    setProfile(undefined);
-    setWorktree(false);
-  }, [project?.root]);
   const profiles = builtins ? listProfiles(builtins, init.settings.profiles, init.settings.hiddenProfiles) : [];
   const fallback = [projectProfile, init.settings.defaultProfile].find((id) => id && profiles.some((p) => p.id === id)) ?? '';
   const profilePick: ProfilePick | null =
