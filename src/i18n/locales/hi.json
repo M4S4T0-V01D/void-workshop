@@ -1232,5 +1232,9 @@
   "Back to sessions": "सेशन पर वापस",
   "Show archived sessions": "संग्रहित सेशन दिखाएँ",
   "No archived sessions.": "कोई संग्रहित सेशन नहीं।",
-  "Recent": "हाल के"
+  "Recent": "हाल के",
+  "Always allow .{type}": ".{type} की हमेशा अनुमति दें",
+  "Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)": "इसकी अनुमति दें, और अब से एजेंट को इस प्रोजेक्ट में .{type} फ़ाइलें बिना पूछे पढ़ने दें, संवेदनशील जगहों को छोड़कर (सेटिंग्स → प्रोजेक्ट एक्सेस में हटाएँ)",
+  "Always-allowed image reads": "हमेशा अनुमत इमेज रीड",
+  "Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.": "पढ़ने की अनुमति में चुना गया। एजेंट जहाँ भी पढ़ सकता है, इन प्रकारों की फ़ाइलें बिना पूछे पढ़ता है; संवेदनशील जगहों पर अब भी पूछा जाता है।"
 }

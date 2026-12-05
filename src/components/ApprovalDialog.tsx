@@ -123,6 +123,18 @@ export function ApprovalDialog({
               {t('Always allow')}
             </button>
           )}
+          {request.kind === 'read' && request.alwaysReadType && (
+            <button
+              className="btn"
+              onClick={() => void decide('allow', { always: true })}
+              disabled={busy}
+              title={t('Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)', {
+                type: request.alwaysReadType,
+              })}
+            >
+              {t('Always allow .{type}', { type: request.alwaysReadType })}
+            </button>
+          )}
           {switchTo && (
             <button
               className="btn"

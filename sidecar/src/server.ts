@@ -739,6 +739,7 @@ export class Server implements RemoteHost {
         networkDomains: permissions.networkDomains.map((d) => d.toLowerCase()),
         // Added only from an approval ("Always allow"), removed with project.forgetCommand.
         alwaysAllowCommands: this.store.getProjectPermissions(real).alwaysAllowCommands,
+        alwaysAllowReadTypes: this.store.getProjectPermissions(real).alwaysAllowReadTypes,
       });
       return this.store.getProjectPermissions(real);
     },
@@ -798,6 +799,14 @@ export class Server implements RemoteHost {
       const perms = this.store.getProjectPermissions(real);
       this.store.setProjectPermissions(real, { ...perms, alwaysAllowCommands: perms.alwaysAllowCommands.filter((c) => c !== command) });
       return this.store.getProjectPermissions(real).alwaysAllowCommands;
+    },
+    'project.allowedReadTypes': async (p) => this.store.getProjectPermissions(canonicalProjectRoot(Root.parse(p).root)).alwaysAllowReadTypes,
+    'project.forgetReadType': async (p) => {
+      const { root, type } = Root.extend({ type: z.string().max(10) }).parse(p);
+      const real = canonicalProjectRoot(root);
+      const perms = this.store.getProjectPermissions(real);
+      this.store.setProjectPermissions(real, { ...perms, alwaysAllowReadTypes: perms.alwaysAllowReadTypes.filter((x) => x !== type) });
+      return this.store.getProjectPermissions(real).alwaysAllowReadTypes;
     },
     'project.listDir': async (p) => {
       const { root, rel } = Root.extend({ rel: z.string().max(4096).default('') }).parse(p);

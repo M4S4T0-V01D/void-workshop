@@ -1190,5 +1190,9 @@
   "Back to sessions": "Kembali ke sesi",
   "Show archived sessions": "Tampilkan sesi yang diarsipkan",
   "No archived sessions.": "Tidak ada sesi yang diarsipkan.",
-  "Recent": "Terbaru"
+  "Recent": "Terbaru",
+  "Always allow .{type}": "Selalu izinkan .{type}",
+  "Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)": "Izinkan ini, dan mulai sekarang biarkan agen membaca file .{type} di proyek ini tanpa bertanya, kecuali di lokasi sensitif (hapus di Pengaturan → Akses proyek)",
+  "Always-allowed image reads": "Pembacaan gambar yang selalu diizinkan",
+  "Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.": "Dipilih dalam persetujuan baca. Agen membaca file jenis ini tanpa bertanya di mana pun ia boleh membaca; lokasi sensitif tetap bertanya."
 }

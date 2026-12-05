@@ -1190,5 +1190,9 @@
   "Back to sessions": "返回会话",
   "Show archived sessions": "显示已归档的会话",
   "No archived sessions.": "没有已归档的会话。",
-  "Recent": "最近"
+  "Recent": "最近",
+  "Always allow .{type}": "始终允许 .{type}",
+  "Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)": "允许此操作，并从现在起允许代理在此项目中无需询问即可读取 .{type} 文件，敏感位置除外（可在 设置 → 项目访问 中移除）",
+  "Always-allowed image reads": "始终允许的图片读取",
+  "Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.": "在读取审批中选择。代理会在其可读取的任何位置无需询问即读取这些类型的文件；敏感位置仍会询问。"
 }

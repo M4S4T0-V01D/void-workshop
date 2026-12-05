@@ -436,6 +436,9 @@ export function mergeSettings(stored: unknown, patch?: unknown): Settings {
 }
 
 export const MAX_ALWAYS_ALLOW = 100;
+/** File types a read approval can offer to always allow (screenshots and other images). */
+export const IMAGE_READ_TYPES = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'] as const;
+export type ImageReadType = (typeof IMAGE_READ_TYPES)[number];
 
 export const ProjectPermissionsSchema = z.object({
   /** Extra directories (absolute) the agent may access, approved explicitly by the user. */
@@ -451,5 +454,7 @@ export const ProjectPermissionsSchema = z.object({
     .max(30),
   /** Exact commands the user chose to always allow in this project: they run without asking (policy blocks still apply). */
   alwaysAllowCommands: z.array(z.string().min(1).max(2000)).max(MAX_ALWAYS_ALLOW).default([]),
+  /** Image types (e.g. "png") the agent may read anywhere it can reach without asking; sensitive paths still ask. */
+  alwaysAllowReadTypes: z.array(z.enum(IMAGE_READ_TYPES)).max(IMAGE_READ_TYPES.length).default([]),
 });
 export type ProjectPermissions = z.infer<typeof ProjectPermissionsSchema>;

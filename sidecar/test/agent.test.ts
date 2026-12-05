@@ -747,6 +747,45 @@ describe('agent modes', () => {
     expect(await h.rpc('project.forgetCommand', { root: h.root, command: 'npm test' })).toEqual([]);
   });
 
+  it('"Always allow .png" lets the agent read screenshots outside the project; other types and sensitive paths still ask', async () => {
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'vw-shots-'));
+    for (const f of ['a.png', 'b.PNG', 'c.jpg', 'notes.txt']) fs.writeFileSync(path.join(outside, f), 'x');
+    fs.mkdirSync(path.join(outside, '.ssh'));
+    fs.writeFileSync(path.join(outside, '.ssh', 'key.png'), 'x');
+    const outcomes: unknown[] = [];
+    const h = harness(
+      {
+        onUser: async (_t, ctx) => {
+          for (const f of ['a.png', 'b.PNG', '.ssh/key.png', 'c.jpg', 'notes.txt'])
+            outcomes.push(await ctx.useTool('Read', { file_path: path.join(outside, f) }));
+          ctx.result();
+        },
+      },
+      { settings: { fullAccess: true } },
+    );
+    const task = await h.rpc('task.start', { root: h.root, prompt: 'x', mode: 'auto' });
+    const first: ApprovalRequest = await h.waitFor('approval.request');
+    expect(first).toMatchObject({ kind: 'read', alwaysReadType: 'png' });
+    await h.rpc('approval.respond', { approvalId: first.id, decision: 'allow', always: true });
+    const asked = () => h.events.filter((e) => e.event === 'approval.request').map((e) => e.payload as ApprovalRequest);
+    // b.PNG runs unasked; the png in a credentials folder, the jpg and the txt each ask.
+    for (let i = 1; i < 4; i++) {
+      await until(() => asked().length === i + 1);
+      await h.rpc('approval.respond', { approvalId: asked()[i]!.id, decision: 'deny' });
+    }
+    await until(() => taskState(h, task.id) === 'idle');
+    expect(asked().map((a) => [path.basename(a.rel ?? ''), a.alwaysReadType])).toEqual([
+      ['a.png', 'png'],
+      ['key.png', undefined],
+      ['c.jpg', 'jpg'],
+      ['notes.txt', undefined],
+    ]);
+    expect(outcomes).toMatchObject([{ outcome: 'ran' }, { outcome: 'ran' }, { outcome: 'denied' }, { outcome: 'denied' }, { outcome: 'denied' }]);
+    expect(await h.rpc('project.allowedReadTypes', { root: h.root })).toEqual(['png']);
+    await h.rpc('project.setPermissions', { root: h.root, permissions: { extraPaths: [], networkDomains: [] } });
+    expect(await h.rpc('project.forgetReadType', { root: h.root, type: 'png' })).toEqual([]);
+  });
+
   it('auto still asks before commands when the sandbox is off', async () => {
     const h = harness({
       onUser: async (_t, ctx) => {
@@ -780,12 +819,18 @@ describe('agent modes', () => {
       { settings: { sandboxCommands: true, fullAccess: true } },
     );
     const task = await h.rpc('task.start', { root: h.root, prompt: 'x', mode: 'auto' });
-    const risky: ApprovalRequest = await h.waitFor('approval.request');
+    const asked = () => h.events.filter((e) => e.event === 'approval.request').map((e) => e.payload as ApprovalRequest);
+    // Reads outside the project ask outside Full Auto (the SDK sends them to canUseTool).
+    const read: ApprovalRequest = await h.waitFor('approval.request');
+    expect(read).toMatchObject({ kind: 'read', summary: `Read ${path.join(fs.realpathSync(outside), 'notes.txt')}` });
+    await h.rpc('approval.respond', { approvalId: read.id, decision: 'allow' });
+    await until(() => asked().length === 2);
+    const risky = asked()[1]!;
     expect(risky).toMatchObject({ kind: 'command', command: 'git reset --hard', sandboxed: false });
     expect(risky.assessment?.askReasons).toContain('git reset --hard discards work');
     await h.rpc('approval.respond', { approvalId: risky.id, decision: 'allow' });
-    await until(() => h.events.filter((e) => e.event === 'approval.request').length === 2);
-    const edit = h.events.filter((e) => e.event === 'approval.request')[1]!.payload as ApprovalRequest;
+    await until(() => asked().length === 3);
+    const edit = asked()[2]!;
     expect(edit.kind).toBe('file-change');
     await h.rpc('approval.respond', { approvalId: edit.id, decision: 'deny' });
     await until(() => taskState(h, task.id) === 'idle');

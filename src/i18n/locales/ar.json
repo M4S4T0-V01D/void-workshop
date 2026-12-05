@@ -1288,5 +1288,9 @@
   "Back to sessions": "العودة إلى الجلسات",
   "Show archived sessions": "عرض الجلسات المؤرشفة",
   "No archived sessions.": "لا توجد جلسات مؤرشفة.",
-  "Recent": "الأحدث"
+  "Recent": "الأحدث",
+  "Always allow .{type}": "السماح دائمًا بـ .{type}",
+  "Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)": "اسمح بهذا، ومن الآن دع الوكيل يقرأ ملفات .{type} في هذا المشروع دون سؤال، باستثناء الأماكن الحساسة (أزِله من الإعدادات ← الوصول إلى المشروع)",
+  "Always-allowed image reads": "قراءات الصور المسموح بها دائمًا",
+  "Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.": "تم اختياره في موافقة قراءة. يقرأ الوكيل ملفات هذه الأنواع دون سؤال أينما سُمح له بالقراءة؛ وتبقى الأماكن الحساسة تسأل."
 }

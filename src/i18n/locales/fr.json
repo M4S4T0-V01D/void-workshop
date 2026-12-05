@@ -1232,5 +1232,9 @@
   "Back to sessions": "Retour aux sessions",
   "Show archived sessions": "Afficher les sessions archivées",
   "No archived sessions.": "Aucune session archivée.",
-  "Recent": "Récentes"
+  "Recent": "Récentes",
+  "Always allow .{type}": "Toujours autoriser .{type}",
+  "Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)": "Autoriser ceci et, désormais, laisser l’agent lire les fichiers .{type} dans ce projet sans demander, sauf aux emplacements sensibles (à retirer dans Réglages → Accès au projet)",
+  "Always-allowed image reads": "Lectures d’images toujours autorisées",
+  "Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.": "Choisi lors d’une approbation de lecture. L’agent lit les fichiers de ces types sans demander partout où il peut lire ; les emplacements sensibles demandent toujours."
 }

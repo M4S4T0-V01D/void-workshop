@@ -68,6 +68,8 @@ export const WINDOW_METHODS = [
   'worktree.remove',
   'project.allowedCommands',
   'project.forgetCommand',
+  'project.allowedReadTypes',
+  'project.forgetReadType',
   'project.listDir',
   'project.readFile',
   'project.writeFile',

@@ -156,7 +156,10 @@ export class FakeQuery {
           finish(true, reason);
           return { outcome: 'denied-by-hook', message: reason };
         }
-        if (decision === 'ask' || !['Read', 'Glob', 'Grep', 'TodoWrite'].includes(name)) {
+        // Like the real SDK: reads outside the working directory go to canUseTool too.
+        const file = name === 'Read' && typeof input.file_path === 'string' ? input.file_path : null;
+        const readsOutside = !!file && path.isAbsolute(file) && !!this.options.cwd && path.relative(this.options.cwd, file).startsWith('..');
+        if (decision === 'ask' || readsOutside || !['Read', 'Glob', 'Grep', 'TodoWrite'].includes(name)) {
           const res = await this.options.canUseTool!(name, input, { signal, toolUseID: id, requestId: id } as never);
           if (!res || res.behavior === 'deny') {
             finish(true, res?.behavior === 'deny' ? res.message : 'denied');

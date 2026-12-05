@@ -1190,5 +1190,9 @@
   "Back to sessions": "セッションに戻る",
   "Show archived sessions": "アーカイブしたセッションを表示",
   "No archived sessions.": "アーカイブしたセッションはありません。",
-  "Recent": "最近"
+  "Recent": "最近",
+  "Always allow .{type}": ".{type} を常に許可",
+  "Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)": "これを許可し、今後このプロジェクトではエージェントが .{type} ファイルを確認なしで読めるようにします（機密の場所を除く。設定 → プロジェクトのアクセスで削除できます）",
+  "Always-allowed image reads": "常に許可する画像の読み取り",
+  "Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.": "読み取りの承認で選択されたものです。エージェントは読み取り可能な場所であれば、これらの種類のファイルを確認なしで読みます。機密の場所では引き続き確認します。"
 }

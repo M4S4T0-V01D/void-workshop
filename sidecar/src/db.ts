@@ -229,7 +229,7 @@ export class Store {
 
   getProjectPermissions(path: string): ProjectPermissions {
     const row = this.db.prepare(`SELECT permissions FROM projects WHERE path = ?`).get(path) as { permissions: string } | undefined;
-    const empty: ProjectPermissions = { extraPaths: [], networkDomains: [], alwaysAllowCommands: [] };
+    const empty: ProjectPermissions = { extraPaths: [], networkDomains: [], alwaysAllowCommands: [], alwaysAllowReadTypes: [] };
     return row ? { ...empty, ...(JSON.parse(row.permissions) as Partial<ProjectPermissions>) } : empty;
   }
 

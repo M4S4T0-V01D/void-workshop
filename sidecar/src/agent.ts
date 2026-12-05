@@ -33,6 +33,7 @@ import { clip, redactText, redactValue } from './redact.js';
 import { log } from './log.js';
 import {
   COMMAND_OUTPUT_CHARS,
+  IMAGE_READ_TYPES,
   MAX_ALWAYS_ALLOW,
   OLLAMA_URL_RE,
   TOKEN_SAVER_CONTEXT,
@@ -40,6 +41,7 @@ import {
   otherAuth,
   type AgentMode,
   type AnthropicAuth,
+  type ImageReadType,
   type Settings,
 } from './settings.js';
 import { modelsFlagKey, type ModelEntry } from './auth.js';
@@ -202,6 +204,8 @@ export interface ApprovalRequest {
   sandboxed?: boolean;
   /** Commands: the user may choose "Always allow" for this exact command. */
   canAlwaysAllow?: boolean;
+  /** Reads: the image type "Always allow" would remember for this project (e.g. "png"). */
+  alwaysReadType?: string;
   /** The user may choose "Allow all": allow this and switch the task to Auto (not offered while planning). */
   canAllowAll?: boolean;
   /** Auto mode would have allowed this without asking, so "Allow all" on another request allows it too. */
@@ -210,7 +214,7 @@ export interface ApprovalRequest {
 
 export interface ApprovalDecision {
   decision: 'allow' | 'deny';
-  /** Commands only: also allow this exact command from now on in this project. */
+  /** Commands: also allow this exact command from now on in this project. Reads: allow this image type. */
   always?: boolean;
   /** Allow this, switch the task to Auto, and allow the task's other waiting requests that Auto covers. */
   allowAll?: boolean;
@@ -1341,6 +1345,14 @@ export class TaskSession {
     this.emit('agent.notice', { text: `Always allowed in this project from now on: ${redactText(command).slice(0, 200)}` });
   }
 
+  private rememberReadType(type: ImageReadType): void {
+    const perms = this.store.getProjectPermissions(this.task.project);
+    if (perms.alwaysAllowReadTypes.includes(type)) return;
+    this.store.setProjectPermissions(this.task.project, { ...perms, alwaysAllowReadTypes: [...perms.alwaysAllowReadTypes, type] });
+    this.store.addEvent(this.id, 'read.alwaysAllowed', { type });
+    this.emit('agent.notice', { text: `Reading .${type} files is always allowed in this project from now on (except sensitive paths).` });
+  }
+
   private assess(command: string): CommandAssessment {
     return assessCommand(command, {
       root: this.policy.root,
@@ -1371,6 +1383,13 @@ export class TaskSession {
       this.autoApproved('read', `${tool} ${this.policy.rel(d.real)}`);
       return { behavior: 'allow', updatedInput: input };
     }
+    // Images (screenshots the agent took) can be always allowed per project, by type; sensitive paths still ask.
+    const ext = path.extname(d?.real ?? '').slice(1).toLowerCase();
+    const readType = tool === 'Read' && d?.allowed && !d.sensitive && (IMAGE_READ_TYPES as readonly string[]).includes(ext) ? ext : undefined;
+    if (readType && this.store.getProjectPermissions(this.task.project).alwaysAllowReadTypes.includes(readType as ImageReadType)) {
+      this.autoApproved('read', `Always allowed .${readType}: ${tool} ${this.policy.rel(d!.real)}`);
+      return { behavior: 'allow', updatedInput: input };
+    }
     const decision = await this.mgr.requestApproval(
       {
         taskId: this.id,
@@ -1379,10 +1398,12 @@ export class TaskSession {
         summary: `${tool} ${d ? this.policy.rel(d.real) : target}`,
         rel: d ? this.policy.rel(d.real) : target,
         sensitive: d?.sensitive ?? 'pattern may match sensitive files',
+        ...(readType ? { alwaysReadType: readType } : {}),
       },
       signal,
     );
     if (decision.decision !== 'allow') return deny('The user declined access to this file.');
+    if (decision.always && readType) this.rememberReadType(readType as ImageReadType);
     return { behavior: 'allow', updatedInput: input };
   }
 

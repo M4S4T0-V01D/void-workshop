@@ -886,6 +886,7 @@ function ProjectSection({
         </button>
       </div>
       <AlwaysAllowedCommands root={project.root} toast={toast} />
+      <AlwaysAllowedReadTypes root={project.root} toast={toast} />
     </>
   );
 }
@@ -921,6 +922,44 @@ function AlwaysAllowedCommands({ root, toast }: { root: string; toast: (t: 'info
               <code className="mono">{c}</code>
               <span className="spacer" />
               <button className="btn" onClick={() => void forget(c)}>
+                {t('Remove')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** Image types remembered with "Always allow .png" etc. in a read approval; the agent reads them without asking. */
+function AlwaysAllowedReadTypes({ root, toast }: { root: string; toast: (t: 'info' | 'warn' | 'error', m: string) => void }) {
+  const [types, setTypes] = useState<string[] | null>(null);
+  useEffect(() => {
+    call<string[]>('project.allowedReadTypes', { root }).then(setTypes, (err) => toast('error', errorText(err)));
+  }, [root, toast]);
+  const forget = async (type: string) => {
+    try {
+      setTypes(await call<string[]>('project.forgetReadType', { root, type }));
+    } catch (err) {
+      toast('error', errorText(err));
+    }
+  };
+  return (
+    <>
+      <h4>{t('Always-allowed image reads')}</h4>
+      <p className="muted">
+        {t('Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.')}
+      </p>
+      {types === null ? null : types.length === 0 ? (
+        <p className="muted">{t('None yet.')}</p>
+      ) : (
+        <ul className="always-allowed">
+          {types.map((x) => (
+            <li key={x} className="row">
+              <code className="mono">.{x}</code>
+              <span className="spacer" />
+              <button className="btn" onClick={() => void forget(x)}>
                 {t('Remove')}
               </button>
             </li>

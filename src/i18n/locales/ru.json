@@ -1260,5 +1260,9 @@
   "Back to sessions": "Назад к сессиям",
   "Show archived sessions": "Показать архивные сессии",
   "No archived sessions.": "Нет архивных сессий.",
-  "Recent": "Недавние"
+  "Recent": "Недавние",
+  "Always allow .{type}": "Всегда разрешать .{type}",
+  "Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)": "Разрешить это и впредь позволять агенту читать файлы .{type} в этом проекте без вопросов, кроме чувствительных мест (убрать можно в Настройки → Доступ к проекту)",
+  "Always-allowed image reads": "Всегда разрешённое чтение изображений",
+  "Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.": "Выбрано в запросе на чтение. Агент читает файлы этих типов без вопросов везде, где ему можно читать; для чувствительных мест запрос остаётся."
 }

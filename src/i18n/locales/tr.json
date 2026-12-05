@@ -1196,5 +1196,9 @@
   "Back to sessions": "Oturumlara dön",
   "Show archived sessions": "Arşivlenen oturumları göster",
   "No archived sessions.": "Arşivlenmiş oturum yok.",
-  "Recent": "Son"
+  "Recent": "Son",
+  "Always allow .{type}": ".{type} dosyalarına her zaman izin ver",
+  "Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)": "Buna izin ver ve bundan sonra ajanın bu projede .{type} dosyalarını sormadan okumasına izin ver, hassas konumlar hariç (Ayarlar → Proje erişimi altından kaldırabilirsin)",
+  "Always-allowed image reads": "Her zaman izin verilen görsel okumaları",
+  "Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.": "Bir okuma onayında seçildi. Ajan bu türlerdeki dosyaları okuyabildiği her yerde sormadan okur; hassas konumlar yine sorar."
 }

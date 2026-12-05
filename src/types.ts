@@ -402,6 +402,7 @@ export interface ProjectPermissions {
   extraPaths: string[];
   networkDomains: string[];
   alwaysAllowCommands?: string[];
+  alwaysAllowReadTypes?: string[];
 }
 
 export interface Project {
@@ -468,6 +469,8 @@ export interface ApprovalRequest {
   assessment?: CommandAssessment;
   sandboxed?: boolean;
   canAlwaysAllow?: boolean;
+  /** Reads: the image type "Always allow" would remember for this project (e.g. "png"). */
+  alwaysReadType?: string;
   canAllowAll?: boolean;
   coveredByAuto?: boolean;
 }

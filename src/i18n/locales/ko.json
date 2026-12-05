@@ -1190,5 +1190,9 @@
   "Back to sessions": "세션으로 돌아가기",
   "Show archived sessions": "보관된 세션 보기",
   "No archived sessions.": "보관된 세션이 없습니다.",
-  "Recent": "최근"
+  "Recent": "최근",
+  "Always allow .{type}": ".{type} 항상 허용",
+  "Allow this, and from now on let the agent read .{type} files in this project without asking, except in sensitive places (remove it under Settings → Project access)": "이번 요청을 허용하고, 앞으로 이 프로젝트에서 에이전트가 .{type} 파일을 묻지 않고 읽도록 합니다. 민감한 위치는 제외됩니다(설정 → 프로젝트 접근에서 제거 가능)",
+  "Always-allowed image reads": "항상 허용된 이미지 읽기",
+  "Chosen in a read approval. The agent reads files of these types without asking wherever it may read; sensitive places still ask.": "읽기 승인에서 선택한 항목입니다. 에이전트는 읽을 수 있는 곳이라면 이 유형의 파일을 묻지 않고 읽습니다. 민감한 위치는 계속 묻습니다."
 }
