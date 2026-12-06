@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const APP_NAME = 'void-workshop';
-export const APP_VERSION = '0.3.0';
+export const APP_VERSION = '0.4.0';
 
 /** Locations the sidecar owns. Nothing here ever holds the API key except `keyFile` (file backend only). */
 export interface AppPaths {

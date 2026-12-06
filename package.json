@@ -1,6 +1,6 @@
 {
   "name": "void-workshop",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "VOID Workshop: a local, approval-first AI coding workspace for Linux, powered by the Claude Agent SDK with your own Console API key.",
   "author": "M4S4T0-V01D",

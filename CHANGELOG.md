@@ -2,6 +2,34 @@
 
 Desktop app versions (VOID Portal, the phone app, has its own `portal-v*` releases).
 
+## 0.4.0 (2026-12-06)
+
+### Tasks
+- Worktrees: run tasks in parallel in their own git worktree, then merge or remove it from the task.
+- Scheduled tasks: start tasks by themselves every N hours or at a time of day.
+- Sessions: right-click menu to continue, hand off, pin, rename, complete, export and archive.
+- Saved prompts: `/name` in the composer, managed in Instructions & profiles.
+- Full Auto setting, plus a relay watchdog for VOID Portal.
+
+### Instructions, memory and tools
+- Instructions & profiles: your own instructions, project instructions, 32 agent profiles, editable built-in rules and a prompt preview.
+- Project memory: agents read and update a MEMORY.txt; view and edit it and the memory.db facts from Settings.
+- MCP server manager: add, test and scope MCP servers; tool calls ask unless auto-approved in Auto.
+- Read approvals: "Always allow" for image types per project (sensitive paths still ask).
+- No model or tool attribution anywhere, only your name.
+
+### Accounts and interface
+- GitHub and Cloudflare accounts with panels and editor tabs; forkable update sources.
+- Interface in 13 languages, with a picker in Settings and on first start.
+- Right panel tabs scroll horizontally when the panel is narrow.
+
+### Fixes
+- Blank window when opening a project.
+- VOID Portal crash when a relay connection fails at once.
+
+### VOID Portal 1.10–1.13
+- 13 languages, Full Auto switch, instructions & profiles screen with a per-task profile picker, saved prompts as snippet chips.
+
 ## 0.3.0 (2026-10-24)
 
 ### Updates

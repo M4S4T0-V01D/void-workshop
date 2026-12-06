@@ -1,6 +1,6 @@
 [package]
 name = "void-workshop"
-version = "0.3.0"
+version = "0.4.0"
 description = "VOID Workshop: local approval-first AI coding workspace"
 authors = ["M4S4T0-V01D"]
 license = "MIT"

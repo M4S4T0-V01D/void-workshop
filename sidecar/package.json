@@ -1,6 +1,6 @@
 {
   "name": "void-workshop-sidecar",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Local agent backend for VOID Workshop (Claude Agent SDK, policy, persistence)",
   "author": "M4S4T0-V01D",
