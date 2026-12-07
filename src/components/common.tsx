@@ -23,6 +23,36 @@ export function timeAgo(ts: number): string {
   return new Date(ts).toLocaleDateString(locale());
 }
 
+/** A message's time in the PC's time zone: the clock time, a short date ("Today", "Yesterday", "Mon, Dec 7") and a full tooltip. */
+export function messageTime(ts: number, now = Date.now()): { time: string; date: string; full: string } {
+  const d = new Date(ts);
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((day(new Date(now)) - day(d)) / 86_400_000);
+  let date: string;
+  if (days === 0 || days === 1) {
+    const rel = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(-days, 'day');
+    date = rel.charAt(0).toLocaleUpperCase(locale()) + rel.slice(1);
+  } else {
+    const sameYear = d.getFullYear() === new Date(now).getFullYear();
+    date = d.toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' });
+  }
+  return {
+    time: d.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }),
+    date,
+    full: d.toLocaleString(locale(), { dateStyle: 'full', timeStyle: 'medium' }),
+  };
+}
+
+export function MessageTime({ ts }: { ts: number }) {
+  const { time, date, full } = messageTime(ts);
+  return (
+    <time className="msg-time" dateTime={new Date(ts).toISOString()} title={full}>
+      <span className="clock">{time}</span>
+      <span className="day">{date}</span>
+    </time>
+  );
+}
+
 const STATE_LABEL: Record<TaskState, [string, string]> = {
   planning: [msg('Planning'), 'cyan'],
   'awaiting-plan-approval': [msg('Plan ready'), 'accent'],

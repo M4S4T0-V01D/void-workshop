@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import type { AgentMode, AnthropicAuth, ContextInfo, InitData, Profile, Project, ProjectPrompt, QueuedMessage, Settings, Task } from '../types';
 import type { TimelineItem, TimelineState } from '../timeline';
-import { ACTIVE, Callout, RUNNING, StateBadge, formatTokens, formatUsd } from './common';
+import { ACTIVE, Callout, MessageTime, RUNNING, StateBadge, formatTokens, formatUsd } from './common';
 import logo from '../assets/logo.svg';
 import { Composer, type AccountSwitch, type ProfilePick } from './Composer';
 import { WorktreeBar } from './WorktreeBar';
@@ -294,6 +294,7 @@ const Item = memo(function Item({ item, taskId }: { item: TimelineItem; taskId: 
         <div className="msg user">
           <div className="who">
             <User size={12} /> {t('You')}
+            <MessageTime ts={item.ts} />
           </div>
           <div className="bubble">{item.text}</div>
         </div>
@@ -303,6 +304,7 @@ const Item = memo(function Item({ item, taskId }: { item: TimelineItem; taskId: 
         <div className="msg assistant">
           <div className="who">
             <Bot size={12} /> {t('Agent')}
+            <MessageTime ts={item.ts} />
           </div>
           <div className="bubble">{item.text}</div>
         </div>

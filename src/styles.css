@@ -2606,3 +2606,19 @@ button.link:hover {
   flex-wrap: wrap;
   gap: 10px;
 }
+.msg-time {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.msg-time .clock {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.msg-time .day {
+  font-size: 11px;
+  color: var(--text-dim);
+}

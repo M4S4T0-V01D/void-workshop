@@ -9,8 +9,8 @@ export const MODE_LABEL: Record<AgentMode, string> = {
 };
 
 export type TimelineItem =
-  | { type: 'user'; key: string; text: string }
-  | { type: 'assistant'; key: string; text: string }
+  | { type: 'user'; key: string; text: string; ts: number }
+  | { type: 'assistant'; key: string; text: string; ts: number }
   | { type: 'tool'; key: string; id: string; name: string; summary: string; status: 'running' | 'ok' | 'error'; result?: string }
   | { type: 'plan'; key: string; text: string }
   | { type: 'notice'; key: string; level: 'info' | 'warn' | 'error'; text: string }
@@ -37,14 +37,14 @@ const RETRY_TEXT: Record<string, string> = {
   unknown: msg('Network or API problem'),
 };
 
-/** Fold one event (persisted kind or live event name) into the timeline. */
-export function applyEvent(state: TimelineState, kind: string, p: Record<string, unknown>): TimelineState {
+/** Fold one event (persisted kind or live event name) into the timeline; `ts` is when it happened (live events: now). */
+export function applyEvent(state: TimelineState, kind: string, p: Record<string, unknown>, ts = Date.now()): TimelineState {
   const items = state.items;
   const push = (item: TimelineItem): TimelineState => ({ ...state, items: [...items, item] });
   switch (kind) {
     case 'user':
     case 'agent.user':
-      return push({ type: 'user', key: k(), text: String(p.text ?? '') });
+      return push({ type: 'user', key: k(), text: String(p.text ?? ''), ts });
     case 'agent.delta':
       return { ...state, streaming: state.streaming + String(p.text ?? '') };
     case 'agent.messageStart':
@@ -52,7 +52,7 @@ export function applyEvent(state: TimelineState, kind: string, p: Record<string,
     case 'assistant':
     case 'agent.text':
       if (p.sub) return state;
-      return { ...push({ type: 'assistant', key: k(), text: String(p.text ?? '') }), streaming: '' };
+      return { ...push({ type: 'assistant', key: k(), text: String(p.text ?? ''), ts }), streaming: '' };
     case 'tool':
     case 'agent.tool': {
       const name = String(p.name ?? '');
@@ -215,6 +215,6 @@ export function applyEvent(state: TimelineState, kind: string, p: Record<string,
 
 export function buildTimeline(events: TaskEvent[]): TimelineState {
   let s = EMPTY_TIMELINE;
-  for (const e of events) s = applyEvent(s, e.kind, e.payload ?? {});
+  for (const e of events) s = applyEvent(s, e.kind, e.payload ?? {}, e.ts);
   return { ...s, streaming: '' };
 }

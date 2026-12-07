@@ -13,6 +13,8 @@ describe('timeline', () => {
     expect(t.items.map((i) => i.type)).toEqual(['user', 'tool', 'assistant', 'usage']);
     const tool = t.items[1];
     expect(tool?.type === 'tool' && tool.status).toBe('ok');
+    expect(t.items[0]).toMatchObject({ type: 'user', ts: 1 });
+    expect(t.items[2]).toMatchObject({ type: 'assistant', ts: 4 });
   });
 
   it('accumulates streaming text and clears it on the final block', () => {
@@ -52,5 +54,17 @@ describe('timeline', () => {
       { id: 1, ts: 0, kind: 'approval.resolved', payload: { kind: 'command', summary: 'Run tests', decision: 'allow', auto: true } },
     ] as never);
     expect(h.items[0]).toMatchObject({ type: 'approval', auto: true });
+  });
+});
+
+describe('messageTime', () => {
+  it('labels today and yesterday, and dates older messages', async () => {
+    const { messageTime } = await import('./components/common');
+    const now = new Date(2026, 11, 7, 15, 0).getTime();
+    expect(messageTime(new Date(2026, 11, 7, 9, 5).getTime(), now).date).toMatch(/^Today$/i);
+    expect(messageTime(new Date(2026, 11, 6, 23, 59).getTime(), now).date).toMatch(/^Yesterday$/i);
+    expect(messageTime(new Date(2026, 11, 1, 8, 0).getTime(), now).date).toMatch(/Dec/);
+    expect(messageTime(new Date(2025, 11, 1, 8, 0).getTime(), now).date).toMatch(/2025/);
+    expect(messageTime(new Date(2026, 11, 7, 9, 5).getTime(), now).time).toMatch(/9:05/);
   });
 });
