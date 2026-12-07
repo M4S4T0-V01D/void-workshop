@@ -20,6 +20,7 @@ export function RightPanel({
   onCheckpoint,
   onRefreshGit,
   services,
+  remote = false,
 }: {
   project: Project | null;
   task: Task | null;
@@ -34,9 +35,11 @@ export function RightPanel({
   onRefreshGit: () => void;
   /** The GitHub and Cloudflare panels, when they are placed here. */
   services?: { github: ReactNode; cloudflare: ReactNode };
+  /** Portal mode: the files are on the other PC, which only lets a task's own changes be committed (review.commit). */
+  remote?: boolean;
 }) {
   const [picked, setTab] = useState<Tab>('plan');
-  const tab: Tab = !services && (picked === 'github' || picked === 'cloudflare') ? 'plan' : picked;
+  const tab: Tab = (!services && (picked === 'github' || picked === 'cloudflare')) || (remote && picked === 'git') ? 'plan' : picked;
   const visiblePlan = plan.filter((p) => p.status !== 'deleted');
   const pendingReview = review.filter((r) => !['accepted', 'rejected', 'committed'].includes(r.status)).length;
   return (
@@ -54,9 +57,11 @@ export function RightPanel({
         <button className={`tab ${tab === 'changes' ? 'active' : ''}`} onClick={() => setTab('changes')}>
           {t('Changes')} {pendingReview > 0 && <span className="count">{pendingReview}</span>}
         </button>
-        <button className={`tab ${tab === 'git' ? 'active' : ''}`} onClick={() => setTab('git')}>
-          {t('Git')} {git?.dirty && <span className="count">{git.files.length}</span>}
-        </button>
+        {!remote && (
+          <button className={`tab ${tab === 'git' ? 'active' : ''}`} onClick={() => setTab('git')}>
+            {t('Git')} {git?.dirty && <span className="count">{git.files.length}</span>}
+          </button>
+        )}
         {services && (
           <>
             <button className={`tab ${tab === 'github' ? 'active' : ''}`} onClick={() => setTab('github')} title={t('GitHub')}>
@@ -71,7 +76,7 @@ export function RightPanel({
       <div className="panel-body">
         {tab === 'plan' && <PlanTab plan={visiblePlan} task={task} />}
         {tab === 'changes' && (
-          <ChangesTab task={task} review={review} git={git} onRefresh={onRefreshReview} onAccept={onAccept} onReject={onReject} onCommit={onCommit} />
+          <ChangesTab task={task} review={review} git={git} remote={remote} onRefresh={onRefreshReview} onAccept={onAccept} onReject={onReject} onCommit={onCommit} />
         )}
         {tab === 'git' && <GitTab project={project} git={git} onCheckpoint={onCheckpoint} onRefresh={onRefreshGit} />}
         {tab === 'github' && services?.github}
@@ -120,10 +125,12 @@ function ChangesTab({
   onAccept,
   onReject,
   onCommit,
+  remote,
 }: {
   task: Task | null;
   review: ReviewEntry[];
   git: GitStatus | null;
+  remote: boolean;
   onRefresh: () => void;
   onAccept: (rel: string) => Promise<void>;
   onReject: (rel: string, force: boolean) => Promise<void>;
@@ -138,6 +145,8 @@ function ChangesTab({
   const [legend, setLegend] = useState(false);
 
   if (!task) return <div className="empty-small">{t('Changes made by a task are listed here for review.')}</div>;
+  // On the other PC, git decides when the commit is made.
+  const canCommit = remote || !!git?.isRepo;
 
   const committable = review.filter((r) => ['applied', 'tested', 'accepted'].includes(r.status));
   const act = async (rel: string, fn: () => Promise<void>) => {
@@ -177,7 +186,7 @@ function ChangesTab({
           <div key={r.rel} className="change">
             <div className="change-head" onClick={() => setOpen(open === r.rel ? null : r.rel)}>
               {open === r.rel ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-              {git?.isRepo && !decided && (
+              {canCommit && !decided && (
                 <input
                   type="checkbox"
                   title={t('Include in commit')}
@@ -213,7 +222,7 @@ function ChangesTab({
                 )}
               </div>
             )}
-            {!decided && (
+            {!decided && !remote && (
               <div className="change-actions">
                 <button className="btn small cyan" disabled={busy === r.rel || r.status === 'proposed'} onClick={() => void act(r.rel, () => onAccept(r.rel))}>
                   {busy === r.rel ? <Loader2 size={12} className="spin" /> : <Check size={12} />} {t('Accept')}
@@ -231,7 +240,7 @@ function ChangesTab({
           </div>
         );
       })}
-      {git?.isRepo && committable.length > 0 && (
+      {canCommit && committable.length > 0 && (
         <div style={{ padding: 10 }}>
           <button className="btn" disabled={selected.size === 0} onClick={() => setCommitOpen(true)}>
             <GitCommitHorizontal size={14} /> {t('Commit selected ({n})', { n: selected.size })}

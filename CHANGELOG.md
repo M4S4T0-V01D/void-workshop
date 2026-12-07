@@ -2,6 +2,17 @@
 
 Desktop app versions (VOID Portal, the phone app, has its own `portal-v*` releases).
 
+## 0.4.1 (unreleased)
+
+### VOID Portal
+- Desktop Portal: control another PC's Workshop from a laptop. On the PC, use Settings → VOID Portal → Pair a phone. On the laptop, paste the link into Control another PC. The window turns teal and reads VOID PORTAL. It offers tasks, plans, approvals, the queue, usage, admin and the PC's settings. Files, the editor, the terminal and git stay on the PC.
+
+### Text boxes
+- Ctrl+Z undoes and Ctrl+Shift+Z / Ctrl+Y redo in every text box, a word at a time. Right after sending, Ctrl+Z brings the message back.
+- Right-click in a text box: Undo, Redo, Cut, Copy, Paste, Select all.
+- Each task keeps its own unsent message, also across restarts. Up in an empty message box recalls the last message you sent.
+- Selected text now has its own, stronger highlight that stands out from hover, active rows and your message bubbles. Themes can set it under Appearance → Selection (Auto derives it from the accent), with a warning when it hides the selection.
+
 ## 0.4.0 (2026-12-06)
 
 ### Tasks

@@ -28,6 +28,7 @@ import { MODE_LABEL } from '../timeline';
 import { call, errorText } from '../api';
 import { MAX_PICTURES, isPicture, preparePicture } from '../pictures';
 import { locale, msg, t } from '../i18n';
+import { resetTextUndo } from '../textUndo';
 
 /** A picture waiting to go with the next message. */
 interface Attachment {
@@ -156,6 +157,8 @@ export function Composer({
   blocked,
   placeholder,
   hint,
+  draftKey,
+  lastSent,
   onSubmit,
   onStop,
 }: {
@@ -177,6 +180,10 @@ export function Composer({
   onCompact: (() => void) | null;
   /** While the agent works, Enter queues the message instead of being blocked. */
   canQueue: boolean;
+  /** Whose draft the box shows (the task's id, or "new"): each task keeps its own unsent text. */
+  draftKey: string;
+  /** The last message sent in this task: Up in an empty box brings it back. */
+  lastSent: string | null;
   running: boolean;
   blocked: boolean;
   placeholder: string;
@@ -184,7 +191,7 @@ export function Composer({
   onSubmit: (text: string, imageIds: string[]) => Promise<boolean>;
   onStop: () => void;
 }) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => loadDrafts()[draftKey] ?? '');
   const [busy, setBusy] = useState(false);
   const [pictures, setPictures] = useState<Attachment[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -194,6 +201,27 @@ export function Composer({
   const [slashAt, setSlashAt] = useState(0);
   const [slashClosed, setSlashClosed] = useState(false);
   const slash = saved && !slashClosed ? slashMatches(text, saved.items) : null;
+  const shownKey = useRef(draftKey);
+  /** Pictures waiting in other tasks' drafts (until the window closes). */
+  const pictureDrafts = useRef(new Map<string, Attachment[]>());
+
+  useEffect(() => {
+    if (shownKey.current === draftKey) saveDraft(draftKey, text);
+  }, [text, draftKey]);
+
+  // Another task: put this draft away and show that task's.
+  useEffect(() => {
+    if (shownKey.current === draftKey) return;
+    if (pictures.length) pictureDrafts.current.set(shownKey.current, pictures);
+    shownKey.current = draftKey;
+    setText(loadDrafts()[draftKey] ?? '');
+    setPictures(pictureDrafts.current.get(draftKey) ?? []);
+    pictureDrafts.current.delete(draftKey);
+    setSlashAt(0);
+    setSlashClosed(false);
+    resetTextUndo(area.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of task moves the draft
+  }, [draftKey]);
 
   /** Put a saved prompt in: it replaces a "/word", otherwise it goes after the text. */
   const insert = (p: SavedPrompt) => {
@@ -236,15 +264,23 @@ export function Composer({
     const t = text.trim();
     if (!t || busy || uploading || (running && !canQueue) || blocked) return;
     setBusy(true);
+    const key = draftKey;
+    const sent = pictures;
     const ok = await onSubmit(
       t,
       pictures.flatMap((p) => (p.imageId ? [p.imageId] : [])),
     );
     setBusy(false);
     if (ok) {
-      setText('');
-      for (const p of pictures) URL.revokeObjectURL(p.preview);
-      setPictures([]);
+      // A new task changes the key while it starts: the sent text leaves the draft it was typed in.
+      saveDraft(key, '');
+      for (const p of sent) URL.revokeObjectURL(p.preview);
+      if (shownKey.current === key) {
+        setText('');
+        setPictures([]);
+      } else if (pictureDrafts.current.get(key) === sent) {
+        pictureDrafts.current.delete(key);
+      }
     }
   };
 
@@ -336,7 +372,11 @@ export function Composer({
               return;
             }
           }
-          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+          if (e.key === 'ArrowUp' && !text && lastSent && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+            e.preventDefault();
+            setText(lastSent);
+            requestAnimationFrame(() => area.current?.setSelectionRange(lastSent.length, lastSent.length));
+          } else if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             void submit();
           } else if (e.key === 'Tab' && e.shiftKey) {
@@ -644,4 +684,31 @@ function ProfileDropdown({ pick }: { pick: ProfilePick }) {
       )}
     </Dropdown>
   );
+}
+
+const DRAFTS = 'void.drafts';
+const MAX_DRAFTS = 50;
+
+/** Unsent text per task, kept across restarts. */
+function loadDrafts(): Record<string, string> {
+  try {
+    const all = JSON.parse(localStorage.getItem(DRAFTS) ?? '{}') as unknown;
+    return all && typeof all === 'object' ? (all as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveDraft(key: string, text: string): void {
+  const all = loadDrafts();
+  if ((all[key] ?? '') === text) return;
+  delete all[key];
+  if (text.trim()) all[key] = text.slice(0, 50_000);
+  const keys = Object.keys(all);
+  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_DRAFTS))) delete all[k];
+  try {
+    localStorage.setItem(DRAFTS, JSON.stringify(all));
+  } catch {
+    /* storage full: drafts stay for this session only */
+  }
 }

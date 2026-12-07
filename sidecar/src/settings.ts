@@ -84,6 +84,8 @@ export const ThemeSchema = z.object({
     })
     .partial()
     .optional(),
+  /** Highlight behind selected text; the window derives it from the accent when missing. */
+  selection: color.optional(),
 });
 export type Theme = z.infer<typeof ThemeSchema>;
 

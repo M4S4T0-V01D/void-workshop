@@ -112,6 +112,7 @@ const FORWARD = new Set([
   'approval.request',
   'approval.resolved',
   'queue.updated',
+  'review.updated',
   'usage.updated',
   'billing.blocked',
   'plan.limited',

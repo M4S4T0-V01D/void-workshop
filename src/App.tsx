@@ -24,6 +24,7 @@ import type {
   GitStatus,
   InitData,
   ModelEntry,
+  PortalInfo,
   PreparedCommand,
   Project,
   QueuedMessage,
@@ -46,6 +47,7 @@ import { EditorArea, type EditorAreaHandle } from './components/EditorArea';
 import { RightPanel } from './components/RightPanel';
 import { CloudflarePanel, GithubMark, GithubPanel } from './components/ServicePanels';
 import { BottomPanel } from './components/BottomPanel';
+import { TextMenu } from './components/TextMenu';
 import { StatusBar } from './components/StatusBar';
 import { ApprovalDialog, CommandConfirmDialog } from './components/ApprovalDialog';
 import { SettingsDialog, type SettingsSection } from './components/SettingsDialog';
@@ -116,9 +118,13 @@ export default function App() {
   const refreshTimer = useRef<number | undefined>(undefined);
   const modeLoaded = useRef(false);
 
+  /** Portal mode: this window controls another PC's Workshop. */
+  const portalRef = useRef<InitData['portal']>(null);
+
   activeRef.current = activeId;
   projectRef.current = project;
   approvalsRef.current = approvals;
+  portalRef.current = init?.portal ?? null;
 
   const { toasts, dismiss: dismissToast, toast, log, addLog } = useToasts();
   const { ui, savedUi, uiDraft, setUiDraft, setLayout, previewLayout } = useAppearance(init, setInit, toast);
@@ -151,6 +157,24 @@ export default function App() {
   useEffect(() => {
     if (ready) void call<Task[]>('task.active').then(setWorking, () => undefined);
   }, [ready]);
+
+  /** Load everything again after switching between this PC and another one (Portal mode). */
+  const switchPc = useCallback(async () => {
+    setProject(null);
+    projectRef.current = null;
+    setTasks([]);
+    setGit(null);
+    setActiveId(null);
+    activeRef.current = null;
+    setTimeline(EMPTY_TIMELINE);
+    setReview([]);
+    setQueue([]);
+    setContext(null);
+    setWorking([]);
+    modeLoaded.current = false;
+    await loadInit();
+    void call<Task[]>('task.active').then(setWorking, () => undefined);
+  }, [loadInit]);
 
   const refreshReview = useCallback(
     async (taskId = activeRef.current) => {
@@ -395,6 +419,23 @@ export default function App() {
             setAdminRestart(null);
             toast('error', String(p.message));
             break;
+          // Portal mode: connected to another PC, back to this one, or the other PC came and went.
+          case 'portal.status': {
+            const s = p as unknown as Partial<PortalInfo> & { active: boolean };
+            const was = portalRef.current;
+            if (!s.active || !was) {
+              if (!!s.active !== !!was) void switchPc();
+            } else if (s.pcOnline && (!was.pcOnline || was.error)) {
+              void loadInit().then(() => {
+                void refreshTasks();
+                void call<Task[]>('task.active').then(setWorking, () => undefined);
+                if (activeRef.current) void selectTask(activeRef.current);
+              });
+            } else {
+              setInit((i) => (i?.portal ? { ...i, portal: { ...i.portal, ...s, active: true } } : i));
+            }
+            return;
+          }
         }
         if (taskId && taskId === activeRef.current && event.startsWith('agent.')) setTimeline((s) => applyEvent(s, event, p));
       }),
@@ -411,12 +452,14 @@ export default function App() {
     return () => {
       for (const h of handlers) void h.then((un) => un());
     };
-  }, [addLog, applyRunEvent, scheduleRefresh, toast]);
+  }, [addLog, applyRunEvent, scheduleRefresh, toast, switchPc, loadInit, refreshTasks, selectTask]);
 
   // ---- projects -----------------------------------------------------------------------------
   const openProject = useCallback(
     async (root?: string) => {
-      setProjectMenu(false);
+      // Portal mode: the folders are on the other PC, so pick one of its projects instead of a local folder.
+      setProjectMenu(!root && !!portalRef.current);
+      if (!root && portalRef.current) return;
       const path = root ?? (await pickProjectDir().catch((err) => (toast('error', errorText(err)), null)));
       if (!path) return;
       try {
@@ -625,26 +668,77 @@ export default function App() {
       />
     ),
   };
-  const leftView = servicesSide === 'left' ? leftTab : 'files';
+  /** Portal mode: no files, editor, terminal, git or service panels here; they belong to the other PC. */
+  const portal = init.portal;
+  const leftView = servicesSide === 'left' && !portal ? leftTab : 'files';
+  const pcOnline = !!portal && portal.pcOnline && !portal.error;
+  const otherFolders = (init.pcFolders ?? []).filter((f) => !init.recentProjects.some((r) => r.path === f.path));
+
+  const conversation = (
+    <Conversation
+      init={init}
+      project={project}
+      task={active}
+      timeline={timeline}
+      loading={loadingTask}
+      onOpenProject={() => void openProject()}
+      onStart={startTask}
+      onSend={sendFollowUp}
+      onApprovePlan={(m) => {
+        if (!activeId) return;
+        setMode(m);
+        void saveSettings({ agentMode: m });
+        void simple('task.approvePlan', { taskId: activeId, mode: m })();
+      }}
+      onCancel={() => activeId && void simple('task.cancel', { taskId: activeId }, t('Task stopped.'))()}
+      onFinish={() => activeId && void simple('task.finish', { taskId: activeId }, t('Task marked as completed.'))()}
+      onOpenSettings={(s) => setSettingsOpen(s)}
+      mode={mode}
+      onModeChange={changeMode}
+      model={active && active.state !== 'cancelled' ? active.model : init.settings.model}
+      onModelChange={(m) => void changeModel(m)}
+      onAccountChange={(a) => void saveSettings({ anthropicAuth: a })}
+      queue={queue}
+      context={context}
+      onQueueAction={(method, params) => void simple(method, { taskId: activeId, ...params })()}
+      onSettingsPatch={(patch) => void saveSettings(patch)}
+    />
+  );
 
   return (
-    <div className={`app ${appClasses(ui.layout)} ${init.admin.active ? 'admin-mode' : ''}`}>
+    <div className={`app ${appClasses(ui.layout)} ${init.admin.active ? 'admin-mode' : ''} ${portal ? 'portal-mode hide-bottom' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <img src={logo} alt="" />
           <span>
-            <span className="void">{t('VOID')}</span> {t('WORKSHOP')}
+            <span className="void">{t('VOID')}</span> {portal ? t('PORTAL') : t('WORKSHOP')}
           </span>
         </div>
+        {portal && (
+          <span
+            className={`portal-chip ${pcOnline ? 'online' : 'offline'}`}
+            title={pcOnline ? t('Controlling VOID Workshop on {pc}', { pc: portal.pcName }) : (portal.error ?? t('{pc} is offline.', { pc: portal.pcName }))}
+            onClick={() => setSettingsOpen('portal')}
+          >
+            <span className="dot" /> → {portal.pcName}
+          </span>
+        )}
         <div style={{ position: 'relative' }}>
           <button className="btn" onClick={() => setProjectMenu(!projectMenu)}>
             <FolderOpen size={14} /> {project ? project.name : t('Open project')} <ChevronDown size={12} />
           </button>
           {projectMenu && (
             <div className="menu" onMouseLeave={() => setProjectMenu(false)}>
-              <button onClick={() => void openProject()}>
-                <FolderOpen size={14} /> {t('Open folder…')}
-              </button>
+              {!portal && (
+                <button onClick={() => void openProject()}>
+                  <FolderOpen size={14} /> {t('Open folder…')}
+                </button>
+              )}
+              {portal && init.recentProjects.length === 0 && otherFolders.length === 0 && (
+                <div className="muted" style={{ padding: '6px 10px', fontSize: 12 }}>
+                  {pcOnline ? t('No projects on {pc} yet. Open one in VOID Workshop there first.', { pc: portal.pcName }) : t('{pc} is offline.', { pc: portal.pcName })}
+                </div>
+              )}
               {init.recentProjects.length > 0 && (
                 <div className="muted" style={{ padding: '6px 10px 2px', fontSize: 11 }}>
                   {t('RECENT')}
@@ -659,20 +753,36 @@ export default function App() {
                   <span className="muted" style={{ fontSize: 11 }}>
                     {timeAgo(r.last_opened)}
                   </span>
-                  <span
-                    className="icon-btn"
-                    title={t('Remove from recent')}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void call('project.forget', { root: r.path }).then(() =>
-                        setInit((i) => (i ? { ...i, recentProjects: i.recentProjects.filter((x) => x.path !== r.path) } : i)),
-                      );
-                    }}
-                  >
-                    <X size={12} />
-                  </span>
+                  {!portal && (
+                    <span
+                      className="icon-btn"
+                      title={t('Remove from recent')}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void call('project.forget', { root: r.path }).then(() =>
+                          setInit((i) => (i ? { ...i, recentProjects: i.recentProjects.filter((x) => x.path !== r.path) } : i)),
+                        );
+                      }}
+                    >
+                      <X size={12} />
+                    </span>
+                  )}
                 </button>
               ))}
+              {portal && otherFolders.length > 0 && (
+                <div className="muted" style={{ padding: '6px 10px 2px', fontSize: 11 }}>
+                  {t('ALL PROJECTS')}
+                </div>
+              )}
+              {portal &&
+                otherFolders.map((f) => (
+                  <button key={f.path} onClick={() => void openProject(f.path)}>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div>{f.name}</div>
+                      <div className="sub">{f.path}</div>
+                    </div>
+                  </button>
+                ))}
             </div>
           )}
         </div>
@@ -786,13 +896,13 @@ export default function App() {
             </div>
           )}
         </div>
-        <button className="btn ghost" onClick={() => setSettingsOpen('key')}>
+        <button className="btn ghost" onClick={() => setSettingsOpen(portal ? 'portal' : 'key')}>
           <SettingsIcon size={14} /> {t('Settings')}
         </button>
       </header>
 
       <aside className="left panel" ref={leftRef}>
-        {servicesSide === 'left' && (
+        {servicesSide === 'left' && !portal && (
           <div className="tabs">
             <button className={`tab ${leftView === 'files' ? 'active' : ''}`} onClick={() => setLeftTab('files')}>
               {t('Files')}
@@ -807,6 +917,12 @@ export default function App() {
         )}
         {leftView !== 'files' ? (
           <div className="panel-body">{services[leftView]}</div>
+        ) : portal ? (
+          project ? (
+            <TaskList root={project.root} tasks={tasks} activeId={activeId} onSelect={(id) => void selectTask(id)} actions={sessionActions} />
+          ) : (
+            <div className="empty-small">{t('Pick a project on {pc} to see its tasks.', { pc: portal.pcName })}</div>
+          )
         ) : project ? (
           <>
             <div style={{ flex: '0 0 var(--left-split, 60%)', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -845,36 +961,18 @@ export default function App() {
       </aside>
 
       <main className="center panel">
-        <EditorArea handle={editorRef} root={project?.root ?? null} settings={init.settings.editor} toast={toast} onActiveFile={setOpenFile}>
-          <Conversation
-            init={init}
-            project={project}
-            task={active}
-            timeline={timeline}
-            loading={loadingTask}
-            onOpenProject={() => void openProject()}
-            onStart={startTask}
-            onSend={sendFollowUp}
-            onApprovePlan={(m) => {
-              if (!activeId) return;
-              setMode(m);
-              void saveSettings({ agentMode: m });
-              void simple('task.approvePlan', { taskId: activeId, mode: m })();
-            }}
-            onCancel={() => activeId && void simple('task.cancel', { taskId: activeId }, t('Task stopped.'))()}
-            onFinish={() => activeId && void simple('task.finish', { taskId: activeId }, t('Task marked as completed.'))()}
-            onOpenSettings={(s) => setSettingsOpen(s)}
-            mode={mode}
-            onModeChange={changeMode}
-            model={active && active.state !== 'cancelled' ? active.model : init.settings.model}
-            onModelChange={(m) => void changeModel(m)}
-            onAccountChange={(a) => void saveSettings({ anthropicAuth: a })}
-            queue={queue}
-            context={context}
-            onQueueAction={(method, params) => void simple(method, { taskId: activeId, ...params })()}
-            onSettingsPatch={(patch) => void saveSettings(patch)}
-          />
-        </EditorArea>
+        {portal && !pcOnline && (
+          <div className="portal-offline">
+            {portal.error ?? t('{pc} is offline. Start VOID Workshop there; this window reconnects by itself.', { pc: portal.pcName })}
+          </div>
+        )}
+        {portal ? (
+          conversation
+        ) : (
+          <EditorArea handle={editorRef} root={project?.root ?? null} settings={init.settings.editor} toast={toast} onActiveFile={setOpenFile}>
+            {conversation}
+          </EditorArea>
+        )}
       </main>
 
       <aside className="right panel">
@@ -919,8 +1017,12 @@ export default function App() {
           }}
           onCommit={async (paths, message) => {
             if (!project) return false;
+            if (portal && !activeId) return false;
             try {
-              const r = await call<{ sha: string }>('git.commit', { root: project.root, paths, message, taskId: activeId ?? undefined });
+              // Portal mode: the other PC commits only what the task changed (review.commit checks it).
+              const r = portal
+                ? await call<{ sha: string }>('review.commit', { taskId: activeId, paths, message })
+                : await call<{ sha: string }>('git.commit', { root: project.root, paths, message, taskId: activeId ?? undefined });
               toast(
                 'info',
                 tn(paths.length, 'Committed {n} file: {sha}. Nothing was pushed.', 'Committed {n} files: {sha}. Nothing was pushed.', {
@@ -952,7 +1054,8 @@ export default function App() {
             }
           }}
           onRefreshGit={() => void refreshGit()}
-          services={servicesSide === 'right' ? services : undefined}
+          services={servicesSide === 'right' && !portal ? services : undefined}
+          remote={!!portal}
         />
       </aside>
 
@@ -987,6 +1090,8 @@ export default function App() {
           onCancelRun={(runId) => void simple('runner.cancel', { runId })()}
         />
       </section>
+
+      <TextMenu onNote={toast} />
 
       <StatusBar
         init={init}

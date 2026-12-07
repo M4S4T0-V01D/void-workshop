@@ -150,7 +150,7 @@ export function StatusBar({
         </span>
       )}
       <span className="spacer" />
-      {init.settings.provider === 'ollama' && <OllamaMemory onClick={() => onOpenSettings('model')} />}
+      {init.settings.provider === 'ollama' && !init.portal && <OllamaMemory onClick={() => onOpenSettings('model')} />}
       {task && eff?.auth === 'api-key' && (
         <span className="item" title={t('Estimated cost of this task (SDK token usage × built-in price table)')}>
           {t('Task ≈ {cost} / {budget}', { cost: formatUsd(task.cost_usd), budget: formatUsd(init.settings.perTaskBudgetUsd) })}

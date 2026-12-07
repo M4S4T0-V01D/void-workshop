@@ -179,7 +179,27 @@ export function contrastWarnings(theme: Theme): string[] {
   if (contrast(c.textDim, c.panel) < 3) w.push(t('Secondary text on panels is hard to read ({ratio}:1).', { ratio: contrast(c.textDim, c.panel).toFixed(1) }));
   if (contrast(c.accent, c.panel) < 3) w.push(t('Primary accent blends into panels ({ratio}:1).', { ratio: contrast(c.accent, c.panel).toFixed(1) }));
   if (contrast(c.danger, c.panel) < 3) w.push(t('Danger colour is hard to see on panels.'));
+  if (theme.selection) {
+    const sel = selectionColor(theme);
+    if (contrast(c.text, sel) < 4.5) w.push(t('Selected text is hard to read on the selection colour ({ratio}:1).', { ratio: contrast(c.text, sel).toFixed(1) }));
+    if (contrast(sel, c.panel) < 1.3 || contrast(sel, mix(c.panel, c.accent, 0.18)) < 1.2)
+      w.push(t('The selection colour is too close to the panels and highlights; selected text will be hard to spot.'));
+  }
   return w;
+}
+
+/**
+ * The highlight behind selected text: much stronger than the accent tint used for hover, active rows and the user's
+ * bubbles (so a selection never blends into them), but kept light enough that the text on it stays readable.
+ */
+export function selectionColor(theme: Theme): string {
+  const c = theme.colors;
+  if (theme.selection && HEX.test(theme.selection)) return theme.selection;
+  for (let amount = theme.mode === 'dark' ? 0.45 : 0.35; amount > 0.2; amount -= 0.05) {
+    const sel = mix(c.panel, c.accent, amount);
+    if (contrast(c.text, sel) >= 4.5) return sel;
+  }
+  return mix(c.panel, c.accent, 0.22);
 }
 
 export function mix(a: string, b: string, t: number): string {
@@ -322,6 +342,7 @@ export function applyTheme(t: Theme, root: HTMLElement = document.documentElemen
     '--danger-soft': mix(c.panel, c.danger, 0.16),
     '--warning-soft': mix(c.panel, c.warning, 0.16),
     '--success-soft': mix(c.panel, c.success, 0.16),
+    '--selection': selectionColor(t),
     '--hover': mix(c.panel, c.text, t.mode === 'dark' ? 0.06 : 0.05),
     '--shadow': t.mode === 'dark' ? '0 12px 40px rgba(0,0,0,0.55)' : '0 12px 40px rgba(40,30,80,0.18)',
   };
@@ -362,6 +383,10 @@ export function parseThemeJson(text: string, existingIds: string[]): Theme {
       syntax[key] = v.toLowerCase();
     }
     if (Object.keys(syntax).length) theme.syntax = syntax;
+  }
+  if (o.selection !== undefined) {
+    if (typeof o.selection !== 'string' || !HEX.test(o.selection)) throw new Error(t('Colour "{key}" must be a #rrggbb value.', { key: 'selection' }));
+    theme.selection = o.selection.toLowerCase();
   }
   return theme;
 }

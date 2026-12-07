@@ -10,7 +10,9 @@ import {
   hexToHsl,
   hslToHex,
   parseThemeJson,
+  mix,
   randomSyntax,
+  selectionColor,
   syntaxColors,
   uniqueId,
 } from './themes';
@@ -108,5 +110,29 @@ describe('themes', () => {
     expect(t.syntax).toEqual({ keyword: '#abcdef' });
     expect(parseThemeJson(JSON.stringify({ name: 'S', colors }), []).syntax).toBeUndefined();
     expect(() => parseThemeJson(JSON.stringify({ name: 'S', colors, syntax: { tag: 'url(x)' } }), [])).toThrow(/Syntax colour/);
+  });
+
+  it('derives a selection colour that stands out and keeps text readable', () => {
+    for (const th of BUILTIN_THEMES) {
+      const sel = selectionColor(th);
+      const soft = mix(th.colors.panel, th.colors.accent, 0.18);
+      expect(contrast(th.colors.text, sel), th.id).toBeGreaterThanOrEqual(4.5);
+      expect(sel, th.id).not.toBe(soft);
+      expect(contrast(sel, th.colors.panel), th.id).toBeGreaterThan(contrast(soft, th.colors.panel));
+    }
+    const el = document.createElement('div');
+    applyTheme(BUILTIN_THEMES[0]!, el);
+    expect(el.style.getPropertyValue('--selection')).toBe(selectionColor(BUILTIN_THEMES[0]!));
+  });
+
+  it('keeps a hand-picked selection colour, warns when it hides the selection, and imports it', () => {
+    const base = BUILTIN_THEMES[0]!;
+    expect(selectionColor({ ...base, selection: '#123456' })).toBe('#123456');
+    expect(contrastWarnings({ ...base, selection: base.colors.panel }).some((w) => /selection/i.test(w))).toBe(true);
+    expect(contrastWarnings(base).some((w) => /selection/i.test(w))).toBe(false);
+    const colors = base.colors;
+    expect(parseThemeJson(JSON.stringify({ name: 'S', colors, selection: '#ABCDEF' }), []).selection).toBe('#abcdef');
+    expect(parseThemeJson(JSON.stringify({ name: 'S', colors }), []).selection).toBeUndefined();
+    expect(() => parseThemeJson(JSON.stringify({ name: 'S', colors, selection: 'red' }), [])).toThrow(/#rrggbb/);
   });
 });

@@ -133,6 +133,8 @@ export interface Theme {
   colors: ThemeColors;
   /** Code editor token colours set by hand or randomised; missing ones are derived from `colors`. */
   syntax?: Partial<SyntaxColors>;
+  /** Highlight behind selected text; derived from the accent when missing. */
+  selection?: string;
 }
 
 export interface SyntaxColors {
@@ -520,6 +522,20 @@ export interface InitData {
   admin: AdminStatus;
   /** The last update install, until the window has shown it (app.update.dismiss). */
   lastUpdate: { version: string; from: string; ok: boolean; at: number; logFile: string } | null;
+  /** Portal mode: this window controls another PC's Workshop; null when it works on this PC. */
+  portal: PortalInfo | null;
+  /** Portal mode: the other folders next to the PC's projects. */
+  pcFolders?: { path: string; name: string }[];
+}
+
+export interface PortalInfo {
+  active: true;
+  connected: boolean;
+  pcOnline: boolean;
+  pcName: string;
+  relayUrl: string;
+  pcVersion?: string;
+  error?: string;
 }
 
 export interface UpdateRelease {

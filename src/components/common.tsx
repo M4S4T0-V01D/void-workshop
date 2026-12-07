@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import type { FileChangeStatus, TaskState } from '../types';
 import { locale, msg, t, tn } from '../i18n';
@@ -203,5 +203,65 @@ export function ConfirmDialog({
     >
       {children}
     </Modal>
+  );
+}
+
+export type MenuItem = { icon: ReactNode; label: string; hint?: string; disabled?: boolean; danger?: boolean; run: () => void } | 'sep';
+
+/** A right-click menu at the pointer, kept inside the window; Escape, a click elsewhere or scrolling closes it. */
+export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: MenuItem[]; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ left: x, top: y });
+  useLayoutEffect(() => {
+    const r = ref.current?.getBoundingClientRect();
+    if (r) setPos({ left: Math.max(4, Math.min(x, window.innerWidth - r.width - 4)), top: Math.max(4, Math.min(y, window.innerHeight - r.height - 4)) });
+    ref.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+  }, [x, y]);
+  useEffect(() => {
+    const down = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && onClose();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return onClose();
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const all = [...(ref.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
+      const at = all.indexOf(document.activeElement as HTMLButtonElement);
+      all[(at + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length]?.focus();
+    };
+    window.addEventListener('mousedown', down, true);
+    window.addEventListener('keydown', key);
+    window.addEventListener('blur', onClose);
+    window.addEventListener('resize', onClose);
+    document.addEventListener('scroll', onClose, true);
+    return () => {
+      window.removeEventListener('mousedown', down, true);
+      window.removeEventListener('keydown', key);
+      window.removeEventListener('blur', onClose);
+      window.removeEventListener('resize', onClose);
+      document.removeEventListener('scroll', onClose, true);
+    };
+  }, [onClose]);
+  return (
+    <div ref={ref} className="context-menu" role="menu" style={pos} onContextMenu={(e) => e.preventDefault()}>
+      {items.map((it, i) =>
+        it === 'sep' ? (
+          <div key={i} className="sep" />
+        ) : (
+          <button
+            key={i}
+            role="menuitem"
+            className={it.danger ? 'danger' : ''}
+            disabled={it.disabled}
+            title={it.hint}
+            onClick={() => {
+              onClose();
+              it.run();
+            }}
+          >
+            {it.icon}
+            <span>{it.label}</span>
+          </button>
+        ),
+      )}
+    </div>
   );
 }

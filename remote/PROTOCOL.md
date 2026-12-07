@@ -2,6 +2,8 @@
 
 Three parts: **VOID Workshop** on the PC (the *host*, in `sidecar/src/remote.ts`), the **VOID Portal** phone app (the *phone*, in `remote/android`), and a **relay** on Cloudflare Workers (`remote/relay`) that forwards frames between them. Both ends connect outward to the relay, so nothing on the home network is exposed.
 
+**Desktop Portal:** another VOID Workshop can take the phone's place (`sidecar/src/portalClient.ts` and `portalMode.ts`; Settings → VOID Portal → Control another PC). It pairs with the same link and speaks the phone role unchanged, so the host's `REMOTE_METHODS` allow-list and safety rules apply to it exactly as to a phone. It ignores `kept` notifications, because its window shows live state.
+
 ## Pairing
 
 The PC creates a random 32-byte **secret** per phone and shows it as a QR code:

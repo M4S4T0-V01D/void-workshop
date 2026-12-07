@@ -517,6 +517,15 @@ export function Conversation({
   const worktreePick = isNewTask && project?.git.isRepo && project.git.head ? { on: worktree, onChange: setWorktree } : null;
   // While the agent works, messages to this task are queued by the backend.
   const submit = (t: string, imageIds: string[]) => (!isNewTask && task ? onSend(t, imageIds) : onStart(t, imageIds, profile, worktree || undefined));
+  // Plain code, not a hook: this runs after the early return above.
+  let lastSent: string | null = null;
+  for (let i = timeline.items.length - 1; i >= 0 && !isNewTask; i--) {
+    const it = timeline.items[i];
+    if (it?.type === 'user') {
+      lastSent = it.text;
+      break;
+    }
+  }
   const canCompact = !!task && !isNewTask && (task.state === 'idle' || task.state === 'completed' || task.state === 'interrupted');
 
   return (
@@ -641,6 +650,8 @@ export function Conversation({
           />
         )}
         <Composer
+          draftKey={isNewTask || !task ? 'new' : task.id}
+          lastSent={lastSent}
           mode={mode}
           onModeChange={onModeChange}
           model={model}

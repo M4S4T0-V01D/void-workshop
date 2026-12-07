@@ -18,6 +18,8 @@ import {
   Brain,
   Server,
   CalendarClock,
+  MonitorSmartphone,
+  Unplug,
 } from 'lucide-react';
 import { call, errorText, onSidecarEvent } from '../api';
 import type {
@@ -30,6 +32,7 @@ import type {
   ProjectPermissions,
   Provider,
   Settings,
+  PortalInfo,
   PortalStatus,
   SubscriptionStatus,
   VerifyResult,
@@ -69,6 +72,8 @@ const SECTIONS: Array<[SettingsSection, string, typeof KeyRound]> = [
   ['billing', msg('Billing & usage'), CreditCard],
   ['updates', msg('Updates'), Download],
 ];
+/** What Settings shows while this window controls another PC: that PC's settings a phone may change, and this PC's look and updates. */
+const PORTAL_SECTIONS: SettingsSection[] = ['portal', 'model', 'prompts', 'speed', 'limits', 'safety', 'admin', 'appearance', 'updates'];
 
 export function SettingsDialog({
   init,
@@ -102,7 +107,9 @@ export function SettingsDialog({
   onEditUi: () => void;
   toast: (tone: 'info' | 'warn' | 'error', text: string) => void;
 }) {
-  const [section, setSection] = useState<SettingsSection>(initialSection);
+  const portal = init.portal;
+  const sections = portal ? SECTIONS.filter(([id]) => PORTAL_SECTIONS.includes(id)) : SECTIONS;
+  const [section, setSection] = useState<SettingsSection>(portal && !PORTAL_SECTIONS.includes(initialSection) ? 'portal' : initialSection);
   const [settings, setSettings] = useState<Settings>(init.settings);
 
   const save = async (patch: Partial<Settings>) => {
@@ -119,9 +126,17 @@ export function SettingsDialog({
     <Modal title={t('Settings')} onClose={onClose} wide>
       <div className="settings" style={{ margin: '-14px -18px' }}>
         <nav>
-          {SECTIONS.map(([id, label, Icon]) => (
+          {sections.map(([id, label, Icon]) => (
             <button key={id} className={section === id ? 'active' : ''} onClick={() => setSection(id)}>
-              <Icon size={15} /> {t(label)}
+              {portal && id === 'portal' ? (
+                <>
+                  <MonitorSmartphone size={15} /> {t('Connected PC')}
+                </>
+              ) : (
+                <>
+                  <Icon size={15} /> {t(label)}
+                </>
+              )}
             </button>
           ))}
         </nav>
@@ -162,7 +177,8 @@ export function SettingsDialog({
           {section === 'memory' && <MemorySection project={project} toast={toast} />}
           {section === 'mcp' && <McpSection settings={settings} save={save} project={project} />}
           {section === 'schedules' && <ScheduleSection settings={settings} save={save} project={project} toast={toast} />}
-          {section === 'portal' && <PortalSection settings={settings} save={save} toast={toast} />}
+          {section === 'portal' &&
+            (portal ? <PortalClientSection portal={portal} toast={toast} /> : <PortalSection settings={settings} save={save} toast={toast} onClose={onClose} />)}
           {section === 'limits' && <LimitsSection settings={settings} save={save} spentToday={init.spentTodayUsd} />}
           {section === 'safety' && <SafetySection settings={settings} save={save} sandbox={init.sandbox} />}
           {section === 'admin' && <AdminSection status={init.admin} onAdmin={onAdmin} toast={toast} />}
@@ -358,14 +374,107 @@ function NumberField({
   );
 }
 
+/** Portal mode: the PC this window controls, and the way back to this PC's own Workshop. */
+function PortalClientSection({ portal, toast }: { portal: PortalInfo; toast: (t: 'info' | 'warn' | 'error', m: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const online = portal.pcOnline && !portal.error;
+  const disconnect = async () => {
+    setBusy(true);
+    try {
+      // The window loads this PC's own Workshop again when the portal.status event arrives.
+      await call('portal.disconnect');
+    } catch (err) {
+      toast('error', errorText(err));
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <h4>{t('Connected PC')}</h4>
+      <p>
+        {t(
+          "This window controls VOID Workshop on another PC, like VOID Portal on a phone: tasks, plans, approvals, queued messages and that PC's settings. Files, the editor, the terminal and git stay on that PC.",
+        )}
+      </p>
+      <div className="kv">
+        <span className="k">{t('PC')}</span>
+        <span className="row">
+          <span className={`dot ${online ? 'ok' : portal.connected ? 'warn' : 'bad'}`} />
+          {portal.pcName} · {online ? t('Connected now') : portal.connected ? t('Offline') : t('Relay not reachable')}
+        </span>
+        {portal.pcVersion && (
+          <>
+            <span className="k">{t('Version there')}</span>
+            <span>{portal.pcVersion}</span>
+          </>
+        )}
+        <span className="k">{t('Relay')}</span>
+        <span>
+          <code>{portal.relayUrl}</code>
+        </span>
+      </div>
+      {!online && <p className="muted">{portal.error ?? t('Start VOID Workshop on that PC; this window reconnects by itself.')}</p>}
+      <div className="row" style={{ marginTop: 10 }}>
+        <button className="btn danger" disabled={busy} onClick={() => void disconnect()}>
+          <Unplug size={14} /> {t('Disconnect and use this PC')}
+        </button>
+      </div>
+      <p className="muted">
+        {t('To connect again later, make a new pairing link on that PC. Its Settings → VOID Portal can also remove this laptop at any time.')}
+      </p>
+    </>
+  );
+}
+
+/** A pairing link from another PC: this window becomes a remote control for it (Portal mode). */
+function ControlOtherPc({ toast, onClose }: { toast: (t: 'info' | 'warn' | 'error', m: string) => void; onClose: () => void }) {
+  const [link, setLink] = useState('');
+  const [busy, setBusy] = useState(false);
+  const connect = async () => {
+    setBusy(true);
+    try {
+      await call('portal.connect', { link: link.trim() });
+      onClose();
+    } catch (err) {
+      toast('error', errorText(err));
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <h4>{t('Control another PC')}</h4>
+      <p>
+        {t(
+          "Use this window as VOID Portal for another PC's VOID Workshop: on that PC, click Pair a phone in Settings → VOID Portal (name it after this laptop) and copy the pairing link, then paste it here. While connected, this PC's own tasks, schedules and paired phones pause; disconnect to get them back.",
+        )}
+      </p>
+      <div className="row">
+        <input
+          className="input"
+          value={link}
+          maxLength={2000}
+          onChange={(e) => setLink(e.target.value)}
+          placeholder={t('Pairing link from the other PC')}
+          spellCheck={false}
+        />
+        <button className="btn primary" disabled={busy || !link.trim()} onClick={() => void connect()}>
+          <MonitorSmartphone size={14} /> {t('Connect')}
+        </button>
+      </div>
+    </>
+  );
+}
+
 function PortalSection({
   settings,
   save,
   toast,
+  onClose,
 }: {
   settings: Settings;
   save: (p: Partial<Settings>) => Promise<void>;
   toast: (t: 'info' | 'warn' | 'error', m: string) => void;
+  onClose: () => void;
 }) {
   const [status, setStatus] = useState<PortalStatus | null>(null);
   const [name, setName] = useState(() => t('My phone'));
@@ -471,6 +580,7 @@ function PortalSection({
               )}
             </p>
             <CopyLink url={pairing.link} />
+            <p className="muted">{t('For a laptop, paste this link into VOID Workshop there: Settings → VOID Portal → Control another PC.')}</p>
             <button className="btn small" onClick={() => setPairing(null)}>
               {t('Hide code')}
             </button>
@@ -488,6 +598,8 @@ function PortalSection({
         <span>{t('Start VOID Workshop hidden in the tray when you log in.')}</span>
       </label>
       <p className="muted">{t("VOID Portal also tells you when this PC goes offline or comes back, so you'll know if it shuts down.")}</p>
+
+      <ControlOtherPc toast={toast} onClose={onClose} />
 
       <h4>{t('Relay')}</h4>
       <RelayField toast={toast} onSaved={setStatus} />

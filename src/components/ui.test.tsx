@@ -9,6 +9,7 @@ vi.mock('../api', () => ({ call: (...a: unknown[]) => call(...a), errorText: (e:
 const { TaskList } = await import('./LeftPanel');
 const { UsageDialog, weighted } = await import('./UsageDialog');
 const { ImageLightbox } = await import('./Conversation');
+const { Composer } = await import('./Composer');
 
 const task = (id: string, title: string): Task => ({ id, title, prompt: title, state: 'completed', cost_usd: 0, created_at: Date.now() }) as unknown as Task;
 
@@ -117,5 +118,61 @@ describe('picture lightbox', () => {
     expect(fitWithin(3000, 1500, 1568)).toEqual([1568, 784]);
     expect(fitWithin(800, 600, 1568)).toEqual([800, 600]);
     expect(fitWithin(10000, 1, 100)).toEqual([100, 1]);
+  });
+});
+
+describe('composer drafts', () => {
+  const props = (draftKey: string, onSubmit = vi.fn(async () => true)) => ({
+    mode: 'ask' as const,
+    onModeChange: vi.fn(),
+    model: null,
+    models: [],
+    onModelChange: vi.fn(),
+    onManageModels: vi.fn(),
+    account: null,
+    profile: null,
+    worktree: null,
+    saved: null,
+    tuning: null,
+    context: null,
+    onCompact: null,
+    canQueue: false,
+    draftKey,
+    lastSent: draftKey === 'a' ? 'fix the login bug' : null,
+    running: false,
+    blocked: false,
+    placeholder: 'Message',
+    hint: '',
+    onSubmit,
+    onStop: vi.fn(),
+  });
+  const box = () => screen.getByPlaceholderText('Message') as HTMLTextAreaElement;
+
+  beforeEach(() => localStorage.clear());
+
+  it('keeps unsent text per task, even across a restart', () => {
+    const { rerender, unmount } = render(<Composer {...props('a')} />);
+    fireEvent.change(box(), { target: { value: 'half a thought' } });
+    rerender(<Composer {...props('b')} />);
+    expect(box().value).toBe('');
+    fireEvent.change(box(), { target: { value: 'other task' } });
+    rerender(<Composer {...props('a')} />);
+    expect(box().value).toBe('half a thought');
+    unmount();
+    render(<Composer {...props('b')} />);
+    expect(box().value).toBe('other task');
+  });
+
+  it('Up in an empty box brings back the last message, and sending clears the draft', async () => {
+    const onSubmit = vi.fn(async () => true);
+    render(<Composer {...props('a', onSubmit)} />);
+    fireEvent.keyDown(box(), { key: 'ArrowUp' });
+    expect(box().value).toBe('fix the login bug');
+    fireEvent.keyDown(box(), { key: 'ArrowUp' }); // not empty now: the caret just moves
+    expect(box().value).toBe('fix the login bug');
+    await act(async () => void fireEvent.keyDown(box(), { key: 'Enter' }));
+    expect(onSubmit).toHaveBeenCalledWith('fix the login bug', []);
+    expect(box().value).toBe('');
+    expect(localStorage.getItem('void.drafts')).toBe('{}');
   });
 });

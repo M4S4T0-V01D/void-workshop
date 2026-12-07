@@ -11,6 +11,7 @@
   --warning: #ffc857;
   --danger: #ff5c7a;
   --accent-soft: #2a1f4a;
+  --selection: #4b3590;
   --accent-2-soft: #12304a;
   --danger-soft: #3a1626;
   --warning-soft: #3a3020;
@@ -61,7 +62,7 @@ pre,
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: var(--selection);
 }
 
 ::-webkit-scrollbar {
@@ -2047,6 +2048,54 @@ a {
 }
 .admin-chip .btn.small {
   margin-left: 4px;
+}
+/* Portal mode: this window controls another PC. Teal instead of the theme's accent, so it never looks like Workshop itself. */
+.app.portal-mode {
+  --accent: #19d3c5;
+  --accent-2: #3ba9ff;
+  --accent-soft: #0f3a3c;
+  --accent-2-soft: #102c44;
+  --selection: #1c6e6c;
+}
+.app.portal-mode .topbar {
+  background: linear-gradient(90deg, #0b2a2e, var(--panel) 45%, var(--panel-alt));
+  border-bottom: 2px solid var(--accent);
+}
+.portal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.portal-chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+}
+.portal-chip.offline {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.portal-chip.offline .dot {
+  background: var(--danger);
+  box-shadow: none;
+}
+.portal-offline {
+  padding: 8px 12px;
+  background: var(--danger-soft);
+  border-bottom: 1px solid var(--danger);
+  font-size: 12px;
 }
 /* Pictures pasted or dropped into the prompt box. */
 .composer-box.dragging {

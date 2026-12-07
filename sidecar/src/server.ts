@@ -44,6 +44,7 @@ import { Updater, githubSource } from './updater.js';
 import { UPDATE_PUBLIC_KEY } from './updateKey.js';
 import { GithubService, ServiceError } from './github.js';
 import { CloudflareService } from './cloudflare.js';
+import { PortalMode } from './portalMode.js';
 import { addFact, deleteFact, MemoryError, readMemory, saveMemory, updateProject } from './memory.js';
 
 const UPDATE_PENDING_FLAG = 'update.pending';
@@ -108,6 +109,9 @@ export class Server implements RemoteHost {
   private readonly preimages: PreimageStore;
   readonly login: ClaudeLogin;
   readonly remote: RemoteBridge;
+  /** Portal mode: this window controls another PC's Workshop (portalMode.ts). */
+  readonly portal: PortalMode;
+  private backgroundStarted = false;
   readonly admin: AdminStore;
   readonly updater: Updater;
   readonly github: GithubService;
@@ -140,7 +144,8 @@ export class Server implements RemoteHost {
   ) {
     this.downloadsDir = opts.downloadsDir ?? path.join(os.homedir(), 'Downloads');
     this.emit = (event, payload) => {
-      emitToWindow(event, payload);
+      // In Portal mode the window shows the other PC: this one's own events stay out of it.
+      if (!this.portal?.active || this.portal.passLocalEvent(event)) emitToWindow(event, payload);
       this.remote?.onEvent(event, payload);
       // A turn paid by the Claude plan moved the meters: look again shortly.
       if (event === 'usage.updated' && (payload as { costBasis?: string } | null)?.costBasis === 'subscription') this.planUsage?.noteActivity();
@@ -184,7 +189,18 @@ export class Server implements RemoteHost {
       opts.claudeBin ? () => opts.claudeBin! : undefined,
     );
     this.remote = new RemoteBridge(path.join(paths.configDir, 'credentials', 'remote.json'), this, opts.remoteSocket);
-    this.remote.start();
+    this.portal = new PortalMode(
+      path.join(paths.configDir, 'credentials', 'portal.json'),
+      {
+        settings: () => this.store.getSettings(),
+        updateLocalSettings: async (patch) => (await this.methods['settings.update']!(patch)) as ReturnType<Store['getSettings']>,
+        localInit: async () => (await this.methods['app.init']!(undefined)) as Record<string, unknown>,
+        emitToWindow,
+        modeChanged: (active) => this.portalModeChanged(active),
+      },
+      opts.remoteSocket ?? ((url, headers) => new WebSocket(url, { headers } as never) as never),
+    );
+    if (!this.portal.resume()) this.remote.start();
     this.updater = new Updater({
       current: APP_VERSION,
       publicKey: opts.updateKey === undefined ? UPDATE_PUBLIC_KEY : opts.updateKey,
@@ -192,6 +208,7 @@ export class Server implements RemoteHost {
       // A set update repository wins; otherwise the relay, through a paired phone.
       source: () => {
         const repo = this.store.getSettings().updateRepo;
+        if (!repo && this.portal.active) return this.portal.updateSource();
         return repo ? githubSource(repo, () => this.github.tokenOrNull()) : this.remote.updateSource();
       },
       fetch: opts.updateFetch,
@@ -217,10 +234,29 @@ export class Server implements RemoteHost {
 
   /** Background work that only the real app does (tests drive it by hand). */
   startBackground(): void {
-    this.planUsage.start();
-    this.scheduler.start();
+    this.backgroundStarted = true;
+    if (!this.portal.active) {
+      this.planUsage.start();
+      this.scheduler.start();
+    }
     // After an admin restart: continue the task that asked for it, once the window has had a moment to connect.
     setTimeout(() => void this.resumeAfterRestart(), 1500);
+  }
+
+  /** Portal mode on: this PC's own agents, schedules and paired phones rest. Off: they start again. */
+  private portalModeChanged(active: boolean): void {
+    if (active) {
+      this.remote.stop();
+      this.planUsage?.stop();
+      this.scheduler?.stop();
+      return;
+    }
+    this.remote.start();
+    this.remote.statusChanged();
+    if (this.backgroundStarted) {
+      this.planUsage.start();
+      this.scheduler.start();
+    }
   }
 
   /** task.start, and the scheduler: a checkpoint first when asked or set, then the task. */
@@ -526,6 +562,8 @@ export class Server implements RemoteHost {
         dataDir: this.paths.dataDir,
         admin: this.admin.status(),
         lastUpdate: this.store.getFlag(UPDATE_RESULT_FLAG),
+        // Set in Portal mode (portalMode.ts), where this window controls another PC.
+        portal: null,
       };
     },
     'app.update.check': async () => {
@@ -635,6 +673,9 @@ export class Server implements RemoteHost {
       return { ok: true };
     },
     // ---- phone remote (desktop window only; the phone has its own allow-list) -----------------
+    'portal.status': async () => this.portal.status(),
+    'portal.connect': async (p) => this.portal.connect(z.object({ link: z.string().min(1).max(2000) }).parse(p).link),
+    'portal.disconnect': async () => this.portal.disconnect(),
     'remote.status': async () => this.remote.status(),
     'remote.pair': async (p) => this.remote.pair(z.object({ name: z.string().max(60).default('Phone') }).parse(p ?? {}).name),
     'remote.unpair': async (p) => {
@@ -1269,12 +1310,15 @@ export class Server implements RemoteHost {
   async handle(method: string, params: unknown): Promise<unknown> {
     const fn = this.methods[method];
     if (!fn) throw new RpcError('method', `Unknown method ${method}`);
+    if (this.portal.active && !method.startsWith('portal.'))
+      return this.portal.handle(method, (params ?? {}) as Record<string, unknown>, (m, p) => this.methods[m]!(p ?? {}));
     return fn(params ?? {});
   }
 
   async shutdown(): Promise<void> {
     this.planUsage.stop();
     this.remote.stop();
+    this.portal.stop();
     this.login.cancel();
     this.runner.cancelAll();
     await this.agents.shutdownAll();

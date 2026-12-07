@@ -9,6 +9,14 @@ npm ci --no-audit --no-fund
 npm --prefix sidecar ci --no-audit --no-fund
 echo "==> Type-checking"
 npm run typecheck
+echo "==> Checking React hook order"
+# A hook after an early return crashes the window to a blank screen on opening a project (React #310); it has shipped twice.
+hooks=$(npx eslint src --quiet 2>&1 | grep 'react-hooks/rules-of-hooks' || true)
+if [ -n "$hooks" ]; then
+  echo "$hooks" >&2
+  echo "Fix the hook order above before building." >&2
+  exit 1
+fi
 echo "==> Building sidecar"
 rm -rf sidecar/dist
 npm --prefix sidecar run build

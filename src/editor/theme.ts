@@ -12,7 +12,7 @@ const themeSpec: Parameters<typeof EditorView.theme>[0] = {
   '.cm-content': { caretColor: 'var(--accent-2)' },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent-2)' },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
-    backgroundColor: 'var(--accent-soft)',
+    backgroundColor: 'var(--selection)',
   },
   '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--hover) 60%, transparent)' },
   '.cm-gutters': { backgroundColor: 'var(--panel)', color: 'var(--text-dim)', borderRight: '1px solid var(--border)' },
@@ -21,7 +21,7 @@ const themeSpec: Parameters<typeof EditorView.theme>[0] = {
   '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: 'var(--accent-2-soft)', outline: '1px solid var(--accent-2)' },
   '.cm-nonmatchingBracket': { backgroundColor: 'var(--danger-soft)' },
   '.cm-searchMatch': { backgroundColor: 'var(--warning-soft)', outline: '1px solid var(--warning)' },
-  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--accent-soft)' },
+  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--selection)' },
   '.cm-selectionMatch': { backgroundColor: 'var(--accent-2-soft)' },
   '.cm-panels': { backgroundColor: 'var(--panel)', color: 'var(--text)' },
   '.cm-panels.cm-panels-bottom': { borderTop: '1px solid var(--border)' },

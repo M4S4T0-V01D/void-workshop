@@ -13,6 +13,7 @@ import {
   parseThemeJson,
   randomSyntax,
   slug,
+  selectionColor,
   syntaxColors,
   uniqueId,
 } from '../../themes';
@@ -92,7 +93,15 @@ export function AppearanceSection({
   const editor = settings.editor ?? DEFAULT_EDITOR;
   const saveEditor = (patch: Partial<EditorSettings>) => void save({ editor: { ...editor, ...patch } });
 
-  const exportJson = JSON.stringify({ name: draft.name, mode: draft.mode, colors: draft.colors, ...(draft.syntax && { syntax: draft.syntax }) }, null, 2);
+  const exportJson = JSON.stringify(
+    { name: draft.name, mode: draft.mode, colors: draft.colors, ...(draft.syntax && { syntax: draft.syntax }), ...(draft.selection && { selection: draft.selection }) },
+    null,
+    2,
+  );
+  const autoSelection = () => {
+    const { selection: _, ...rest } = draft;
+    setDraft(rest);
+  };
   const syntax = syntaxColors(draft);
   const setSyntax = (key: keyof SyntaxColors, v: string) => setDraft({ ...draft, syntax: { ...draft.syntax, [key]: v } });
   const matchTheme = () => {
@@ -198,6 +207,16 @@ export function AppearanceSection({
             <code className="muted">{draft.colors[key]}</code>
           </label>
         ))}
+        <label className="color-field" title={t('The highlight behind text you select')}>
+          <input type="color" value={selectionColor(draft)} onChange={(e) => setDraft({ ...draft, selection: e.target.value })} />
+          <span>{t('Selection')}</span>
+          <code className="muted">{draft.selection ?? t('Auto')}</code>
+          {draft.selection && (
+            <button className="btn small" onClick={autoSelection} title={t('Derive the selection colour from the accent again')}>
+              {t('Auto')}
+            </button>
+          )}
+        </label>
       </div>
       {warnings.map((w) => (
         <Callout key={w} tone="warn">
