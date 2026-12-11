@@ -1224,5 +1224,10 @@
   "Derive the selection colour from the accent again": "重新从强调色生成选区颜色",
   "Selected text is hard to read on the selection colour ({ratio}:1).": "选中文字在选区颜色上难以阅读（{ratio}:1）。",
   "The selection colour is too close to the panels and highlights; selected text will be hard to spot.": "选区颜色与面板和高亮太接近，难以看清选中的文字。",
-  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "此处无法使用剪贴板。请改用 Ctrl+C、Ctrl+X 或 Ctrl+V。"
+  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "此处无法使用剪贴板。请改用 Ctrl+C、Ctrl+X 或 Ctrl+V。",
+  "Author": "作者",
+  "Email (optional)": "电子邮件（可选）",
+  "e.g. Ada Lovelace": "例如 Ada Lovelace",
+  "Not an email address": "不是有效的电子邮件地址",
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "代理所做的一切都以此名字署名：提交（作为 git 作者和提交者）、拉取请求、发布说明和文档。它绝不会以 Claude 或任何其他 AI 的名义署名。留空则使用你的 git 身份。"
 }

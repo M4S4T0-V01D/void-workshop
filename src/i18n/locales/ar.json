@@ -1322,5 +1322,10 @@
   "Derive the selection colour from the accent again": "اشتقاق لون التحديد من اللون المميز مجددًا",
   "Selected text is hard to read on the selection colour ({ratio}:1).": "يصعب قراءة النص المحدد على لون التحديد ({ratio}:1).",
   "The selection colour is too close to the panels and highlights; selected text will be hard to spot.": "لون التحديد قريب جدًا من اللوحات والتظليل؛ سيصعب تمييز النص المحدد.",
-  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "الحافظة غير متاحة هنا. استخدم Ctrl+C أو Ctrl+X أو Ctrl+V بدلًا من ذلك."
+  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "الحافظة غير متاحة هنا. استخدم Ctrl+C أو Ctrl+X أو Ctrl+V بدلًا من ذلك.",
+  "Author": "المؤلف",
+  "Email (optional)": "البريد الإلكتروني (اختياري)",
+  "e.g. Ada Lovelace": "مثال: Ada Lovelace",
+  "Not an email address": "ليس عنوان بريد إلكتروني",
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "كل ما يصنعه الوكيل يُوقَّع بهذا الاسم: الإيداعات (كمؤلف ومُودِع في git) وطلبات السحب وملاحظات الإصدار والمستندات. لا يوقّع أبدًا أي شيء باسم Claude أو أي ذكاء اصطناعي آخر. اتركه فارغًا لاستخدام هويتك في git."
 }

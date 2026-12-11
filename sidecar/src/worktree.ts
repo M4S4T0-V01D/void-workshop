@@ -47,7 +47,7 @@ export async function worktreeState(root: string, dir: string): Promise<Worktree
  * Commit what the task left uncommitted, then merge its branch into the project's current branch.
  * A conflict is aborted, leaving the checkout as it was.
  */
-export async function mergeWorktree(root: string, dir: string, message: string): Promise<{ merged: boolean; sha: string | null }> {
+export async function mergeWorktree(root: string, dir: string, message: string, author: Record<string, string> = {}): Promise<{ merged: boolean; sha: string | null }> {
   const branch = worktreeBranch(dir);
   if (!fs.existsSync(dir)) throw new Error('The worktree folder is gone.');
   const st = await gitStatus(dir);
@@ -55,13 +55,13 @@ export async function mergeWorktree(root: string, dir: string, message: string):
   if (st.files.length) {
     const add = await git(dir, ['add', '-A']);
     if (add.code !== 0) throw new Error(`git add failed: ${add.stderr.trim()}`);
-    const commit = await git(dir, ['commit', '--no-verify', '-F', '-'], { input: message.trim() || 'Changes from a Workshop task' });
+    const commit = await git(dir, ['commit', '--no-verify', '-F', '-'], { input: message.trim() || 'Changes from a Workshop task', env: author });
     if (commit.code !== 0) throw new Error(`git commit failed: ${commit.stderr.trim() || commit.stdout.trim()}`);
   }
   const ahead = await git(root, ['rev-list', '--count', `HEAD..${branch}`]);
   if (ahead.code !== 0) throw new Error(`The branch ${branch} is gone.`);
   if (Number(ahead.stdout.trim()) === 0) return { merged: false, sha: null };
-  const merge = await git(root, ['merge', '--no-ff', '--no-edit', branch], { timeoutMs: 120_000 });
+  const merge = await git(root, ['merge', '--no-ff', '--no-edit', branch], { timeoutMs: 120_000, env: author });
   if (merge.code !== 0) {
     await git(root, ['merge', '--abort']);
     const why = (merge.stdout + merge.stderr).trim().split('\n').slice(-4).join('\n');

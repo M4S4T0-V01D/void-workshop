@@ -1224,5 +1224,10 @@
   "Derive the selection colour from the accent again": "選択色をアクセントから再生成",
   "Selected text is hard to read on the selection colour ({ratio}:1).": "選択色の上では選択テキストが読みにくくなります（{ratio}:1）。",
   "The selection colour is too close to the panels and highlights; selected text will be hard to spot.": "選択色がパネルやハイライトに近すぎるため、選択したテキストが見分けにくくなります。",
-  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "ここではクリップボードを使用できません。代わりに Ctrl+C、Ctrl+X、Ctrl+V を使ってください。"
+  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "ここではクリップボードを使用できません。代わりに Ctrl+C、Ctrl+X、Ctrl+V を使ってください。",
+  "Author": "作成者",
+  "Email (optional)": "メール（任意）",
+  "e.g. Ada Lovelace": "例: Ada Lovelace",
+  "Not an email address": "メールアドレスではありません",
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "エージェントが作るものはすべてこの名前で署名されます：コミット（git の author と committer）、プルリクエスト、リリースノート、ドキュメント。Claude や他の AI の名前で署名することはありません。空欄なら git の ID を使います。"
 }

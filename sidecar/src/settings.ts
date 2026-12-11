@@ -316,6 +316,9 @@ export const SettingsSchema = z.object({
   promptCacheTtl: z.enum(CACHE_TTLS),
   /** The user's own instructions, added to every session's prompt after Workshop's rules. */
   customInstructions: z.string().max(20_000),
+  /** The name (and email) everything the agent makes is signed with: git author and committer, PRs, notes. '' = the git identity. */
+  authorName: z.string().max(100).regex(/^[^\r\n<>"]*$/, 'No line breaks, < > or " in the author name'),
+  authorEmail: z.union([z.literal(''), z.string().max(200).regex(/^[^\s<>"@]+@[^\s<>"@]+$/, 'Not an email address')]),
   /** Profiles the user made or edited (built-ins are in profiles.ts; one with a built-in's id replaces it). */
   profiles: z.array(ProfileSchema).max(300),
   /** Built-in profiles the user removed from the list. */
@@ -398,6 +401,8 @@ export const DEFAULT_SETTINGS: Settings = {
   implementModel: null,
   promptCacheTtl: 'auto',
   customInstructions: '',
+  authorName: '',
+  authorEmail: '',
   profiles: [],
   hiddenProfiles: [],
   defaultProfile: '',

@@ -1224,5 +1224,10 @@
   "Derive the selection colour from the accent again": "선택 색을 강조색에서 다시 만들기",
   "Selected text is hard to read on the selection colour ({ratio}:1).": "선택 색 위에서 선택한 텍스트를 읽기 어렵습니다 ({ratio}:1).",
   "The selection colour is too close to the panels and highlights; selected text will be hard to spot.": "선택 색이 패널 및 강조와 너무 비슷해 선택한 텍스트를 알아보기 어렵습니다.",
-  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "여기서는 클립보드를 사용할 수 없습니다. 대신 Ctrl+C, Ctrl+X, Ctrl+V를 사용하세요."
+  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "여기서는 클립보드를 사용할 수 없습니다. 대신 Ctrl+C, Ctrl+X, Ctrl+V를 사용하세요.",
+  "Author": "작성자",
+  "Email (optional)": "이메일(선택)",
+  "e.g. Ada Lovelace": "예: Ada Lovelace",
+  "Not an email address": "이메일 주소가 아닙니다",
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "에이전트가 만드는 모든 것에 이 이름으로 서명합니다: 커밋(git 작성자와 커미터), 풀 리퀘스트, 릴리스 노트, 문서. Claude나 다른 AI 이름으로는 절대 서명하지 않습니다. 비워 두면 git ID를 사용합니다."
 }

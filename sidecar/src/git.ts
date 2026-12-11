@@ -33,12 +33,22 @@ export const GIT_SAFETY_ARGS = [
   'credential.helper=',
 ];
 
-export function git(cwd: string, args: string[], opts: { timeoutMs?: number; input?: string } = {}): Promise<GitResult> {
+/** Author and committer for git from Settings' author name and email; empty when no name is set. */
+export function gitAuthorEnv(settings: { authorName: string; authorEmail: string }): Record<string, string> {
+  const name = settings.authorName.trim();
+  if (!name) return {};
+  const env: Record<string, string> = { GIT_AUTHOR_NAME: name, GIT_COMMITTER_NAME: name };
+  const email = settings.authorEmail.trim();
+  if (email) Object.assign(env, { GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_EMAIL: email });
+  return env;
+}
+
+export function git(cwd: string, args: string[], opts: { timeoutMs?: number; input?: string; env?: Record<string, string> } = {}): Promise<GitResult> {
   return new Promise((resolve, reject) => {
     const child = execFile(
       'git',
       [...GIT_SAFETY_ARGS, ...args],
-      { cwd, env: { ...cleanEnv(), ...GIT_ENV }, timeout: opts.timeoutMs ?? 30_000, maxBuffer: 32 * 1024 * 1024, encoding: 'utf8' },
+      { cwd, env: { ...cleanEnv(), ...GIT_ENV, ...opts.env }, timeout: opts.timeoutMs ?? 30_000, maxBuffer: 32 * 1024 * 1024, encoding: 'utf8' },
       (err, stdout, stderr) => {
         if (err && typeof (err as NodeJS.ErrnoException).code === 'string') {
           reject(new Error(`git ${args[0]} failed: ${(err as Error).message}`));
@@ -143,13 +153,13 @@ export async function createCheckpoint(cwd: string, label: string): Promise<{ re
 }
 
 /** Commit exactly the given paths with the given message. Only called after explicit user approval. */
-export async function commitPaths(cwd: string, paths: string[], message: string): Promise<{ sha: string }> {
+export async function commitPaths(cwd: string, paths: string[], message: string, author: Record<string, string> = {}): Promise<{ sha: string }> {
   if (!paths.length) throw new Error('No files selected for commit');
   if (!message.trim()) throw new Error('Commit message is required');
   for (const p of paths) if (path.isAbsolute(p) || p.split('/').includes('..')) throw new Error(`Invalid path ${p}`);
   const add = await git(cwd, ['add', '--', ...paths]);
   if (add.code !== 0) throw new Error(`git add failed: ${add.stderr.trim()}`);
-  const commit = await git(cwd, ['commit', '--no-verify', '-F', '-', '--', ...paths], { input: message });
+  const commit = await git(cwd, ['commit', '--no-verify', '-F', '-', '--', ...paths], { input: message, env: author });
   if (commit.code !== 0) throw new Error(`git commit failed: ${commit.stderr.trim() || commit.stdout.trim()}`);
   const head = await git(cwd, ['rev-parse', 'HEAD']);
   return { sha: head.stdout.trim() };

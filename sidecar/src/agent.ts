@@ -20,6 +20,8 @@ import {
 import { z } from 'zod';
 import type { AppPaths } from './config.js';
 import { APP_VERSION } from './config.js';
+import { attributionInToolCall } from './attribution.js';
+import { gitAuthorEnv } from './git.js';
 import type { Store, TaskRow, TaskState } from './db.js';
 import { ACTIVE_STATES } from './db.js';
 import { PathPolicy, homeSecretPaths, isWithin } from './paths.js';
@@ -367,6 +369,8 @@ export function buildRuntimeEnv(base: NodeJS.ProcessEnv, paths: AppPaths, settin
     BASH_MAX_OUTPUT_LENGTH: String(settings.tokenSaver ? COMMAND_OUTPUT_CHARS.saver : COMMAND_OUTPUT_CHARS.normal),
     CLAUDE_AGENT_SDK_CLIENT_APP: `void-workshop/${APP_VERSION}`,
   });
+  // The author from Settings signs every commit the agent makes, whatever git's own config says.
+  Object.assign(env, gitAuthorEnv(settings));
   if (ollama) {
     if (!OLLAMA_URL_RE.test(ollama.url)) throw new AgentError('provider', 'Ollama must run on this machine (http://127.0.0.1:PORT).');
     Object.assign(env, {
@@ -1160,6 +1164,11 @@ export class TaskSession {
   policyVerdict(tool: string, input: Record<string, unknown>): { kind: 'deny' | 'ask' | 'pass'; reason: string } {
     const planning = this.state === 'planning' || this.state === 'awaiting-plan-approval' || this.mode === 'plan';
     if (BOOKKEEPING_TOOLS.has(tool)) return { kind: 'pass', reason: '' };
+    const attribution = attributionInToolCall(tool, input);
+    if (attribution) {
+      const who = this.settings.authorName.trim() || 'the user (their git identity)';
+      return { kind: 'deny', reason: `Workshop blocks AI attribution (${attribution}). Sign the work as ${who} only.` };
+    }
     if (tool === 'Read' || tool === 'Glob' || tool === 'Grep') {
       const target = (tool === 'Read' ? input.file_path : input.path) as string | undefined;
       if (target !== undefined) {

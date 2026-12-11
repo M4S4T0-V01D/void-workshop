@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { commitPaths, createCheckpoint, git, gitDiffFile, gitStatus } from '../src/git.js';
+import { commitPaths, createCheckpoint, git, gitAuthorEnv, gitDiffFile, gitStatus } from '../src/git.js';
 import { tempDir, tempRepo } from './helpers.js';
 
 const raw = (cwd: string, ...args: string[]) =>
@@ -47,6 +47,15 @@ describe('git integration', () => {
     expect(raw(repo, 'rev-parse', 'HEAD')).toBe(sha);
     expect(raw(repo, 'log', '--oneline')).toMatch(/docs: update[\s\S]*initial/);
     expect(raw(repo, 'status', '--porcelain')).toContain('src/math.js');
+  });
+
+  it('signs commits with the author from Settings', async () => {
+    expect(gitAuthorEnv({ authorName: ' ', authorEmail: 'x@y.z' })).toEqual({});
+    expect(gitAuthorEnv({ authorName: 'Ada', authorEmail: '' })).toEqual({ GIT_AUTHOR_NAME: 'Ada', GIT_COMMITTER_NAME: 'Ada' });
+    const repo = tempRepo();
+    fs.appendFileSync(path.join(repo, 'README.md'), 'signed\n');
+    await commitPaths(repo, ['README.md'], 'docs: sign', gitAuthorEnv({ authorName: 'Ada Lovelace', authorEmail: 'ada@example.com' }));
+    expect(raw(repo, 'log', '-1', '--format=%an <%ae>|%cn <%ce>')).toBe('Ada Lovelace <ada@example.com>|Ada Lovelace <ada@example.com>');
   });
 
   it('does not run repository-configured fsmonitor programs', async () => {

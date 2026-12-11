@@ -1224,5 +1224,10 @@
   "Derive the selection colour from the accent again": "Turunkan lagi warna seleksi dari aksen",
   "Selected text is hard to read on the selection colour ({ratio}:1).": "Teks terpilih sulit dibaca di atas warna seleksi ({ratio}:1).",
   "The selection colour is too close to the panels and highlights; selected text will be hard to spot.": "Warna seleksi terlalu mirip dengan panel dan sorotan; teks terpilih akan sulit terlihat.",
-  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "Papan klip tidak tersedia di sini. Gunakan Ctrl+C, Ctrl+X, atau Ctrl+V."
+  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "Papan klip tidak tersedia di sini. Gunakan Ctrl+C, Ctrl+X, atau Ctrl+V.",
+  "Author": "Penulis",
+  "Email (optional)": "Email (opsional)",
+  "e.g. Ada Lovelace": "mis. Ada Lovelace",
+  "Not an email address": "Bukan alamat email",
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Semua yang dibuat agen ditandatangani dengan nama ini: commit (sebagai author dan committer git), pull request, catatan rilis, dan dokumen. Agen tidak pernah menandatangani apa pun sebagai Claude atau AI lain. Kosongkan untuk memakai identitas git Anda."
 }

@@ -1266,5 +1266,10 @@
   "Derive the selection colour from the accent again": "Derivar novamente a cor de seleção a partir do destaque",
   "Selected text is hard to read on the selection colour ({ratio}:1).": "O texto selecionado fica difícil de ler na cor de seleção ({ratio}:1).",
   "The selection colour is too close to the panels and highlights; selected text will be hard to spot.": "A cor de seleção está muito próxima dos painéis e destaques; o texto selecionado será difícil de ver.",
-  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "A área de transferência não está disponível aqui. Use Ctrl+C, Ctrl+X ou Ctrl+V."
+  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "A área de transferência não está disponível aqui. Use Ctrl+C, Ctrl+X ou Ctrl+V.",
+  "Author": "Autor",
+  "Email (optional)": "E-mail (opcional)",
+  "e.g. Ada Lovelace": "ex.: Ada Lovelace",
+  "Not an email address": "Não é um endereço de e-mail",
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Tudo o que o agente faz é assinado com este nome: commits (como autor e committer do git), pull requests, notas de versão e documentação. Ele nunca assina nada como Claude ou qualquer outra IA. Deixe vazio para usar sua identidade do git."
 }

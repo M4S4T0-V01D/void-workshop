@@ -1230,5 +1230,10 @@
   "Derive the selection colour from the accent again": "Seçim rengini yeniden vurgu renginden türet",
   "Selected text is hard to read on the selection colour ({ratio}:1).": "Seçili metin seçim renginde zor okunuyor ({ratio}:1).",
   "The selection colour is too close to the panels and highlights; selected text will be hard to spot.": "Seçim rengi paneller ve vurgulara çok yakın; seçili metni fark etmek zor olacak.",
-  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "Pano burada kullanılamıyor. Bunun yerine Ctrl+C, Ctrl+X veya Ctrl+V kullan."
+  "The clipboard is not available here. Use Ctrl+C, Ctrl+X or Ctrl+V instead.": "Pano burada kullanılamıyor. Bunun yerine Ctrl+C, Ctrl+X veya Ctrl+V kullan.",
+  "Author": "Yazar",
+  "Email (optional)": "E-posta (isteğe bağlı)",
+  "e.g. Ada Lovelace": "ör. Ada Lovelace",
+  "Not an email address": "E-posta adresi değil",
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Ajanın yaptığı her şey bu adla imzalanır: commit'ler (git yazarı ve commit'leyen olarak), pull request'ler, sürüm notları ve belgeler. Hiçbir şeyi Claude veya başka bir yapay zekâ adına imzalamaz. Git kimliğinizi kullanmak için boş bırakın."
 }

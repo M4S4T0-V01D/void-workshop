@@ -18,6 +18,8 @@ const FULL_BACKGROUND_NOTE =
   '- Long-running processes (emulators, dev servers, watchers) may run in the background (run_in_background); stop them when the task no longer needs them.';
 
 type PromptSettings = Pick<Settings, 'allowPublishCommands' | 'fullAccess'> & {
+  authorName?: string;
+  authorEmail?: string;
   autoPublish?: boolean;
   tokenSaver?: boolean;
   promptOverrides?: Partial<Record<PromptSection, string | null>>;
@@ -28,7 +30,7 @@ export function workshopPrompt(settings: PromptSettings): string {
   return [
     fixedPrompt(settings),
     `Workflow:\n${own('workflow')}`,
-    AUTHORSHIP,
+    authorshipPrompt(settings),
     `Efficiency (every token of context is re-sent on each step):\n${own('efficiency')}` + (settings.tokenSaver ? TOKEN_SAVER_RULES : ''),
   ].join('\n\n');
 }
@@ -68,10 +70,22 @@ const EFFICIENCY = `- Make independent tool calls together in one response (for 
 - Do not re-read a file you already read unless it changed since; do not re-run a command just to see its output again.
 - Prefer Edit over rewriting whole files with Write. Keep replies short and never repeat code you just wrote.`;
 
+/** The authorship rule; with an author name set in Settings it names who signs everything. */
+export function authorshipPrompt(settings: Pick<PromptSettings, 'authorName' | 'authorEmail'>): string {
+  const name = settings.authorName?.trim();
+  if (!name) return AUTHORSHIP;
+  const who = settings.authorEmail?.trim() ? `${name} <${settings.authorEmail.trim()}>` : name;
+  return `${AUTHORSHIP.split('\n')[0]}
+- The author is ${who}. Everything you make is signed with that name and nothing else: commits (git's author and committer are already set to it, so do not pass --author or change git config), pull requests, issues, release notes, changelogs, code comments, docs and licence headers. When a file or tool asks for an author, use ${name}.
+- Never put a model name, "Claude", "Anthropic", "Generated with", "Co-Authored-By" or any other AI or tool attribution anywhere. Workshop blocks commands and edits that add one.`;
+}
+
 export const DEFAULT_SECTIONS: Record<PromptSection, string> = { workflow: WORKFLOW, efficiency: EFFICIENCY };
 
 /** The parts of the prompt Settings shows as locked. */
-export const LOCKED_SECTIONS = { security: WORKSHOP_PROMPT.slice(WORKSHOP_PROMPT.indexOf('Security rules')), authorship: AUTHORSHIP };
+export function lockedSections(settings: Pick<PromptSettings, 'authorName' | 'authorEmail'>) {
+  return { security: WORKSHOP_PROMPT.slice(WORKSHOP_PROMPT.indexOf('Security rules')), authorship: authorshipPrompt(settings) };
+}
 
 /** What the user asked for: the task's profile, their global instructions and the project's own. */
 export function userPrompt(o: { profile?: { name: string; instructions: string } | null; global?: string; project?: string }): string {

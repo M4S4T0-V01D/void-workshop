@@ -14,7 +14,7 @@ import { AdminError, AdminStore, MAX_PASSWORD, findWorkshopSource, type AdminSta
 import { ClaudeLogin, PLAN_LIMIT_FLAG, SUBSCRIPTION_FLAG, SUBSCRIPTION_MODELS_FLAG, subscriptionModels, type SubscriptionStatus } from './subscription.js';
 import { PathPolicy, canonicalProjectRoot } from './paths.js';
 import { listDir, readFileForView, PreimageStore, unifiedDiff, fileHash, writeFileFromEditor, SaveConflictError } from './files.js';
-import { commitPaths, createCheckpoint, gitDiffFile, gitStatus } from './git.js';
+import { commitPaths, createCheckpoint, gitAuthorEnv, gitDiffFile, gitStatus } from './git.js';
 import { createWorktree, mergeWorktree, removeWorktree, worktreeState } from './worktree.js';
 import { CommandRunner, commandEnv, detectCommands } from './runner.js';
 import { assessCommand, splitArgv, type CommandAssessment } from './commandPolicy.js';
@@ -36,7 +36,7 @@ import { probeMcp } from './mcp.js';
 import { Scheduler } from './schedules.js';
 import { log } from './log.js';
 import { BUILTIN_PROFILES, PROFILE_GROUPS, listProfiles } from './profiles.js';
-import { DEFAULT_SECTIONS, LOCKED_SECTIONS } from './prompts.js';
+import { DEFAULT_SECTIONS, lockedSections } from './prompts.js';
 import { exportName, handoffPrompt, taskMarkdown } from './export.js';
 import { dayKey } from './budget.js';
 import { PLAN_USAGE_FLAG, PlanUsageWatcher, type PlanUsage } from './planUsage.js';
@@ -801,7 +801,7 @@ export class Server implements RemoteHost {
         builtins: BUILTIN_PROFILES,
         groups: PROFILE_GROUPS,
         defaults: DEFAULT_SECTIONS,
-        locked: LOCKED_SECTIONS,
+        locked: lockedSections(settings),
         // For the phone, whose state snapshot leaves the long settings out.
         customInstructions: settings.customInstructions,
         defaultProfile: settings.defaultProfile,
@@ -910,7 +910,7 @@ export class Server implements RemoteHost {
         if (!d.allowed) throw new RpcError('path', d.reason ?? 'Not allowed');
         return path.relative(policy.root, d.real);
       });
-      const res = await commitPaths(policy.root, rels, message);
+      const res = await commitPaths(policy.root, rels, message, gitAuthorEnv(this.store.getSettings()));
       if (taskId) {
         for (const fc of this.store.fileChanges(taskId)) {
           if (rels.includes(path.relative(policy.root, fc.path))) this.store.setFileChangeStatus(taskId, fc.path, 'committed');
@@ -1030,7 +1030,7 @@ export class Server implements RemoteHost {
     /** Desktop only: commit what the task left and merge its branch into the project's current branch. */
     'worktree.merge': async (p) => {
       const task = this.worktreeTask(TaskId.parse(p).taskId, true);
-      const out = await mergeWorktree(task.project, task.worktree!, task.title).catch((err: Error) => {
+      const out = await mergeWorktree(task.project, task.worktree!, task.title, gitAuthorEnv(this.store.getSettings())).catch((err: Error) => {
         throw new RpcError('worktree', err.message);
       });
       this.store.addEvent(task.id, 'worktree.merge', out);

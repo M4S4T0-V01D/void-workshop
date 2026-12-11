@@ -80,6 +80,8 @@ export const REMOTE_SETTINGS = [
   'implementModel',
   'promptCacheTtl',
   'customInstructions',
+  'authorName',
+  'authorEmail',
   'profiles',
   'hiddenProfiles',
   'defaultProfile',

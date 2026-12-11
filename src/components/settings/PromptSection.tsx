@@ -44,19 +44,56 @@ export function PromptSettings({
   toast: Toast;
 }) {
   const [info, setInfo] = useState<PromptInfo | null>(null);
+  // The locked authorship rule names the author, so it reloads when that changes.
   useEffect(() => {
     call<PromptInfo>('prompt.info', {}).then(setInfo, (err) => toast('error', errorText(err)));
-  }, []);
+  }, [settings.authorName, settings.authorEmail]);
   if (!info) return <p className="muted">{t('Loading…')}</p>;
   const profiles = listProfiles(info.builtins, settings.profiles, settings.hiddenProfiles);
   return (
     <>
+      <Author settings={settings} save={save} />
       <GlobalInstructions settings={settings} save={save} />
       {project && <ProjectInstructions project={project} profiles={profiles} builtins={info.builtins} toast={toast} />}
       <Profiles info={info} profiles={profiles} settings={settings} save={save} models={models} />
       <SavedPrompts settings={settings} save={save} />
       <BuiltinRules info={info} settings={settings} save={save} />
       <Preview project={project} profiles={profiles} builtins={info.builtins} settings={settings} toast={toast} />
+    </>
+  );
+}
+
+function Author({ settings, save }: { settings: Settings; save: Save }) {
+  const [name, setName] = useState(settings.authorName);
+  const [email, setEmail] = useState(settings.authorEmail);
+  const badEmail = !!email.trim() && !/^[^\s<>"@]+@[^\s<>"@]+$/.test(email.trim());
+  const changed = name.trim() !== settings.authorName || email.trim() !== settings.authorEmail;
+  return (
+    <>
+      <h4>{t('Author')}</h4>
+      <p className="muted">
+        {t('Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.')}
+      </p>
+      <div className="row">
+        <label className="field" style={{ flex: 1 }}>
+          {t('Name')}
+          <input className="input" maxLength={100} value={name} placeholder={t('e.g. Ada Lovelace')} onChange={(e) => setName(e.target.value.replace(/[\r\n<>"]/g, ''))} />
+        </label>
+        <label className="field" style={{ flex: 1 }}>
+          {t('Email (optional)')}
+          <input className="input" maxLength={200} type="email" value={email} placeholder="ada@example.com" onChange={(e) => setEmail(e.target.value)} />
+        </label>
+      </div>
+      {badEmail && <p className="muted">{t('Not an email address')}</p>}
+      <div className="row">
+        <button
+          className="btn primary"
+          disabled={!changed || badEmail || (!name.trim() && !!email.trim())}
+          onClick={() => void save({ authorName: name.trim(), authorEmail: name.trim() ? email.trim() : '' })}
+        >
+          {t('Save')}
+        </button>
+      </div>
     </>
   );
 }
@@ -297,7 +334,7 @@ function ProfileEditor({
   return (
     <div className="profile-editor">
       <div className="grid2">
-        <label className="field">
+        <label className="field" style={{ flex: 1 }}>
           {t('Name')}
           <input className="input" maxLength={80} value={p.name} autoFocus onChange={(e) => set({ name: e.target.value })} />
         </label>

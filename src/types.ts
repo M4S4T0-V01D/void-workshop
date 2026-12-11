@@ -297,6 +297,9 @@ export interface Settings {
   promptCacheTtl: 'auto' | '5m' | '1h';
   /** Added to every task's system prompt. */
   customInstructions: string;
+  /** What everything the agent makes is signed with ('' = the git identity). */
+  authorName: string;
+  authorEmail: string;
   /** The user's own profiles; one with a built-in's id replaces it. */
   profiles: Profile[];
   hiddenProfiles: string[];

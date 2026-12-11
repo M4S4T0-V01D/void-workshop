@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_PROFILES, ProfileSchema, findProfile, listProfiles } from '../src/profiles.js';
-import { DEFAULT_SECTIONS, LOCKED_SECTIONS, userPrompt, workshopPrompt } from '../src/prompts.js';
+import { DEFAULT_SECTIONS, authorshipPrompt, lockedSections, userPrompt, workshopPrompt } from '../src/prompts.js';
+
+const LOCKED_SECTIONS = lockedSections({});
 
 const base = { allowPublishCommands: false, fullAccess: false, tokenSaver: false };
 
@@ -22,6 +24,15 @@ describe('workshop prompt', () => {
     expect(text).not.toContain(DEFAULT_SECTIONS.efficiency);
     expect(text).toContain(LOCKED_SECTIONS.security);
     expect(text).toContain(LOCKED_SECTIONS.authorship);
+  });
+
+  it('names the author from Settings in the authorship rule', () => {
+    expect(authorshipPrompt({ authorName: '  ' })).toBe(LOCKED_SECTIONS.authorship);
+    const rule = authorshipPrompt({ authorName: 'Ada Lovelace', authorEmail: 'ada@example.com' });
+    expect(rule).toContain('The author is Ada Lovelace <ada@example.com>.');
+    expect(rule).toContain('Never put a model name');
+    expect(workshopPrompt({ ...base, authorName: 'Ada Lovelace' })).toContain('The author is Ada Lovelace.');
+    expect(lockedSections({ authorName: 'Ada Lovelace' }).authorship).toContain('Ada Lovelace');
   });
 
   it('adds the user prompt in order and nothing when empty', () => {

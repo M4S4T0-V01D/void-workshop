@@ -453,6 +453,32 @@ describe('plan, approvals and file changes', () => {
     expect(fs.existsSync('/tmp/void-escape.txt')).toBe(false);
   });
 
+  it('signs with the author from Settings and blocks AI attribution', async () => {
+    const outcomes: Array<{ outcome: string; message?: string }> = [];
+    let env: Record<string, string> = {};
+    let prompt = '';
+    const trailer = 'Co-' + 'Authored-By: Claude <x@y.z>';
+    const h = harness(
+      {
+        onUser: async (_t, ctx) => {
+          env = ctx.options.env as Record<string, string>;
+          prompt = String((ctx.options.systemPrompt as { append?: string }).append);
+          outcomes.push(await ctx.useTool('Bash', { command: `git commit -m "fix" -m "${trailer}"` }));
+          outcomes.push(await ctx.useTool('Write', { file_path: path.join(ctx.options.cwd!, 'NOTES.md'), content: trailer }));
+          ctx.result();
+        },
+      },
+      { settings: { agentMode: 'auto', authorName: 'Ada Lovelace', authorEmail: 'ada@example.com' } },
+    );
+    const task = await h.rpc('task.start', { root: h.root, prompt: 'x', planFirst: false });
+    await until(() => taskState(h, task.id) === 'idle');
+    expect(outcomes.map((o) => o.outcome)).toEqual(['denied-by-hook', 'denied-by-hook']);
+    expect(outcomes[0]!.message).toContain('Sign the work as Ada Lovelace only');
+    expect(env).toMatchObject({ GIT_AUTHOR_NAME: 'Ada Lovelace', GIT_COMMITTER_EMAIL: 'ada@example.com' });
+    expect(prompt).toContain('The author is Ada Lovelace <ada@example.com>.');
+    expect(fs.existsSync(path.join(h.root, 'NOTES.md'))).toBe(false);
+  });
+
   it("runs the user's MCP servers: their tools ask, auto-approve covers Auto, other servers stay blocked", async () => {
     const outcomes: Array<{ outcome: string }> = [];
     let servers: unknown;
