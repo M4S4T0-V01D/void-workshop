@@ -153,6 +153,15 @@ describe('remote bridge', () => {
     await server.shutdown();
   });
 
+  it('lists the 20 most recent finished tasks on the home screen', async () => {
+    const { call, relay, root, server } = await setup();
+    relay.phoneOnline();
+    for (let i = 0; i < 25; i++) server.store.createTask({ id: `t${i}`, project: root, title: `Task ${i}`, prompt: 'p', model: 'claude-test-model', state: 'completed' });
+    const tasks = (await call('remote.state')).result.tasks as Array<{ id: string }>;
+    expect(tasks).toHaveLength(20);
+    await server.shutdown();
+  });
+
   it('answers allowed calls, and refuses other methods, stale or replayed calls and forged frames', async () => {
     const { call, relay, keys, root, server } = await setup();
     relay.phoneOnline();

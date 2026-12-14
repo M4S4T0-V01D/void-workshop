@@ -85,6 +85,8 @@ const Password = z.string().min(1).max(MAX_PASSWORD);
 const CfAccount = z.object({ accountId: z.string().regex(/^[a-f0-9]{32}$/) });
 /** A restart's task is continued only this soon after it was asked for. */
 const RESUME_WITHIN_MS = 30 * 60_000;
+/** How many finished tasks the phone's home screen lists under Recent. */
+const REMOTE_RECENT_TASKS = 20;
 
 interface PreparedRun {
   root: string;
@@ -420,11 +422,11 @@ export class Server implements RemoteHost {
     const init = (await this.methods['app.init']!(undefined)) as Record<string, unknown> & { settings: Record<string, unknown> };
     const pick = REMOTE_SETTINGS.filter((k) => !REMOTE_STATE_SKIP.includes(k));
     const recent = this.store.recentProjects(10);
-    // Working tasks first (from any folder), then the latest ones of the recent projects.
+    // Working tasks first (from any folder), then the latest REMOTE_RECENT_TASKS of the recent projects.
     const active = this.store.activeTasks();
-    const tasks = [...active, ...recent.flatMap((p) => this.store.listTasks(p.path, 10)).filter((t) => !active.some((a) => a.id === t.id))]
+    const tasks = [...active, ...recent.flatMap((p) => this.store.listTasks(p.path, REMOTE_RECENT_TASKS)).filter((t) => !active.some((a) => a.id === t.id))]
       .sort((a, b) => Number(ACTIVE_STATES.includes(b.state)) - Number(ACTIVE_STATES.includes(a.state)) || b.updated_at - a.updated_at)
-      .slice(0, Math.max(25, active.length))
+      .slice(0, active.length + REMOTE_RECENT_TASKS)
       .map((t) => ({
         id: t.id,
         project: t.project,
