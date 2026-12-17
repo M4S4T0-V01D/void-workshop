@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VOID Workshop：开源、审批优先的 Linux AI 编程助手，配有 VOID Portal 手机遥控</title>
-    <meta name="description" content="VOID Workshop 是一款基于 Claude Agent SDK 的免费开源 Linux 桌面编程智能体。可使用你的 Claude 订阅、API 密钥或本地 Ollama 模型；每次写入前先审阅 diff，每条命令都需你批准。借助 VOID Portal，可在 Android 手机上端到端加密地远程操控。" />
-    <meta name="keywords" content="AI 编程助手, AI 编程智能体, Claude Agent SDK, Claude Code 替代品, Linux 桌面应用, 本地 AI 编程, Ollama, 代码审查, 审批, Android 遥控, Tauri" />
+    <meta name="description" content="VOID Workshop 是一款基于 Claude Agent SDK 的免费开源 Linux 桌面编程智能体。可使用你的 Claude 订阅或 API 密钥、ChatGPT、Grok 或本地 Ollama 模型（每个对话可分别选择）；每次写入前先审阅 diff，每条命令都需你批准。借助 VOID Portal，可在 Android 手机上端到端加密地远程操控。" />
+    <meta name="keywords" content="AI 编程助手, AI 编程智能体, Claude Agent SDK, Claude Code 替代品, Linux 桌面应用, 本地 AI 编程, Ollama, ChatGPT, Grok, OpenAI, 代码审查, 审批, Android 遥控, Tauri" />
     <meta name="author" content="M4S4T0-V01D" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0b0a12" />
@@ -166,16 +166,16 @@
     <header class="hero">
       <div class="wrap">
         <img class="logo" src="../logo.svg" alt="VOID Workshop 标志" />
-        <a class="pill" href="#built"><b>新功能</b> GitHub 与 Cloudflare 面板、令牌节省器和用量仪表盘</a>
+        <a class="pill" href="#built"><b>新功能</b> 支持 ChatGPT 与 Grok，每个对话可分别选择</a>
         <h1>你的代码。你的密钥。<br /><span class="grad">你来批准。</span></h1>
-        <p class="lead">VOID Workshop 是一款基于 Claude Agent SDK 的免费开源 Linux 桌面编程智能体。它在动手前先做计划，每次写入前展示 diff，每条命令前先征求同意，并在达到你设定的预算时停下。可使用你的 Claude 订阅、API 密钥或本地 Ollama 模型，还能用 VOID Portal 在手机上操控它。</p>
+        <p class="lead">VOID Workshop 是一款基于 Claude Agent SDK 的免费开源 Linux 桌面编程智能体。它在动手前先做计划，每次写入前展示 diff，每条命令前先征求同意，并在达到你设定的预算时停下。可使用你的 Claude 订阅或 API 密钥、ChatGPT、Grok 或本地 Ollama 模型（每个对话可分别选择），还能用 VOID Portal 在手机上操控它。</p>
         <div class="cta">
           <a class="btn primary" href="#install">在 Linux 上安装</a>
           <a class="btn" href="#portal">获取 VOID Portal</a>
           <a class="btn" href="https://github.com/M4S4T0-V01D/void-workshop">查看源代码</a>
         </div>
         <ul class="chips">
-          <li>Claude 套餐、API 密钥或 Ollama</li>
+          <li>Claude、ChatGPT、Grok 或 Ollama</li>
           <li class="c">内置 GitHub 与 Cloudflare</li>
           <li>令牌节省器</li>
           <li class="c">端到端加密</li>
@@ -183,7 +183,7 @@
           <li class="c">MIT 许可</li>
         </ul>
         <div class="shot video">
-          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="VOID Workshop 20 秒导览：四种模式、等待批准的差异、三部手机上的 VOID Portal、GitHub 拉取请求、Cloudflare 面板、令牌仪表盘、主题和语言"></video>
+          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="VOID Workshop 20 秒导览：包含 Claude、ChatGPT、Grok 和 Ollama 的模型菜单、四种模式、等待批准的差异、三部手机上的 VOID Portal、GitHub 拉取请求、Cloudflare 面板、令牌仪表盘、主题和语言"></video>
           <button type="button" class="sound"><span aria-hidden="true">🔊</span> 有声播放</button>
         </div>
       </div>
@@ -358,13 +358,13 @@
 <span class="p">$</span> ./scripts/build.sh
 <span class="p">$</span> ./scripts/install.sh
 
-<span class="c"># 3. 启动，然后在 Settings → Sign-in &amp; API key 中：用 Claude 登录、粘贴密钥或选择 Ollama</span>
+<span class="c"># 3. 启动，然后在 Settings → Sign-in &amp; API key 中：用 Claude 登录、粘贴密钥，或在 Provider &amp; model 中选择 ChatGPT、Grok 或 Ollama</span>
 <span class="p">$</span> void-workshop</pre>
         <table>
           <tr><th>VOID Portal</th><td><code>cd remote/android &amp;&amp; ./gradlew :app:assembleRelease</code>（JDK 17），在手机上安装 APK，然后与<a href="#relay">你的中继</a>配对</td></tr>
           <tr><th>更新</th><td><code>git pull &amp;&amp; ./scripts/build.sh &amp;&amp; ./scripts/install.sh</code></td></tr>
           <tr><th>卸载</th><td><code>./scripts/uninstall.sh</code>（加上 <code>--purge</code> 可删除历史、设置和已保存的密钥）</td></tr>
-          <tr><th>指南</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Claude 订阅</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">API 密钥设置</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">计费与上限</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">安全模型</a>（英文）</td></tr>
+          <tr><th>指南</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Claude 订阅</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">API 密钥设置</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/chatgpt-grok.md">ChatGPT &amp; Grok</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">计费与上限</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">安全模型</a>（英文）</td></tr>
         </table>
       </div>
     </section>
@@ -373,7 +373,7 @@
       <div class="wrap">
         <h2>常见问题</h2>
         <p class="sub">简短回答。仓库中的指南有详细说明。</p>
-        <details><summary>它是免费的吗？</summary><p>VOID Workshop 和 VOID Portal 都是免费开源软件（MIT）。你只需为所用的模型付费：你的 Claude 订阅、你自己 Console 账户上的 Anthropic API 用量，或使用本地 Ollama 模型则完全免费。中继在 Cloudflare 免费套餐内即可运行。</p></details>
+        <details><summary>它是免费的吗？</summary><p>VOID Workshop 和 VOID Portal 都是免费开源软件（MIT）。你只需为所用的模型付费：你的 Claude 订阅、你自己 Console 账户上的 Anthropic API 用量、用你自己的密钥使用 OpenAI 或 xAI 的用量，或使用本地 Ollama 模型则完全免费。中继在 Cloudflare 免费套餐内即可运行。</p></details>
         <details><summary>我的代码或密钥会被发送到别处吗？</summary><p>只会发往你选择的模型提供商。没有遥测，也没有作者服务器。密钥保存在你的桌面密钥环中，VOID Portal 的流量通过你自己部署的中继端到端加密。</p></details>
         <details><summary>它和 Claude Code 有什么不同？</summary><p>它在一个围绕审阅打造的桌面窗口中运行同样的 Claude Agent SDK：每次写入前展示 diff，每条命令都需批准，逐文件接受和拒绝，沙箱，花费上限，以及手机遥控。</p></details>
         <details><summary>支持哪些系统？</summary><p>Linux（在 Arch 上开发，也可在 Debian/Ubuntu 及其他带 WebKitGTK 4.1 的发行版上运行）。VOID Portal 需要 Android 8 或更高版本。</p></details>

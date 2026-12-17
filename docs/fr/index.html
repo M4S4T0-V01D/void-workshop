@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VOID Workshop : agent de programmation IA open source pour Linux, fondé sur l'approbation, avec la télécommande VOID Portal</title>
-    <meta name="description" content="VOID Workshop est un agent de programmation de bureau gratuit et open source pour Linux, basé sur le Claude Agent SDK. Utilisez votre abonnement Claude, une clé API ou des modèles Ollama locaux ; relisez un diff avant chaque écriture et approuvez chaque commande. VOID Portal vous permet de le piloter depuis votre téléphone Android, avec un chiffrement de bout en bout." />
-    <meta name="keywords" content="agent de programmation IA, assistant de code IA, Claude Agent SDK, alternative à Claude Code, application de bureau Linux, IA locale pour coder, Ollama, revue de code, approbation, télécommande Android, Tauri" />
+    <meta name="description" content="VOID Workshop est un agent de programmation de bureau gratuit et open source pour Linux, basé sur le Claude Agent SDK. Utilisez votre abonnement ou votre clé API Claude, ChatGPT, Grok ou des modèles Ollama locaux, au choix pour chaque conversation ; relisez un diff avant chaque écriture et approuvez chaque commande. VOID Portal vous permet de le piloter depuis votre téléphone Android, avec un chiffrement de bout en bout." />
+    <meta name="keywords" content="agent de programmation IA, assistant de code IA, Claude Agent SDK, alternative à Claude Code, application de bureau Linux, IA locale pour coder, Ollama, ChatGPT, Grok, OpenAI, revue de code, approbation, télécommande Android, Tauri" />
     <meta name="author" content="M4S4T0-V01D" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0b0a12" />
@@ -166,16 +166,16 @@
     <header class="hero">
       <div class="wrap">
         <img class="logo" src="../logo.svg" alt="Logo de VOID Workshop" />
-        <a class="pill" href="#built"><b>Nouveau</b> panneaux GitHub et Cloudflare, économiseur de tokens et tableau de bord</a>
+        <a class="pill" href="#built"><b>Nouveau</b> ChatGPT et Grok, au choix pour chaque conversation</a>
         <h1>Votre code. Votre clé.<br /><span class="grad">Votre approbation.</span></h1>
-        <p class="lead">VOID Workshop est un agent de programmation de bureau gratuit et open source pour Linux, basé sur le Claude Agent SDK. Il planifie avant de toucher à quoi que ce soit, montre un diff avant chaque écriture, demande avant chaque commande et s'arrête au budget que vous fixez. Utilisez votre abonnement Claude, une clé API ou des modèles Ollama locaux, et pilotez-le depuis votre téléphone avec VOID Portal.</p>
+        <p class="lead">VOID Workshop est un agent de programmation de bureau gratuit et open source pour Linux, basé sur le Claude Agent SDK. Il planifie avant de toucher à quoi que ce soit, montre un diff avant chaque écriture, demande avant chaque commande et s'arrête au budget que vous fixez. Utilisez votre abonnement ou votre clé API Claude, ChatGPT, Grok ou des modèles Ollama locaux, au choix pour chaque conversation, et pilotez-le depuis votre téléphone avec VOID Portal.</p>
         <div class="cta">
           <a class="btn primary" href="#install">Installer sous Linux</a>
           <a class="btn" href="#portal">Obtenir VOID Portal</a>
           <a class="btn" href="https://github.com/M4S4T0-V01D/void-workshop">Voir le code source</a>
         </div>
         <ul class="chips">
-          <li>Forfait Claude, clé API ou Ollama</li>
+          <li>Claude, ChatGPT, Grok ou Ollama</li>
           <li class="c">GitHub et Cloudflare intégrés</li>
           <li>Économiseur de tokens</li>
           <li class="c">Chiffré de bout en bout</li>
@@ -183,7 +183,7 @@
           <li class="c">Licence MIT</li>
         </ul>
         <div class="shot video">
-          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="Une visite de 20 secondes de VOID Workshop : les quatre modes, un diff en attente d’approbation, VOID Portal sur trois téléphones, une pull request GitHub, le panneau Cloudflare, le tableau de bord des tokens, les thèmes et les langues"></video>
+          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="Une visite de 20 secondes de VOID Workshop : le menu des modèles avec Claude, ChatGPT, Grok et Ollama, les quatre modes, un diff en attente d’approbation, VOID Portal sur trois téléphones, une pull request GitHub, le panneau Cloudflare, le tableau de bord des tokens, les thèmes et les langues"></video>
           <button type="button" class="sound"><span aria-hidden="true">🔊</span> Lire avec le son</button>
         </div>
       </div>
@@ -358,13 +358,13 @@
 <span class="p">$</span> ./scripts/build.sh
 <span class="p">$</span> ./scripts/install.sh
 
-<span class="c"># 3. lancer, puis Settings → Sign-in &amp; API key : connectez-vous avec Claude, collez une clé ou choisissez Ollama</span>
+<span class="c"># 3. lancer, puis Settings → Sign-in &amp; API key : connectez-vous avec Claude, collez une clé, ou ouvrez Provider &amp; model pour choisir ChatGPT, Grok ou Ollama</span>
 <span class="p">$</span> void-workshop</pre>
         <table>
           <tr><th>VOID Portal</th><td><code>cd remote/android &amp;&amp; ./gradlew :app:assembleRelease</code> (JDK 17), installez l'APK sur votre téléphone, puis associez-le à <a href="#relay">votre relais</a></td></tr>
           <tr><th>Mettre à jour</th><td><code>git pull &amp;&amp; ./scripts/build.sh &amp;&amp; ./scripts/install.sh</code></td></tr>
           <tr><th>Désinstaller</th><td><code>./scripts/uninstall.sh</code> (ajoutez <code>--purge</code> pour supprimer l'historique, les réglages et la clé enregistrée)</td></tr>
-          <tr><th>Guides</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Abonnement Claude</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">Configurer la clé API</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">Facturation et limites</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">Modèle de sécurité</a> (en anglais)</td></tr>
+          <tr><th>Guides</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Abonnement Claude</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">Configurer la clé API</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/chatgpt-grok.md">ChatGPT &amp; Grok</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">Facturation et limites</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">Modèle de sécurité</a> (en anglais)</td></tr>
         </table>
       </div>
     </section>
@@ -373,7 +373,7 @@
       <div class="wrap">
         <h2>Questions</h2>
         <p class="sub">Les réponses courtes. Les guides du dépôt contiennent les longues.</p>
-        <details><summary>Est-ce gratuit ?</summary><p>VOID Workshop et VOID Portal sont gratuits et open source (MIT). Vous ne payez que le modèle que vous utilisez : votre abonnement Claude, l'usage de l'API Anthropic sur votre propre compte Console, ou rien du tout avec des modèles Ollama locaux. Le relais tient dans l'offre gratuite de Cloudflare.</p></details>
+        <details><summary>Est-ce gratuit ?</summary><p>VOID Workshop et VOID Portal sont gratuits et open source (MIT). Vous ne payez que le modèle que vous utilisez : votre abonnement Claude, l'usage de l'API Anthropic sur votre propre compte Console, l'usage d'OpenAI ou de xAI avec votre propre clé, ou rien du tout avec des modèles Ollama locaux. Le relais tient dans l'offre gratuite de Cloudflare.</p></details>
         <details><summary>Mon code ou ma clé partent-ils quelque part ?</summary><p>Uniquement chez le fournisseur de modèles que vous avez choisi. Aucune télémétrie, aucun serveur de l'auteur. Les clés restent dans le trousseau de votre bureau, et le trafic de VOID Portal est chiffré de bout en bout via le relais que vous déployez vous-même.</p></details>
         <details><summary>En quoi est-ce différent de Claude Code ?</summary><p>Il exécute le même Claude Agent SDK dans une fenêtre de bureau pensée pour la relecture : un diff avant chaque écriture, une approbation pour chaque commande, l'acceptation et le rejet par fichier, un bac à sable, des limites de dépenses et une télécommande sur téléphone.</p></details>
         <details><summary>Sur quels systèmes fonctionne-t-il ?</summary><p>Linux (développé sous Arch, fonctionne sous Debian/Ubuntu et d'autres avec WebKitGTK 4.1). VOID Portal nécessite Android 8 ou plus récent.</p></details>

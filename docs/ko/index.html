@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VOID Workshop: 승인 우선의 오픈소스 Linux AI 코딩 에이전트와 휴대폰 리모컨 VOID Portal</title>
-    <meta name="description" content="VOID Workshop은 Claude Agent SDK 기반의 무료 오픈소스 Linux 데스크톱 코딩 에이전트입니다. Claude 요금제, API 키 또는 로컬 Ollama 모델을 사용하세요. 모든 쓰기 전에 diff를 검토하고 모든 명령을 직접 승인합니다. VOID Portal을 쓰면 Android 휴대폰에서 종단 간 암호화로 조작할 수 있습니다." />
-    <meta name="keywords" content="AI 코딩 에이전트, AI 코딩 어시스턴트, Claude Agent SDK, Claude Code 대안, Linux 데스크톱 앱, 로컬 AI 코딩, Ollama, 코드 리뷰, 승인, Android 리모컨, Tauri" />
+    <meta name="description" content="VOID Workshop은 Claude Agent SDK 기반의 무료 오픈소스 Linux 데스크톱 코딩 에이전트입니다. Claude 요금제나 API 키, ChatGPT, Grok 또는 로컬 Ollama 모델을 채팅마다 골라 사용하세요. 모든 쓰기 전에 diff를 검토하고 모든 명령을 직접 승인합니다. VOID Portal을 쓰면 Android 휴대폰에서 종단 간 암호화로 조작할 수 있습니다." />
+    <meta name="keywords" content="AI 코딩 에이전트, AI 코딩 어시스턴트, Claude Agent SDK, Claude Code 대안, Linux 데스크톱 앱, 로컬 AI 코딩, Ollama, ChatGPT, Grok, OpenAI, 코드 리뷰, 승인, Android 리모컨, Tauri" />
     <meta name="author" content="M4S4T0-V01D" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0b0a12" />
@@ -166,16 +166,16 @@
     <header class="hero">
       <div class="wrap">
         <img class="logo" src="../logo.svg" alt="VOID Workshop 로고" />
-        <a class="pill" href="#built"><b>새 기능</b> GitHub·Cloudflare 패널, 토큰 절약기, 사용량 대시보드</a>
+        <a class="pill" href="#built"><b>새 기능</b> ChatGPT·Grok 지원, 채팅마다 선택</a>
         <h1>내 코드. 내 키.<br /><span class="grad">내 승인.</span></h1>
-        <p class="lead">VOID Workshop은 Claude Agent SDK 기반의 무료 오픈소스 Linux 데스크톱 코딩 에이전트입니다. 무언가를 건드리기 전에 계획을 세우고, 모든 쓰기 전에 diff를 보여 주고, 모든 명령 전에 물어보며, 정해 둔 예산에서 멈춥니다. Claude 요금제, API 키 또는 로컬 Ollama 모델을 가져와 VOID Portal로 휴대폰에서 조작하세요.</p>
+        <p class="lead">VOID Workshop은 Claude Agent SDK 기반의 무료 오픈소스 Linux 데스크톱 코딩 에이전트입니다. 무언가를 건드리기 전에 계획을 세우고, 모든 쓰기 전에 diff를 보여 주고, 모든 명령 전에 물어보며, 정해 둔 예산에서 멈춥니다. Claude 요금제나 API 키, ChatGPT, Grok 또는 로컬 Ollama 모델을 채팅마다 골라 쓰고 VOID Portal로 휴대폰에서 조작하세요.</p>
         <div class="cta">
           <a class="btn primary" href="#install">Linux에 설치</a>
           <a class="btn" href="#portal">VOID Portal 받기</a>
           <a class="btn" href="https://github.com/M4S4T0-V01D/void-workshop">소스 보기</a>
         </div>
         <ul class="chips">
-          <li>Claude 요금제, API 키 또는 Ollama</li>
+          <li>Claude, ChatGPT, Grok 또는 Ollama</li>
           <li class="c">GitHub·Cloudflare 내장</li>
           <li>토큰 절약기</li>
           <li class="c">종단 간 암호화</li>
@@ -183,7 +183,7 @@
           <li class="c">MIT 라이선스</li>
         </ul>
         <div class="shot video">
-          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="VOID Workshop 20초 둘러보기: 네 가지 모드, 승인을 기다리는 diff, 휴대폰 세 대의 VOID Portal, GitHub 풀 리퀘스트, Cloudflare 패널, 토큰 대시보드, 테마와 언어"></video>
+          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="VOID Workshop 20초 둘러보기: Claude, ChatGPT, Grok, Ollama 모델 메뉴, 네 가지 모드, 승인을 기다리는 diff, 휴대폰 세 대의 VOID Portal, GitHub 풀 리퀘스트, Cloudflare 패널, 토큰 대시보드, 테마와 언어"></video>
           <button type="button" class="sound"><span aria-hidden="true">🔊</span> 소리와 함께 재생</button>
         </div>
       </div>
@@ -358,13 +358,13 @@
 <span class="p">$</span> ./scripts/build.sh
 <span class="p">$</span> ./scripts/install.sh
 
-<span class="c"># 3. 실행한 뒤 Settings → Sign-in &amp; API key: Claude로 로그인, 키 붙여넣기 또는 Ollama 선택</span>
+<span class="c"># 3. 실행한 뒤 Settings → Sign-in &amp; API key: Claude로 로그인, 키 붙여넣기, 또는 Provider &amp; model에서 ChatGPT, Grok, Ollama 선택</span>
 <span class="p">$</span> void-workshop</pre>
         <table>
           <tr><th>VOID Portal</th><td><code>cd remote/android &amp;&amp; ./gradlew :app:assembleRelease</code> (JDK 17), 휴대폰에 APK를 설치하고 <a href="#relay">내 릴레이</a>와 페어링</td></tr>
           <tr><th>업데이트</th><td><code>git pull &amp;&amp; ./scripts/build.sh &amp;&amp; ./scripts/install.sh</code></td></tr>
           <tr><th>제거</th><td><code>./scripts/uninstall.sh</code> (<code>--purge</code>를 붙이면 기록, 설정, 저장된 키까지 삭제)</td></tr>
-          <tr><th>가이드</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Claude 요금제</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">API 키 설정</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">결제와 한도</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">보안 모델</a> (영어)</td></tr>
+          <tr><th>가이드</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Claude 요금제</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">API 키 설정</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/chatgpt-grok.md">ChatGPT &amp; Grok</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">결제와 한도</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">보안 모델</a> (영어)</td></tr>
         </table>
       </div>
     </section>
@@ -373,7 +373,7 @@
       <div class="wrap">
         <h2>자주 묻는 질문</h2>
         <p class="sub">짧은 답변입니다. 자세한 내용은 저장소의 가이드에 있습니다.</p>
-        <details><summary>무료인가요?</summary><p>VOID Workshop과 VOID Portal은 무료 오픈소스(MIT)입니다. 사용하는 모델 비용만 내면 됩니다: Claude 요금제, 내 Console 계정의 Anthropic API 사용량, 또는 로컬 Ollama 모델이라면 무료. 릴레이는 Cloudflare 무료 요금제로 충분합니다.</p></details>
+        <details><summary>무료인가요?</summary><p>VOID Workshop과 VOID Portal은 무료 오픈소스(MIT)입니다. 사용하는 모델 비용만 내면 됩니다: Claude 요금제, 내 Console 계정의 Anthropic API 사용량, 내 키로 쓰는 OpenAI·xAI 사용량, 또는 로컬 Ollama 모델이라면 무료. 릴레이는 Cloudflare 무료 요금제로 충분합니다.</p></details>
         <details><summary>내 코드나 키가 어딘가로 전송되나요?</summary><p>직접 고른 모델 제공자에게만 갑니다. 텔레메트리도, 제작자 서버도 없습니다. 키는 데스크톱 키링에 머물고, VOID Portal 트래픽은 직접 배포한 릴레이를 통해 종단 간 암호화됩니다.</p></details>
         <details><summary>Claude Code와 무엇이 다른가요?</summary><p>같은 Claude Agent SDK를 검토 중심으로 만든 데스크톱 창에서 실행합니다: 모든 쓰기 전 diff, 모든 명령의 승인, 파일별 수락과 거부, 샌드박스, 지출 한도, 그리고 휴대폰 리모컨.</p></details>
         <details><summary>어떤 시스템에서 실행되나요?</summary><p>Linux(Arch에서 개발, WebKitGTK 4.1이 있는 Debian/Ubuntu 등에서도 작동). VOID Portal은 Android 8 이상이 필요합니다.</p></details>

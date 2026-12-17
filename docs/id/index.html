@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VOID Workshop: agen coding AI open source untuk Linux yang mengutamakan persetujuan, dengan VOID Portal sebagai remote di ponsel</title>
-    <meta name="description" content="VOID Workshop adalah agen coding gratis dan open source untuk desktop Linux, dibangun di atas Claude Agent SDK. Gunakan paket Claude, kunci API, atau model Ollama lokal; tinjau diff sebelum setiap penulisan dan setujui setiap perintah. VOID Portal memungkinkan Anda mengendalikannya dari ponsel Android dengan enkripsi end-to-end." />
-    <meta name="keywords" content="agen coding AI, asisten coding AI, Claude Agent SDK, alternatif Claude Code, aplikasi desktop Linux, coding AI lokal, Ollama, review kode, persetujuan, remote Android, Tauri" />
+    <meta name="description" content="VOID Workshop adalah agen coding gratis dan open source untuk desktop Linux, dibangun di atas Claude Agent SDK. Gunakan paket atau kunci API Claude, ChatGPT, Grok, atau model Ollama lokal, dipilih per obrolan; tinjau diff sebelum setiap penulisan dan setujui setiap perintah. VOID Portal memungkinkan Anda mengendalikannya dari ponsel Android dengan enkripsi end-to-end." />
+    <meta name="keywords" content="agen coding AI, asisten coding AI, Claude Agent SDK, alternatif Claude Code, aplikasi desktop Linux, coding AI lokal, Ollama, ChatGPT, Grok, OpenAI, review kode, persetujuan, remote Android, Tauri" />
     <meta name="author" content="M4S4T0-V01D" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0b0a12" />
@@ -166,16 +166,16 @@
     <header class="hero">
       <div class="wrap">
         <img class="logo" src="../logo.svg" alt="Logo VOID Workshop" />
-        <a class="pill" href="#built"><b>Baru</b> panel GitHub &amp; Cloudflare, penghemat token, dan dasbor penggunaan</a>
+        <a class="pill" href="#built"><b>Baru</b> ChatGPT dan Grok, dipilih per obrolan</a>
         <h1>Kode Anda. Kunci Anda.<br /><span class="grad">Keputusan Anda.</span></h1>
-        <p class="lead">VOID Workshop adalah agen coding gratis dan open source untuk desktop Linux, dibangun di atas Claude Agent SDK. Ia membuat rencana sebelum menyentuh apa pun, menunjukkan diff sebelum setiap penulisan, bertanya sebelum setiap perintah, dan berhenti pada anggaran yang Anda tetapkan. Bawa paket Claude, kunci API, atau model Ollama lokal, lalu kendalikan dari ponsel dengan VOID Portal.</p>
+        <p class="lead">VOID Workshop adalah agen coding gratis dan open source untuk desktop Linux, dibangun di atas Claude Agent SDK. Ia membuat rencana sebelum menyentuh apa pun, menunjukkan diff sebelum setiap penulisan, bertanya sebelum setiap perintah, dan berhenti pada anggaran yang Anda tetapkan. Bawa paket atau kunci API Claude, ChatGPT, Grok, atau model Ollama lokal, dipilih per obrolan, lalu kendalikan dari ponsel dengan VOID Portal.</p>
         <div class="cta">
           <a class="btn primary" href="#install">Instal di Linux</a>
           <a class="btn" href="#portal">Dapatkan VOID Portal</a>
           <a class="btn" href="https://github.com/M4S4T0-V01D/void-workshop">Lihat kode sumber</a>
         </div>
         <ul class="chips">
-          <li>Paket Claude, kunci API, atau Ollama</li>
+          <li>Claude, ChatGPT, Grok, atau Ollama</li>
           <li class="c">GitHub &amp; Cloudflare bawaan</li>
           <li>Penghemat token</li>
           <li class="c">Terenkripsi ujung ke ujung</li>
@@ -183,7 +183,7 @@
           <li class="c">Lisensi MIT</li>
         </ul>
         <div class="shot video">
-          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="Tur 20 detik VOID Workshop: empat mode, diff yang menunggu persetujuan, VOID Portal di tiga ponsel, pull request GitHub, panel Cloudflare, dasbor token, tema dan bahasa"></video>
+          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="Tur 20 detik VOID Workshop: menu model dengan Claude, ChatGPT, Grok, dan Ollama, empat mode, diff yang menunggu persetujuan, VOID Portal di tiga ponsel, pull request GitHub, panel Cloudflare, dasbor token, tema dan bahasa"></video>
           <button type="button" class="sound"><span aria-hidden="true">🔊</span> Putar dengan suara</button>
         </div>
       </div>
@@ -358,13 +358,13 @@
 <span class="p">$</span> ./scripts/build.sh
 <span class="p">$</span> ./scripts/install.sh
 
-<span class="c"># 3. jalankan, lalu Settings → Sign-in &amp; API key: masuk dengan Claude, tempel kunci, atau pilih Ollama</span>
+<span class="c"># 3. jalankan, lalu Settings → Sign-in &amp; API key: masuk dengan Claude, tempel kunci, atau buka Provider &amp; model untuk memilih ChatGPT, Grok, atau Ollama</span>
 <span class="p">$</span> void-workshop</pre>
         <table>
           <tr><th>VOID Portal</th><td><code>cd remote/android &amp;&amp; ./gradlew :app:assembleRelease</code> (JDK 17), instal APK di ponsel Anda, dan pasangkan dengan <a href="#relay">relay Anda</a></td></tr>
           <tr><th>Perbarui</th><td><code>git pull &amp;&amp; ./scripts/build.sh &amp;&amp; ./scripts/install.sh</code></td></tr>
           <tr><th>Copot</th><td><code>./scripts/uninstall.sh</code> (tambahkan <code>--purge</code> untuk menghapus juga riwayat, pengaturan, dan kunci tersimpan)</td></tr>
-          <tr><th>Panduan</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Paket Claude</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">Pengaturan kunci API</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">Tagihan dan batas</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">Model keamanan</a> (dalam bahasa Inggris)</td></tr>
+          <tr><th>Panduan</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Paket Claude</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">Pengaturan kunci API</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/chatgpt-grok.md">ChatGPT &amp; Grok</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">Tagihan dan batas</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">Model keamanan</a> (dalam bahasa Inggris)</td></tr>
         </table>
       </div>
     </section>
@@ -373,7 +373,7 @@
       <div class="wrap">
         <h2>Pertanyaan</h2>
         <p class="sub">Jawaban singkat. Detailnya ada di panduan dalam repositori.</p>
-        <details><summary>Apakah gratis?</summary><p>VOID Workshop dan VOID Portal gratis dan open source (MIT). Anda hanya membayar model yang Anda gunakan: paket Claude, penggunaan Anthropic API di akun Console Anda sendiri, atau gratis dengan model Ollama lokal. Relay cukup dengan paket gratis Cloudflare.</p></details>
+        <details><summary>Apakah gratis?</summary><p>VOID Workshop dan VOID Portal gratis dan open source (MIT). Anda hanya membayar model yang Anda gunakan: paket Claude, penggunaan Anthropic API di akun Console Anda sendiri, penggunaan OpenAI atau xAI dengan kunci Anda sendiri, atau gratis dengan model Ollama lokal. Relay cukup dengan paket gratis Cloudflare.</p></details>
         <details><summary>Apakah kode atau kunci saya dikirim ke suatu tempat?</summary><p>Hanya ke penyedia model yang Anda pilih. Tidak ada telemetri dan tidak ada server pembuat. Kunci tetap di keyring desktop Anda, dan lalu lintas VOID Portal terenkripsi end-to-end melalui relay yang Anda deploy sendiri.</p></details>
         <details><summary>Apa bedanya dengan Claude Code?</summary><p>Ia menjalankan Claude Agent SDK yang sama di dalam jendela desktop yang dirancang untuk peninjauan: diff sebelum setiap penulisan, persetujuan untuk setiap perintah, terima dan tolak per file, sandbox, batas pengeluaran, dan remote di ponsel.</p></details>
         <details><summary>Berjalan di sistem apa saja?</summary><p>Linux (dikembangkan di Arch, berjalan di Debian/Ubuntu dan lainnya dengan WebKitGTK 4.1). VOID Portal memerlukan Android 8 atau lebih baru.</p></details>

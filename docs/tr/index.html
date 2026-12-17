@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VOID Workshop: Linux için onay öncelikli, açık kaynaklı yapay zekâ kodlama ajanı ve telefon kumandası VOID Portal</title>
-    <meta name="description" content="VOID Workshop, Claude Agent SDK üzerine kurulu, Linux masaüstü için ücretsiz ve açık kaynaklı bir kodlama ajanıdır. Claude aboneliğinizi, API anahtarınızı veya yerel Ollama modellerini kullanın; her yazmadan önce diff'i inceleyin ve her komutu onaylayın. VOID Portal ile Android telefonunuzdan uçtan uca şifrelemeyle kontrol edin." />
-    <meta name="keywords" content="yapay zekâ kodlama ajanı, yapay zekâ kodlama asistanı, Claude Agent SDK, Claude Code alternatifi, Linux masaüstü uygulaması, yerel yapay zekâ ile kodlama, Ollama, kod incelemesi, onaylar, Android kumanda, Tauri" />
+    <meta name="description" content="VOID Workshop, Claude Agent SDK üzerine kurulu, Linux masaüstü için ücretsiz ve açık kaynaklı bir kodlama ajanıdır. Claude aboneliğinizi veya API anahtarınızı, ChatGPT'yi, Grok'u ya da yerel Ollama modellerini her sohbet için ayrı seçerek kullanın; her yazmadan önce diff'i inceleyin ve her komutu onaylayın. VOID Portal ile Android telefonunuzdan uçtan uca şifrelemeyle kontrol edin." />
+    <meta name="keywords" content="yapay zekâ kodlama ajanı, yapay zekâ kodlama asistanı, Claude Agent SDK, Claude Code alternatifi, Linux masaüstü uygulaması, yerel yapay zekâ ile kodlama, Ollama, ChatGPT, Grok, OpenAI, kod incelemesi, onaylar, Android kumanda, Tauri" />
     <meta name="author" content="M4S4T0-V01D" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0b0a12" />
@@ -166,16 +166,16 @@
     <header class="hero">
       <div class="wrap">
         <img class="logo" src="../logo.svg" alt="VOID Workshop logosu" />
-        <a class="pill" href="#built"><b>Yeni</b> GitHub ve Cloudflare panelleri, token tasarrufu ve kullanım panosu</a>
+        <a class="pill" href="#built"><b>Yeni</b> ChatGPT ve Grok, her sohbet için ayrı seçilebilir</a>
         <h1>Kodunuz. Anahtarınız.<br /><span class="grad">Kararınız.</span></h1>
-        <p class="lead">VOID Workshop, Claude Agent SDK üzerine kurulu, Linux masaüstü için ücretsiz ve açık kaynaklı bir kodlama ajanıdır. Herhangi bir şeye dokunmadan önce plan yapar, her yazmadan önce diff gösterir, her komuttan önce sorar ve belirlediğiniz bütçede durur. Claude aboneliğinizi, API anahtarınızı veya yerel Ollama modellerini getirin ve VOID Portal ile telefonunuzdan yönetin.</p>
+        <p class="lead">VOID Workshop, Claude Agent SDK üzerine kurulu, Linux masaüstü için ücretsiz ve açık kaynaklı bir kodlama ajanıdır. Herhangi bir şeye dokunmadan önce plan yapar, her yazmadan önce diff gösterir, her komuttan önce sorar ve belirlediğiniz bütçede durur. Claude aboneliğinizi veya API anahtarınızı, ChatGPT'yi, Grok'u ya da yerel Ollama modellerini her sohbet için ayrı seçerek kullanın ve VOID Portal ile telefonunuzdan yönetin.</p>
         <div class="cta">
           <a class="btn primary" href="#install">Linux'a kur</a>
           <a class="btn" href="#portal">VOID Portal'ı edinin</a>
           <a class="btn" href="https://github.com/M4S4T0-V01D/void-workshop">Kaynak kodu görüntüle</a>
         </div>
         <ul class="chips">
-          <li>Claude planı, API anahtarı veya Ollama</li>
+          <li>Claude, ChatGPT, Grok veya Ollama</li>
           <li class="c">GitHub ve Cloudflare yerleşik</li>
           <li>Token tasarrufu</li>
           <li class="c">Uçtan uca şifreli</li>
@@ -183,7 +183,7 @@
           <li class="c">MIT lisanslı</li>
         </ul>
         <div class="shot video">
-          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="VOID Workshop’ta 20 saniyelik tur: dört mod, onay bekleyen bir diff, üç telefonda VOID Portal, bir GitHub pull request’i, Cloudflare paneli, token panosu, temalar ve diller"></video>
+          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="VOID Workshop’ta 20 saniyelik tur: Claude, ChatGPT, Grok ve Ollama içeren model menüsü, dört mod, onay bekleyen bir diff, üç telefonda VOID Portal, bir GitHub pull request’i, Cloudflare paneli, token panosu, temalar ve diller"></video>
           <button type="button" class="sound"><span aria-hidden="true">🔊</span> Sesli oynat</button>
         </div>
       </div>
@@ -358,13 +358,13 @@
 <span class="p">$</span> ./scripts/build.sh
 <span class="p">$</span> ./scripts/install.sh
 
-<span class="c"># 3. başlatın, ardından Settings → Sign-in &amp; API key: Claude ile giriş yapın, bir anahtar yapıştırın veya Ollama'yı seçin</span>
+<span class="c"># 3. başlatın, ardından Settings → Sign-in &amp; API key: Claude ile giriş yapın, bir anahtar yapıştırın ya da Provider &amp; model bölümünden ChatGPT, Grok veya Ollama'yı seçin</span>
 <span class="p">$</span> void-workshop</pre>
         <table>
           <tr><th>VOID Portal</th><td><code>cd remote/android &amp;&amp; ./gradlew :app:assembleRelease</code> (JDK 17), APK'yı telefonunuza kurun ve <a href="#relay">relay'inizle</a> eşleştirin</td></tr>
           <tr><th>Güncelleme</th><td><code>git pull &amp;&amp; ./scripts/build.sh &amp;&amp; ./scripts/install.sh</code></td></tr>
           <tr><th>Kaldırma</th><td><code>./scripts/uninstall.sh</code> (geçmişi, ayarları ve kayıtlı anahtarı da silmek için <code>--purge</code> ekleyin)</td></tr>
-          <tr><th>Kılavuzlar</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Claude aboneliği</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">API anahtarı kurulumu</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">Faturalama ve limitler</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">Güvenlik modeli</a> (İngilizce)</td></tr>
+          <tr><th>Kılavuzlar</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Claude aboneliği</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">API anahtarı kurulumu</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/chatgpt-grok.md">ChatGPT &amp; Grok</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">Faturalama ve limitler</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">Güvenlik modeli</a> (İngilizce)</td></tr>
         </table>
       </div>
     </section>
@@ -373,7 +373,7 @@
       <div class="wrap">
         <h2>Sorular</h2>
         <p class="sub">Kısa yanıtlar. Ayrıntılar depodaki kılavuzlarda.</p>
-        <details><summary>Ücretsiz mi?</summary><p>VOID Workshop ve VOID Portal ücretsiz ve açık kaynaklıdır (MIT). Yalnızca kullandığınız model için ödeme yaparsınız: Claude aboneliği, kendi Console hesabınızdaki Anthropic API kullanımı veya yerel Ollama modelleriyle hiçbir şey. Relay, Cloudflare'in ücretsiz planına sığar.</p></details>
+        <details><summary>Ücretsiz mi?</summary><p>VOID Workshop ve VOID Portal ücretsiz ve açık kaynaklıdır (MIT). Yalnızca kullandığınız model için ödeme yaparsınız: Claude aboneliği, kendi Console hesabınızdaki Anthropic API kullanımı, kendi anahtarınızla OpenAI veya xAI kullanımı ya da yerel Ollama modelleriyle hiçbir şey. Relay, Cloudflare'in ücretsiz planına sığar.</p></details>
         <details><summary>Kodum veya anahtarım bir yere gönderiliyor mu?</summary><p>Yalnızca seçtiğiniz model sağlayıcısına. Telemetri yok, geliştirici sunucusu yok. Anahtarlar masaüstü anahtarlığınızda kalır ve VOID Portal trafiği kendi kurduğunuz relay üzerinden uçtan uca şifrelenir.</p></details>
         <details><summary>Claude Code'dan farkı ne?</summary><p>Aynı Claude Agent SDK'yı incelemeye göre tasarlanmış bir masaüstü penceresinde çalıştırır: her yazmadan önce diff, her komut için onay, dosya bazında kabul ve ret, korumalı alan, harcama limitleri ve telefon kumandası.</p></details>
         <details><summary>Hangi sistemlerde çalışır?</summary><p>Linux (Arch üzerinde geliştirildi; WebKitGTK 4.1 bulunan Debian/Ubuntu ve diğerlerinde çalışır). VOID Portal için Android 8 veya üstü gerekir.</p></details>

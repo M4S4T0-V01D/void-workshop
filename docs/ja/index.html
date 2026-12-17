@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VOID Workshop：承認ファーストのオープンソース Linux 向け AI コーディングエージェントと、スマホリモコン VOID Portal</title>
-    <meta name="description" content="VOID Workshop は Claude Agent SDK をベースにした、無料でオープンソースの Linux デスクトップ向けコーディングエージェントです。Claude のプラン、API キー、ローカルの Ollama モデルが使えます。書き込みの前には必ず diff を確認し、コマンドはすべて承認制。VOID Portal を使えば Android スマホからエンドツーエンド暗号化で操作できます。" />
-    <meta name="keywords" content="AI コーディングエージェント, AI コーディングアシスタント, Claude Agent SDK, Claude Code 代替, Linux デスクトップアプリ, ローカル AI コーディング, Ollama, コードレビュー, 承認, Android リモコン, Tauri" />
+    <meta name="description" content="VOID Workshop は Claude Agent SDK をベースにした、無料でオープンソースの Linux デスクトップ向けコーディングエージェントです。Claude のプランや API キー、ChatGPT、Grok、ローカルの Ollama モデルをチャットごとに選んで使えます。書き込みの前には必ず diff を確認し、コマンドはすべて承認制。VOID Portal を使えば Android スマホからエンドツーエンド暗号化で操作できます。" />
+    <meta name="keywords" content="AI コーディングエージェント, AI コーディングアシスタント, Claude Agent SDK, Claude Code 代替, Linux デスクトップアプリ, ローカル AI コーディング, Ollama, ChatGPT, Grok, OpenAI, コードレビュー, 承認, Android リモコン, Tauri" />
     <meta name="author" content="M4S4T0-V01D" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0b0a12" />
@@ -166,16 +166,16 @@
     <header class="hero">
       <div class="wrap">
         <img class="logo" src="../logo.svg" alt="VOID Workshop のロゴ" />
-        <a class="pill" href="#built"><b>新機能</b> GitHub・Cloudflare パネル、トークンセーバー、使用量ダッシュボード</a>
+        <a class="pill" href="#built"><b>新機能</b> ChatGPT と Grok に対応、チャットごとに選択可能</a>
         <h1>あなたのコード。あなたのキー。<br /><span class="grad">あなたの承認。</span></h1>
-        <p class="lead">VOID Workshop は Claude Agent SDK をベースにした、無料でオープンソースの Linux デスクトップ向けコーディングエージェントです。何かに手を付ける前に計画を立て、書き込みの前には diff を見せ、コマンドの前には必ず確認し、設定した予算で止まります。Claude のプラン、API キー、ローカルの Ollama モデルのどれでも使え、VOID Portal でスマホから操作できます。</p>
+        <p class="lead">VOID Workshop は Claude Agent SDK をベースにした、無料でオープンソースの Linux デスクトップ向けコーディングエージェントです。何かに手を付ける前に計画を立て、書き込みの前には diff を見せ、コマンドの前には必ず確認し、設定した予算で止まります。Claude のプランや API キー、ChatGPT、Grok、ローカルの Ollama モデルをチャットごとに選んで使え、VOID Portal でスマホから操作できます。</p>
         <div class="cta">
           <a class="btn primary" href="#install">Linux にインストール</a>
           <a class="btn" href="#portal">VOID Portal を入手</a>
           <a class="btn" href="https://github.com/M4S4T0-V01D/void-workshop">ソースを見る</a>
         </div>
         <ul class="chips">
-          <li>Claude プラン・API キー・Ollama</li>
+          <li>Claude・ChatGPT・Grok・Ollama</li>
           <li class="c">GitHub と Cloudflare を内蔵</li>
           <li>トークンセーバー</li>
           <li class="c">エンドツーエンド暗号化</li>
@@ -183,7 +183,7 @@
           <li class="c">MIT ライセンス</li>
         </ul>
         <div class="shot video">
-          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="VOID Workshop の 20 秒ツアー：4 つのモード、承認待ちの差分、3 台のスマホで動く VOID Portal、GitHub のプルリクエスト、Cloudflare パネル、トークンダッシュボード、テーマと言語"></video>
+          <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="VOID Workshop の 20 秒ツアー：Claude・ChatGPT・Grok・Ollama のモデルメニュー、4 つのモード、承認待ちの差分、3 台のスマホで動く VOID Portal、GitHub のプルリクエスト、Cloudflare パネル、トークンダッシュボード、テーマと言語"></video>
           <button type="button" class="sound"><span aria-hidden="true">🔊</span> 音声付きで再生</button>
         </div>
       </div>
@@ -358,13 +358,13 @@
 <span class="p">$</span> ./scripts/build.sh
 <span class="p">$</span> ./scripts/install.sh
 
-<span class="c"># 3. 起動して Settings → Sign-in &amp; API key へ：Claude でサインイン、キーを貼り付け、または Ollama を選択</span>
+<span class="c"># 3. 起動して Settings → Sign-in &amp; API key へ：Claude でサインイン、キーを貼り付け、または Provider &amp; model で ChatGPT・Grok・Ollama を選択</span>
 <span class="p">$</span> void-workshop</pre>
         <table>
           <tr><th>VOID Portal</th><td><code>cd remote/android &amp;&amp; ./gradlew :app:assembleRelease</code>（JDK 17）で APK を作ってスマホにインストールし、<a href="#relay">自分のリレー</a>とペアリング</td></tr>
           <tr><th>アップデート</th><td><code>git pull &amp;&amp; ./scripts/build.sh &amp;&amp; ./scripts/install.sh</code></td></tr>
           <tr><th>アンインストール</th><td><code>./scripts/uninstall.sh</code>（<code>--purge</code> を付けると履歴、設定、保存したキーも削除）</td></tr>
-          <tr><th>ガイド</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Claude のプラン</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">API キーの設定</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">課金と上限</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">セキュリティモデル</a>（英語）</td></tr>
+          <tr><th>ガイド</th><td><a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/claude-plan.md">Claude のプラン</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/api-key.md">API キーの設定</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/ollama.md">Ollama</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/chatgpt-grok.md">ChatGPT &amp; Grok</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/billing.md">課金と上限</a> · <a href="https://github.com/M4S4T0-V01D/void-workshop/blob/main/guides/security.md">セキュリティモデル</a>（英語）</td></tr>
         </table>
       </div>
     </section>
@@ -373,7 +373,7 @@
       <div class="wrap">
         <h2>よくある質問</h2>
         <p class="sub">短い答えです。詳しくはリポジトリのガイドをどうぞ。</p>
-        <details><summary>無料ですか？</summary><p>VOID Workshop と VOID Portal は無料のオープンソース（MIT）です。お金がかかるのは使うモデルの分だけ：Claude のプラン、自分の Console アカウントでの Anthropic API 利用、ローカルの Ollama モデルなら無料です。リレーは Cloudflare の無料プランに収まります。</p></details>
+        <details><summary>無料ですか？</summary><p>VOID Workshop と VOID Portal は無料のオープンソース（MIT）です。お金がかかるのは使うモデルの分だけ：Claude のプラン、自分の Console アカウントでの Anthropic API 利用、自分のキーでの OpenAI・xAI の利用。ローカルの Ollama モデルなら無料です。リレーは Cloudflare の無料プランに収まります。</p></details>
         <details><summary>コードやキーがどこかに送られますか？</summary><p>送られるのは選んだモデルプロバイダだけです。テレメトリも作者のサーバーもありません。キーはデスクトップのキーリングに保存され、VOID Portal の通信は自分でデプロイしたリレーを通してエンドツーエンドで暗号化されます。</p></details>
         <details><summary>Claude Code とは何が違いますか？</summary><p>同じ Claude Agent SDK を、レビューを中心に作られたデスクトップウィンドウで動かします。書き込み前の diff、コマンドごとの承認、ファイル単位の採用と却下、サンドボックス、利用額の上限、そしてスマホのリモコン。</p></details>
         <details><summary>どのシステムで動きますか？</summary><p>Linux です（Arch で開発、WebKitGTK 4.1 のある Debian/Ubuntu などでも動作）。VOID Portal には Android 8 以降が必要です。</p></details>

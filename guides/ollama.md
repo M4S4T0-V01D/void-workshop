@@ -23,4 +23,4 @@ For an Ollama session the runtime gets `ANTHROPIC_BASE_URL` set to the Ollama ad
 
 ## What about ChatGPT?
 
-The free ChatGPT plan has no API, and tools that drive it through a web login break OpenAI's terms, so VOID Workshop does not support it. OpenAI's open-weight `gpt-oss` models run in Ollama and work through this provider.
+GPT and Grok models work with your own OpenAI or xAI API key, see [chatgpt-grok.md](chatgpt-grok.md). The ChatGPT app itself has no API, and tools that drive it through a web login break OpenAI's terms, so it is not supported. OpenAI's open-weight `gpt-oss` models also run in Ollama and work through this provider for free.
