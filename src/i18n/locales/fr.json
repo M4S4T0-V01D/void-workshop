@@ -1271,5 +1271,17 @@
   "Email (optional)": "E-mail (facultatif)",
   "e.g. Ada Lovelace": "p. ex. Ada Lovelace",
   "Not an email address": "Adresse e-mail invalide",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Tout ce que fait l'agent est signé de ce nom : commits (comme auteur et committer git), pull requests, notes de version et documentation. Il ne signe jamais rien au nom de Claude ni d'une autre IA. Laissez vide pour utiliser votre identité git."
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Tout ce que fait l'agent est signé de ce nom : commits (comme auteur et committer git), pull requests, notes de version et documentation. Il ne signe jamais rien au nom de Claude ni d'une autre IA. Laissez vide pour utiliser votre identité git.",
+  "No {name} API key configured.": "Aucune clé API {name} configurée.",
+  "The stored {name} API key is not valid.": "La clé API {name} enregistrée n'est pas valide.",
+  "{name} (billed to your API key)": "{name} (facturé sur votre clé API)",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "C'est le choix par défaut pour les nouvelles discussions. Chaque discussion garde son propre fournisseur ; changez-le depuis le menu des modèles sous la zone de message.",
+  "(OpenAI API key)": "(clé API OpenAI)",
+  "(xAI API key)": "(clé API xAI)",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "La liste provient de l'API Models de {company} pour votre clé, filtrée sur les modèles de discussion.",
+  "Save a key to load models": "Enregistrez une clé pour charger les modèles",
+  "Key stored and checked with {company}.": "Clé enregistrée et vérifiée auprès de {company}.",
+  "{company} API key": "Clé API {company}",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "Les requêtes partent de cet ordinateur directement vers {company} et sont facturées sur votre clé. L'agent a été conçu pour Claude : les outils fonctionnent, mais la qualité dépend du modèle. Les limites de dépenses, l'effort et la recherche web ne s'appliquent pas ici ; fixez donc une limite d'utilisation dans votre compte {company}.",
+  "Create a key at:": "Créer une clé sur :"
 }

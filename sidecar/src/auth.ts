@@ -2,6 +2,7 @@ import os from 'node:os';
 import Anthropic from '@anthropic-ai/sdk';
 import type { KeyStore } from './keystore.js';
 import { validateApiKeyFormat } from './keystore.js';
+import { GATEWAY_LABEL, UPSTREAM_BASE, type GatewayProvider } from './gateway.js';
 import { OLLAMA_URL_RE, normalizeOllamaUrl, type Provider } from './settings.js';
 
 export const API_BASE_URL = 'https://api.anthropic.com';
@@ -25,7 +26,7 @@ export type VerifyOutcome =
 
 /** Store flag holding the cached model list for each provider. */
 export function modelsFlagKey(provider: Provider): string {
-  return provider === 'ollama' ? 'models:ollama' : 'models';
+  return provider === 'anthropic' ? 'models' : `models:${provider}`;
 }
 
 /** Only tests may point the client at a local fake server. */
@@ -113,6 +114,63 @@ export async function listOllamaModels(ollamaUrl: string, fetchFn: typeof fetch 
     return { ok: true, models, checkedAt };
   } catch {
     return { ok: false, kind: 'api-error', message: 'Ollama returned an unexpected model list.', checkedAt };
+  }
+}
+
+/** Model families that cannot hold a chat with tools: embeddings, speech, images, moderation and the like. */
+const NON_CHAT_MODEL = /embed|tts|whisper|dall-e|image|audio|realtime|transcribe|moderation|search|-instruct|babbage|davinci|codex-mini|computer-use|vision-preview|sora/i;
+
+/** Keep the models of a provider's list that the agent can use: OpenAI's GPT and o-series, xAI's Grok. */
+export function isChatModel(provider: GatewayProvider, id: string): boolean {
+  if (NON_CHAT_MODEL.test(id)) return false;
+  return provider === 'openai' ? /^(?:gpt-|o\d|chatgpt-)/i.test(id) : /^grok-/i.test(id);
+}
+
+/**
+ * List the models an OpenAI or xAI key can use (GET /v1/models, free and read-only). This also checks
+ * the key: a 401 means it is wrong or revoked.
+ */
+export async function listChatModels(provider: GatewayProvider, keys: KeyStore, fetchFn: typeof fetch = fetch): Promise<VerifyOutcome> {
+  const checkedAt = Date.now();
+  const name = GATEWAY_LABEL[provider];
+  let key: string;
+  try {
+    const found = await keys.read();
+    if (!found) return { ok: false, kind: 'missing-key', message: `No ${name} API key is stored. Add one in Settings → Model.`, checkedAt };
+    key = found.key;
+  } catch (err) {
+    return { ok: false, kind: 'missing-key', message: (err as Error).message, checkedAt };
+  }
+  let res: Response;
+  try {
+    res = await fetchFn(`${UPSTREAM_BASE[provider]}/models`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20_000) });
+  } catch {
+    return { ok: false, kind: 'network', message: `Could not reach ${name}. Check the internet connection.`, checkedAt };
+  }
+  if (res.status === 401) return { ok: false, kind: 'invalid-key', message: `${name} rejected the API key. Check it or create a new one.`, checkedAt };
+  if (res.status === 403) return { ok: false, kind: 'permission', message: `The ${name} key may not list models (check its permissions).`, checkedAt };
+  if (res.status === 429) return { ok: false, kind: 'rate-limited', message: `${name} is rate limiting this key. Try again in a minute.`, checkedAt };
+  if (!res.ok) return { ok: false, kind: 'api-error', message: `${name} answered ${res.status} for /models.`, checkedAt };
+  try {
+    const body = (await res.json()) as { data?: { id?: string; created?: number }[] };
+    const models: ModelEntry[] = [];
+    for (const m of body.data ?? []) {
+      if (!m.id || m.id.length > 120 || !isChatModel(provider, m.id)) continue;
+      models.push({
+        id: m.id,
+        displayName: m.id,
+        createdAt: typeof m.created === 'number' ? new Date(m.created * 1000).toISOString() : null,
+        maxInputTokens: null,
+        maxOutputTokens: null,
+      });
+      if (models.length >= 200) break;
+    }
+    // Newest first, like the Anthropic list.
+    models.sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '') || a.id.localeCompare(b.id));
+    if (models.length === 0) return { ok: false, kind: 'api-error', message: `${name} lists no chat models for this key.`, checkedAt };
+    return { ok: true, models, checkedAt };
+  } catch {
+    return { ok: false, kind: 'api-error', message: `${name} returned an unexpected model list.`, checkedAt };
   }
 }
 

@@ -22,6 +22,7 @@ import {
   Unplug,
 } from 'lucide-react';
 import { call, errorText, onSidecarEvent } from '../api';
+import { PROVIDER_LABEL } from '../types';
 import type {
   AdminStatus,
   AgentMode,
@@ -31,6 +32,7 @@ import type {
   Project,
   ProjectPermissions,
   Provider,
+  GatewayProvider,
   Settings,
   PortalInfo,
   PortalStatus,
@@ -83,6 +85,7 @@ export function SettingsDialog({
   onSettings,
   onAuth,
   onModels,
+  onProviderKeys,
   onPermissions,
   onBillingCleared,
   onSubscription,
@@ -97,7 +100,8 @@ export function SettingsDialog({
   onClose: () => void;
   onSettings: (s: Settings) => void;
   onAuth: (s: KeyStatus) => void;
-  onModels: (m: ModelEntry[], verify: VerifyResult) => void;
+  onModels: (provider: Provider, m: ModelEntry[], verify: VerifyResult) => void;
+  onProviderKeys: (k: Partial<Record<GatewayProvider, KeyStatus>>) => void;
   onPermissions: (p: ProjectPermissions) => void;
   onBillingCleared: () => void;
   onSubscription: (s: SubscriptionStatus, models: ModelEntry[]) => void;
@@ -162,12 +166,13 @@ export function SettingsDialog({
             <KeySection
               init={init}
               onAuth={onAuth}
-              // The Anthropic list only becomes the active one while Anthropic is the provider.
-              onModels={(m, v) => settings.provider === 'anthropic' && onModels(m, v)}
+              onModels={(m, v) => onModels('anthropic', m, v)}
               toast={toast}
             />
           )}
-          {section === 'model' && <ModelSection init={init} settings={settings} save={save} onModels={onModels} toast={toast} />}
+          {section === 'model' && (
+            <ModelSection init={init} settings={settings} save={save} onModels={onModels} onProviderKeys={onProviderKeys} toast={toast} />
+          )}
           {section === 'prompts' && (
             <PromptSettings settings={settings} save={save} project={project} models={init.models?.models ?? []} toast={toast} />
           )}
@@ -194,56 +199,86 @@ export function SettingsDialog({
 
 // ---------------------------------------------------------------------------------------------
 
+const PROVIDER_COMPANY: Record<GatewayProvider, string> = { openai: 'OpenAI', xai: 'xAI' };
+const PROVIDER_KEYS_URL: Record<GatewayProvider, string> = { openai: 'https://platform.openai.com/api-keys', xai: 'https://console.x.ai' };
+
 function ModelSection({
   init,
   settings,
   save,
   onModels,
+  onProviderKeys,
   toast,
 }: {
   init: InitData;
   settings: Settings;
   save: (p: Partial<Settings>) => Promise<void>;
-  onModels: (m: ModelEntry[], v: VerifyResult) => void;
+  onModels: (provider: Provider, m: ModelEntry[], v: VerifyResult) => void;
+  onProviderKeys: (k: Partial<Record<GatewayProvider, KeyStatus>>) => void;
   toast: (t: 'info' | 'warn' | 'error', m: string) => void;
 }) {
   const [models, setModels] = useState<ModelEntry[]>(init.models?.models ?? []);
   const [checkedAt, setCheckedAt] = useState(init.models?.checkedAt ?? 0);
   const [busy, setBusy] = useState(false);
   const [ollamaUrl, setOllamaUrl] = useState(settings.ollamaUrl);
-  const local = settings.provider === 'ollama';
-  const refresh = async () => {
+  const [keys, setKeys] = useState(init.providerKeys ?? {});
+  const provider = settings.provider;
+  const local = provider === 'ollama';
+  const gateway = provider === 'openai' || provider === 'xai' ? provider : null;
+  const showList = (p: Provider, res: VerifyResult) => {
+    const list = res.ok && res.models ? res.models : [];
+    setModels(list);
+    setCheckedAt(res.ok ? res.checkedAt : 0);
+    onModels(p, list, res);
+  };
+  const refresh = async (p: Provider = provider) => {
     setBusy(true);
     try {
-      const res = await call<VerifyResult>('models.refresh');
-      if (res.ok && res.models) {
-        setModels(res.models);
-        setCheckedAt(res.checkedAt);
-        onModels(res.models, res);
-      } else {
-        setModels([]);
-        setCheckedAt(0);
-        onModels([], res);
-        toast('error', res.message ?? t('Could not list models'));
-      }
+      const res = await call<VerifyResult>('models.refresh', { provider: p });
+      showList(p, res);
+      if (!res.ok) toast('error', res.message ?? t('Could not list models'));
     } catch (err) {
       toast('error', errorText(err));
     } finally {
       setBusy(false);
     }
   };
-  const switchProvider = async (provider: Provider) => {
-    await save({ provider });
-    await refresh();
+  const switchProvider = async (p: Provider) => {
+    await save({ provider: p });
+    // Without a key there is nothing to list yet; show the key field instead of an error.
+    if ((p === 'openai' || p === 'xai') && !keys[p]?.configured) {
+      setModels([]);
+      setCheckedAt(0);
+      return;
+    }
+    await refresh(p);
+  };
+  const updateKeys = (p: GatewayProvider, status: KeyStatus) => {
+    const next = { ...keys, [p]: status };
+    setKeys(next);
+    onProviderKeys(next);
   };
   return (
     <>
       <h4>{t('Provider')}</h4>
+      <p className="muted">{t('This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.')}</p>
       <div className="row wrap">
         <label className="check">
-          <input type="radio" checked={!local} disabled={busy} onChange={() => void switchProvider('anthropic')} />
+          <input type="radio" checked={provider === 'anthropic'} disabled={busy} onChange={() => void switchProvider('anthropic')} />
           <span>
             {t('Anthropic')} <span className="muted">{t('(Claude plan or Console API key)')}</span>
+          </span>
+        </label>
+        <label className="check">
+          <input type="radio" checked={provider === 'openai'} disabled={busy} onChange={() => void switchProvider('openai')} />
+          <span>
+            {PROVIDER_LABEL.openai} <span className="muted">{t('(OpenAI API key)')}</span>
+          </span>
+        </label>
+        <label className="check">
+          <input type="radio" checked={provider === 'xai'} disabled={busy} onChange={() => void switchProvider('xai')} />
+          <span>
+            {PROVIDER_LABEL.xai} <span className="muted">{t('(xAI API key)')}</span>
           </span>
         </label>
         <label className="check">
@@ -253,6 +288,19 @@ function ModelSection({
           </span>
         </label>
       </div>
+      {gateway && (
+        <ProviderKeyField
+          key={gateway}
+          provider={gateway}
+          status={keys[gateway] ?? null}
+          secretServiceAvailable={init.auth.secretServiceAvailable}
+          busy={busy}
+          setBusy={setBusy}
+          onStatus={(st) => updateKeys(gateway, st)}
+          onList={(res) => showList(gateway, res)}
+          toast={toast}
+        />
+      )}
       {local && (
         <>
           <label className="field">
@@ -263,7 +311,7 @@ function ModelSection({
               value={ollamaUrl}
               onChange={(e) => setOllamaUrl(e.target.value)}
               onBlur={() => {
-                if (ollamaUrl !== settings.ollamaUrl) void save({ ollamaUrl }).then(refresh);
+                if (ollamaUrl !== settings.ollamaUrl) void save({ ollamaUrl }).then(() => refresh());
               }}
             />
             <span className="muted">{t('Must be on this computer (http://127.0.0.1:11434 by default). Start Ollama with `ollama serve`.')}</span>
@@ -279,25 +327,29 @@ function ModelSection({
       <p>
         {local
           ? t('The list shows the models installed in your Ollama server. Run `ollama pull <model>`, then Refresh.')
-          : t(
+          : gateway
+            ? t('The list comes from the {company} Models API for your key, filtered to chat models.', { company: PROVIDER_COMPANY[gateway] })
+            : t(
               'The list comes from the Anthropic Models API for your key, so it only shows models your organization can use. No model IDs are built into the app.',
             )}
       </p>
       <div className="row">
         <select className="select" value={settings.model ?? ''} onChange={(e) => void save({ model: e.target.value || null })} disabled={!models.length}>
-          <option value="">{models.length ? t('Choose a model…') : local ? t('Refresh to load Ollama models') : t('Verify your key to load models')}</option>
+          <option value="">
+            {models.length ? t('Choose a model…') : local ? t('Refresh to load Ollama models') : gateway ? t('Save a key to load models') : t('Verify your key to load models')}
+          </option>
           {models.map((m) => (
             <option key={m.id} value={m.id}>
               {m.displayName} ({m.id})
             </option>
           ))}
         </select>
-        <button className="btn" onClick={() => void refresh()} disabled={busy}>
+        <button className="btn" onClick={() => void refresh()} disabled={busy || (!!gateway && !keys[gateway]?.configured)}>
           <RefreshCw size={14} className={busy ? 'spin' : ''} /> {t('Refresh')}
         </button>
       </div>
       {checkedAt > 0 && <span className="muted">{t('List fetched {when}.', { when: timeAgo(checkedAt) })}</span>}
-      {!local && (
+      {provider === 'anthropic' && (
         <>
           <Callout tone="info">
             {t(
@@ -329,6 +381,114 @@ function ModelSection({
           onChange={(e) => void save({ maxOutputTokens: Number(e.target.value) })}
         />
       </label>
+    </>
+  );
+}
+
+function ProviderKeyField({
+  provider,
+  status,
+  secretServiceAvailable,
+  busy,
+  setBusy,
+  onStatus,
+  onList,
+  toast,
+}: {
+  provider: GatewayProvider;
+  status: KeyStatus | null;
+  secretServiceAvailable: boolean;
+  busy: boolean;
+  setBusy: (b: boolean) => void;
+  onStatus: (s: KeyStatus) => void;
+  onList: (res: VerifyResult) => void;
+  toast: (t: 'info' | 'warn' | 'error', m: string) => void;
+}) {
+  const [key, setKey] = useState('');
+  const [backend, setBackend] = useState<'secret-service' | 'file'>(secretServiceAvailable ? 'secret-service' : 'file');
+  const company = PROVIDER_COMPANY[provider];
+  const store = async () => {
+    setBusy(true);
+    try {
+      const res = await call<{ status: KeyStatus; outcome: VerifyResult }>('providerKey.set', { provider, key, backend });
+      setKey('');
+      onStatus(res.status);
+      onList(res.outcome);
+      if (res.outcome.ok) toast('info', t('Key stored and checked with {company}.', { company }));
+      else toast('error', res.outcome.message ?? t('Could not list models'));
+    } catch (err) {
+      toast('error', errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async () => {
+    setBusy(true);
+    try {
+      onStatus(await call<KeyStatus>('providerKey.delete', { provider }));
+      onList({ ok: true, checkedAt: 0, models: [] });
+      toast('info', t('Key removed from this computer.'));
+    } catch (err) {
+      toast('error', errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <h4>{t('{company} API key', { company })}</h4>
+      <div className="kv">
+        <span className="k">{t('Status')}</span>
+        <span className="row">
+          <span className={`dot ${status?.configured && status.formatOk ? 'ok' : status?.configured ? 'warn' : 'bad'}`} />
+          {status?.configured ? (status.formatOk ? t('Key stored') : t('Stored key is invalid')) : t('No key configured')}
+        </span>
+        <span className="k">{t('Fingerprint')}</span>
+        <span className="mono">{status?.fingerprint ? t('{fingerprint} (SHA-256 prefix, not the key)', { fingerprint: status.fingerprint }) : '—'}</span>
+      </div>
+      {status?.problem && <Callout tone="bad">{status.problem}</Callout>}
+      <Callout tone="info">
+        {t(
+          'Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.',
+          { company },
+        )}
+      </Callout>
+      <span className="muted">{t('Create a key at:')}</span>
+      <CopyLink url={PROVIDER_KEYS_URL[provider]} />
+      <label className="field">
+        {status?.configured ? t('Replace the key') : t('API key')}
+        <input
+          className="input mono"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={provider === 'openai' ? 'sk-…' : 'xai-…'}
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+        />
+      </label>
+      <div className="row wrap">
+        <label className="check">
+          <input type="radio" checked={backend === 'secret-service'} disabled={!secretServiceAvailable} onChange={() => setBackend('secret-service')} />
+          <span>
+            {t('Desktop Secret Service')} <span className="muted">{secretServiceAvailable ? t('(recommended)') : t('(not available)')}</span>
+          </span>
+        </label>
+        <label className="check">
+          <input type="radio" checked={backend === 'file'} onChange={() => setBackend('file')} />
+          <span>
+            {t('Owner-only file')} <span className="muted">{t('(headless setups)')}</span>
+          </span>
+        </label>
+      </div>
+      <div className="row">
+        <button className="btn primary" disabled={!key.trim() || busy} onClick={() => void store()}>
+          <KeyRound size={14} /> {t('Save key')}
+        </button>
+        <button className="btn" disabled={!status?.configured || busy} onClick={() => void remove()}>
+          <Trash2 size={14} /> {t('Remove')}
+        </button>
+      </div>
     </>
   );
 }

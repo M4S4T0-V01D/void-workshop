@@ -27,6 +27,7 @@ import type {
   PortalInfo,
   PreparedCommand,
   Project,
+  Provider,
   QueuedMessage,
   ReviewEntry,
   Settings,
@@ -54,7 +55,7 @@ import { SettingsDialog, type SettingsSection } from './components/SettingsDialo
 import { ConfirmDialog, StateBadge, Toasts, formatUsd, timeAgo } from './components/common';
 import logo from './assets/logo.svg';
 import type { TaskEvent } from './types';
-import { effectiveAuth } from './account';
+import { effectiveAuth, providerModels } from './account';
 import { WelcomeLanguage, shouldWelcome } from './components/WelcomeLanguage';
 import { msg, resolveLanguage, setLanguage, t, tn, tx, useLanguage } from './i18n';
 
@@ -336,7 +337,14 @@ export default function App() {
           case 'auth.subscription': {
             const r = payload as { status: InitData['subscription']; models: ModelEntry[] };
             setInit((i) =>
-              i ? { ...i, subscription: r.status, models: i.settings.provider === 'anthropic' ? { models: r.models, checkedAt: Date.now() } : i.models } : i,
+              i
+                ? {
+                    ...i,
+                    subscription: r.status,
+                    models: i.settings.provider === 'anthropic' ? { models: r.models, checkedAt: Date.now() } : i.models,
+                    providerModels: { ...i.providerModels, anthropic: r.models },
+                  }
+                : i,
             );
             return;
           }
@@ -498,17 +506,20 @@ export default function App() {
     if (activeRef.current) void call('task.setMode', { taskId: activeRef.current, mode: m }).catch((err) => toast('error', errorText(err)));
   };
 
-  const changeModel = async (model: string) => {
+  const changeModel = async (model: string, provider: Provider) => {
     const t = tasks.find((x) => x.id === activeRef.current);
     if (t && t.state !== 'cancelled') {
       try {
-        const updated = await call<Task>('task.setModel', { taskId: t.id, model });
+        const updated = await call<Task>('task.setModel', { taskId: t.id, model, provider });
         setTasks((ts) => ts.map((x) => (x.id === updated.id ? updated : x)));
       } catch (err) {
         return toast('error', errorText(err));
       }
     }
-    await saveSettings({ model });
+    // The pick also becomes the default for new chats; init.models follows the default provider.
+    const list = init ? providerModels(init, provider) : [];
+    await saveSettings({ model, provider });
+    setInit((i) => (i && i.settings.provider === provider ? { ...i, models: { models: list, checkedAt: i.models?.checkedAt ?? Date.now() } } : i));
   };
 
   const doStart = async (prompt: string, imageIds: string[] = [], profile?: string, worktree?: boolean): Promise<boolean> => {
@@ -542,7 +553,7 @@ export default function App() {
     const threshold = init?.settings.confirmTaskBudgetAboveUsd;
     if (
       init &&
-      init.settings.provider !== 'ollama' &&
+      init.settings.provider === 'anthropic' &&
       effectiveAuth(init).auth === 'api-key' &&
       threshold !== null &&
       threshold !== undefined &&
@@ -696,7 +707,7 @@ export default function App() {
       mode={mode}
       onModeChange={changeMode}
       model={active && active.state !== 'cancelled' ? active.model : init.settings.model}
-      onModelChange={(m) => void changeModel(m)}
+      onModelChange={(m, p) => void changeModel(m, p)}
       onAccountChange={(a) => void saveSettings({ anthropicAuth: a })}
       queue={queue}
       context={context}
@@ -1205,11 +1216,31 @@ export default function App() {
           }}
           onSettings={(s) => setInit((i) => (i ? { ...i, settings: s } : i))}
           onAuth={(a) => setInit((i) => (i ? { ...i, auth: a } : i))}
-          onModels={(models, v) => setInit((i) => (i ? { ...i, models: { models, checkedAt: v.checkedAt } } : i))}
+          onModels={(provider, models, v) =>
+            setInit((i) =>
+              i
+                ? {
+                    ...i,
+                    models: i.settings.provider === provider ? { models, checkedAt: v.checkedAt } : i.models,
+                    providerModels: { ...i.providerModels, [provider]: models },
+                  }
+                : i,
+            )
+          }
+          onProviderKeys={(providerKeys) => setInit((i) => (i ? { ...i, providerKeys } : i))}
           onPermissions={(perm) => setProject((p) => (p ? { ...p, permissions: perm } : p))}
           onBillingCleared={() => setInit((i) => (i ? { ...i, billingBlocked: null } : i))}
           onSubscription={(sub, models) =>
-            setInit((i) => (i ? { ...i, subscription: sub, models: i.settings.provider === 'anthropic' ? { models, checkedAt: Date.now() } : i.models } : i))
+            setInit((i) =>
+              i
+                ? {
+                    ...i,
+                    subscription: sub,
+                    models: i.settings.provider === 'anthropic' ? { models, checkedAt: Date.now() } : i.models,
+                    providerModels: { ...i.providerModels, anthropic: models },
+                  }
+                : i,
+            )
           }
           onAdmin={(a) => setInit((i) => (i ? { ...i, admin: a } : i))}
           onEditUi={() => {

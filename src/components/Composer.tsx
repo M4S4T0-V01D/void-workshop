@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowUp,
   BookMarked,
@@ -21,7 +21,7 @@ import {
   Zap,
   X,
 } from 'lucide-react';
-import type { AgentMode, AnthropicAuth, ContextInfo, Effort, ListedProfile, ModelEntry, Profile, SavedPrompt } from '../types';
+import { PROVIDER_LABEL, type AgentMode, type AnthropicAuth, type ContextInfo, type Effort, type ListedProfile, type ModelEntry, type Profile, type Provider, type SavedPrompt } from '../types';
 import { GROUP_LABEL, PROFILE_GROUPS, profileName } from '../profiles';
 import { formatTokens } from './common';
 import { MODE_LABEL } from '../timeline';
@@ -142,6 +142,7 @@ export function Composer({
   mode,
   onModeChange,
   model,
+  provider,
   models,
   onModelChange,
   onManageModels,
@@ -165,8 +166,10 @@ export function Composer({
   mode: AgentMode;
   onModeChange: (m: AgentMode) => void;
   model: string | null;
-  models: ModelEntry[];
-  onModelChange: (id: string) => void;
+  provider: Provider;
+  /** Model lists by provider; picking one from another provider moves the chat to it. */
+  models: Array<{ provider: Provider; models: ModelEntry[] }>;
+  onModelChange: (id: string, provider: Provider) => void;
   onManageModels: () => void;
   account: AccountSwitch | null;
   /** Shown for a new task only. */
@@ -285,7 +288,8 @@ export function Composer({
   };
 
   const current = MODES.find((m) => m.id === mode)!;
-  const modelName = models.find((m) => m.id === model)?.displayName ?? model ?? t('Choose model');
+  const modelName = models.find((g) => g.provider === provider)?.models.find((m) => m.id === model)?.displayName ?? model ?? t('Choose model');
+  const groups = models.filter((g) => g.models.length > 0);
 
   return (
     <div
@@ -425,22 +429,30 @@ export function Composer({
         >
           {(close) => (
             <>
-              {models.length === 0 && <div className="sub pad">{t('No models loaded. Verify your key in Settings.')}</div>}
-              {models.map((m) => (
-                <button
-                  key={m.id}
-                  className={m.id === model ? 'selected' : ''}
-                  onClick={() => {
-                    close();
-                    onModelChange(m.id);
-                  }}
-                >
-                  <span className="grow">
-                    <span className="label">{m.displayName}</span>
-                    <span className="sub mono">{m.id}</span>
-                  </span>
-                  {m.id === model && <Check size={14} />}
-                </button>
+              {groups.length === 0 && <div className="sub pad">{t('No models loaded. Verify your key in Settings.')}</div>}
+              {groups.map((g) => (
+                <Fragment key={g.provider}>
+                  {groups.length > 1 && <div className="sub pad">{PROVIDER_LABEL[g.provider]}</div>}
+                  {g.models.map((m) => {
+                    const selected = g.provider === provider && m.id === model;
+                    return (
+                      <button
+                        key={m.id}
+                        className={selected ? 'selected' : ''}
+                        onClick={() => {
+                          close();
+                          onModelChange(m.id, g.provider);
+                        }}
+                      >
+                        <span className="grow">
+                          <span className="label">{m.displayName}</span>
+                          <span className="sub mono">{m.id}</span>
+                        </span>
+                        {selected && <Check size={14} />}
+                      </button>
+                    );
+                  })}
+                </Fragment>
               ))}
               <button
                 className="manage"

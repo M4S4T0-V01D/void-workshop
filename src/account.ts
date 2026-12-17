@@ -1,4 +1,4 @@
-import type { AnthropicAuth, InitData } from './types';
+import { PROVIDER_LABEL, type AnthropicAuth, type InitData, type ModelEntry, type Provider, type Task } from './types';
 import { msg, t } from './i18n';
 
 /** English names; show them with t(). */
@@ -29,4 +29,26 @@ export function effectiveAuth(init: InitData, now = Date.now()): { auth: Anthrop
   if (!problem) return { auth: chosen, switched: false, problem: null };
   if (init.settings.authFallback && !authProblem(init, other(chosen), now)) return { auth: other(chosen), switched: true, problem };
   return { auth: null, switched: false, problem };
+}
+
+/** The provider a chat runs on. Chats saved before providers were per chat infer it from the model, like the sidecar. */
+export function taskProvider(init: InitData, task: Task | null): Provider {
+  if (!task || task.state === 'cancelled') return init.settings.provider;
+  if (task.provider) return task.provider;
+  return init.providerModels?.ollama?.some((m) => m.id === task.model) ? 'ollama' : 'anthropic';
+}
+
+/** The cached model list of a provider. */
+export function providerModels(init: InitData, provider: Provider): ModelEntry[] {
+  if (provider === init.settings.provider && init.models) return init.models.models;
+  return init.providerModels?.[provider] ?? [];
+}
+
+/** Why an OpenAI or xAI chat cannot run (missing or malformed key), or null. */
+export function providerProblem(init: InitData, provider: Provider): string | null {
+  if (provider !== 'openai' && provider !== 'xai') return null;
+  const key = init.providerKeys?.[provider];
+  if (!key?.configured) return t('No {name} API key configured.', { name: PROVIDER_LABEL[provider] });
+  if (!key.formatOk) return key.problem ?? t('The stored {name} API key is not valid.', { name: PROVIDER_LABEL[provider] });
+  return null;
 }

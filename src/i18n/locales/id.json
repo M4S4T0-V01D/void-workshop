@@ -1229,5 +1229,17 @@
   "Email (optional)": "Email (opsional)",
   "e.g. Ada Lovelace": "mis. Ada Lovelace",
   "Not an email address": "Bukan alamat email",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Semua yang dibuat agen ditandatangani dengan nama ini: commit (sebagai author dan committer git), pull request, catatan rilis, dan dokumen. Agen tidak pernah menandatangani apa pun sebagai Claude atau AI lain. Kosongkan untuk memakai identitas git Anda."
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Semua yang dibuat agen ditandatangani dengan nama ini: commit (sebagai author dan committer git), pull request, catatan rilis, dan dokumen. Agen tidak pernah menandatangani apa pun sebagai Claude atau AI lain. Kosongkan untuk memakai identitas git Anda.",
+  "No {name} API key configured.": "Belum ada kunci API {name} yang dikonfigurasi.",
+  "The stored {name} API key is not valid.": "Kunci API {name} yang tersimpan tidak valid.",
+  "{name} (billed to your API key)": "{name} (ditagihkan ke kunci API Anda)",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "Ini adalah bawaan untuk obrolan baru. Setiap obrolan menyimpan penyedianya sendiri; ganti dari menu model di bawah kotak pesan.",
+  "(OpenAI API key)": "(kunci API OpenAI)",
+  "(xAI API key)": "(kunci API xAI)",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "Daftar ini berasal dari Models API {company} untuk kunci Anda, difilter ke model obrolan.",
+  "Save a key to load models": "Simpan kunci untuk memuat model",
+  "Key stored and checked with {company}.": "Kunci disimpan dan diperiksa dengan {company}.",
+  "{company} API key": "Kunci API {company}",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "Permintaan dikirim dari komputer ini langsung ke {company} dan ditagihkan ke kunci Anda. Agen ini dibuat untuk Claude: alat tetap berfungsi, tetapi kualitasnya tergantung model. Batas pengeluaran, upaya, dan pencarian web tidak berlaku di sini, jadi tetapkan batas penggunaan di akun {company} Anda.",
+  "Create a key at:": "Buat kunci di:"
 }

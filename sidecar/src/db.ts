@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import { redactValue, clip } from './redact.js';
-import { mergeSettings, type Settings, type ProjectPermissions } from './settings.js';
+import { mergeSettings, type Settings, type ProjectPermissions, type Provider } from './settings.js';
 import { dayKey } from './budget.js';
 
 export type TaskState =
@@ -54,6 +54,8 @@ export interface TaskRow {
   pinned_at: number | null;
   /** When the user archived the task (hidden from the session list); null = not archived. */
   archived_at: number | null;
+  /** Where the task's model requests go (settings.ts PROVIDERS); null = rows from before per-task providers. */
+  provider: Provider | null;
 }
 
 export type FileChangeStatus = 'proposed' | 'applied' | 'accepted' | 'rejected' | 'tested' | 'committed' | 'conflict';
@@ -174,6 +176,7 @@ export class Store {
     if (!cols.has('worktree')) this.db.exec(`ALTER TABLE tasks ADD COLUMN worktree TEXT`);
     if (!cols.has('pinned_at')) this.db.exec(`ALTER TABLE tasks ADD COLUMN pinned_at INTEGER`);
     if (!cols.has('archived_at')) this.db.exec(`ALTER TABLE tasks ADD COLUMN archived_at INTEGER`);
+    if (!cols.has('provider')) this.db.exec(`ALTER TABLE tasks ADD COLUMN provider TEXT`);
     this.db.prepare(`INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', '1')`).run();
   }
 
@@ -247,11 +250,15 @@ export class Store {
   }
 
   // ---- tasks -----------------------------------------------------------------------------
-  createTask(t: Pick<TaskRow, 'id' | 'project' | 'title' | 'prompt' | 'model' | 'state'> & { profile?: string | null; worktree?: string | null }): TaskRow {
+  createTask(
+    t: Pick<TaskRow, 'id' | 'project' | 'title' | 'prompt' | 'model' | 'state'> & { profile?: string | null; worktree?: string | null; provider?: Provider | null },
+  ): TaskRow {
     const now = Date.now();
     this.db
-      .prepare(`INSERT INTO tasks(id, project, title, prompt, model, state, created_at, updated_at, profile, worktree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(t.id, t.project, t.title, t.prompt, t.model, t.state, now, now, t.profile ?? null, t.worktree ?? null);
+      .prepare(
+        `INSERT INTO tasks(id, project, title, prompt, model, state, created_at, updated_at, profile, worktree, provider) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(t.id, t.project, t.title, t.prompt, t.model, t.state, now, now, t.profile ?? null, t.worktree ?? null, t.provider ?? null);
     return this.getTask(t.id)!;
   }
 
@@ -281,6 +288,7 @@ export class Store {
       const allowed = new Set([
         'title',
         'model',
+        'provider',
         'state',
         'session_id',
         'cost_usd',

@@ -1235,5 +1235,17 @@
   "Email (optional)": "E-posta (isteğe bağlı)",
   "e.g. Ada Lovelace": "ör. Ada Lovelace",
   "Not an email address": "E-posta adresi değil",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Ajanın yaptığı her şey bu adla imzalanır: commit'ler (git yazarı ve commit'leyen olarak), pull request'ler, sürüm notları ve belgeler. Hiçbir şeyi Claude veya başka bir yapay zekâ adına imzalamaz. Git kimliğinizi kullanmak için boş bırakın."
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Ajanın yaptığı her şey bu adla imzalanır: commit'ler (git yazarı ve commit'leyen olarak), pull request'ler, sürüm notları ve belgeler. Hiçbir şeyi Claude veya başka bir yapay zekâ adına imzalamaz. Git kimliğinizi kullanmak için boş bırakın.",
+  "No {name} API key configured.": "Yapılandırılmış {name} API anahtarı yok.",
+  "The stored {name} API key is not valid.": "Kayıtlı {name} API anahtarı geçerli değil.",
+  "{name} (billed to your API key)": "{name} (API anahtarınıza faturalanır)",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "Bu, yeni sohbetler için varsayılandır. Her sohbet kendi sağlayıcısını korur; mesaj kutusunun altındaki model menüsünden değiştirin.",
+  "(OpenAI API key)": "(OpenAI API anahtarı)",
+  "(xAI API key)": "(xAI API anahtarı)",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "Liste, anahtarınız için {company} Models API'sinden gelir ve sohbet modelleriyle sınırlıdır.",
+  "Save a key to load models": "Modelleri yüklemek için bir anahtar kaydedin",
+  "Key stored and checked with {company}.": "Anahtar kaydedildi ve {company} ile doğrulandı.",
+  "{company} API key": "{company} API anahtarı",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "İstekler bu bilgisayardan doğrudan {company} hizmetine gider ve anahtarınıza faturalanır. Ajan Claude için tasarlandı: araçlar çalışır ancak kalite modele göre değişir. Harcama sınırları, efor ve web araması burada geçerli değildir; bu yüzden {company} hesabınızda bir kullanım sınırı belirleyin.",
+  "Create a key at:": "Anahtar oluşturma adresi:"
 }

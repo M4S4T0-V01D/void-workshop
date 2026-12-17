@@ -1271,5 +1271,17 @@
   "Email (optional)": "E-mail (opcional)",
   "e.g. Ada Lovelace": "ex.: Ada Lovelace",
   "Not an email address": "Não é um endereço de e-mail",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Tudo o que o agente faz é assinado com este nome: commits (como autor e committer do git), pull requests, notas de versão e documentação. Ele nunca assina nada como Claude ou qualquer outra IA. Deixe vazio para usar sua identidade do git."
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Tudo o que o agente faz é assinado com este nome: commits (como autor e committer do git), pull requests, notas de versão e documentação. Ele nunca assina nada como Claude ou qualquer outra IA. Deixe vazio para usar sua identidade do git.",
+  "No {name} API key configured.": "Nenhuma chave de API da {name} configurada.",
+  "The stored {name} API key is not valid.": "A chave de API da {name} guardada não é válida.",
+  "{name} (billed to your API key)": "{name} (cobrado na sua chave de API)",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "Este é o padrão para novos chats. Cada chat mantém o seu próprio provedor; troque-o no menu de modelos abaixo da caixa de mensagem.",
+  "(OpenAI API key)": "(chave de API da OpenAI)",
+  "(xAI API key)": "(chave de API da xAI)",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "A lista vem da API de modelos da {company} para a sua chave, filtrada para modelos de chat.",
+  "Save a key to load models": "Guarde uma chave para carregar modelos",
+  "Key stored and checked with {company}.": "Chave guardada e verificada com a {company}.",
+  "{company} API key": "Chave de API da {company}",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "Os pedidos vão deste computador diretamente para a {company} e são cobrados na sua chave. O agente foi feito para o Claude: as ferramentas funcionam, mas a qualidade varia conforme o modelo. Limites de gastos, esforço e pesquisa na web não se aplicam aqui, por isso defina um limite de uso na sua conta da {company}.",
+  "Create a key at:": "Crie uma chave em:"
 }

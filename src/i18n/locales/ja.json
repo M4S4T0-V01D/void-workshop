@@ -1229,5 +1229,17 @@
   "Email (optional)": "メール（任意）",
   "e.g. Ada Lovelace": "例: Ada Lovelace",
   "Not an email address": "メールアドレスではありません",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "エージェントが作るものはすべてこの名前で署名されます：コミット（git の author と committer）、プルリクエスト、リリースノート、ドキュメント。Claude や他の AI の名前で署名することはありません。空欄なら git の ID を使います。"
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "エージェントが作るものはすべてこの名前で署名されます：コミット（git の author と committer）、プルリクエスト、リリースノート、ドキュメント。Claude や他の AI の名前で署名することはありません。空欄なら git の ID を使います。",
+  "No {name} API key configured.": "{name} の API キーが設定されていません。",
+  "The stored {name} API key is not valid.": "保存された {name} の API キーは無効です。",
+  "{name} (billed to your API key)": "{name}（お使いの API キーに課金）",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "新しいチャットの既定値です。各チャットは自分のプロバイダーを保持します。メッセージ欄の下のモデルメニューから切り替えてください。",
+  "(OpenAI API key)": "（OpenAI API キー）",
+  "(xAI API key)": "（xAI API キー）",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "一覧はお使いのキーに対する {company} Models API から取得し、チャットモデルに絞り込んでいます。",
+  "Save a key to load models": "キーを保存するとモデルを読み込めます",
+  "Key stored and checked with {company}.": "キーを保存し、{company} で確認しました。",
+  "{company} API key": "{company} API キー",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "リクエストはこのコンピューターから直接 {company} に送られ、お使いのキーに課金されます。エージェントは Claude 向けに作られています。ツールは動作しますが、品質はモデルによって異なります。支出上限、エフォート、ウェブ検索はここでは適用されないため、{company} のアカウントで利用上限を設定してください。",
+  "Create a key at:": "キーの作成先:"
 }

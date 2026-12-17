@@ -1120,6 +1120,46 @@ describe('ollama provider', () => {
   });
 });
 
+describe('openai and xai providers', () => {
+  const GPT = 'gpt-test';
+  const account = { apiKeySource: 'ANTHROPIC_API_KEY', apiProvider: 'firstParty' };
+
+  it('routes a chat through the local gateway with its token, never the Console key', async () => {
+    const h = harness({ account, onUser: async (_t, ctx) => ctx.result({ cost: 2 }) }, { settings: { provider: 'openai', model: GPT, fullAccess: true } });
+    h.server.store.setFlag('models:openai', { models: [{ id: GPT, displayName: GPT }], checkedAt: Date.now() });
+    const task = await h.rpc('task.start', { root: h.root, prompt: 'x', mode: 'ask' });
+    const o = h.instances[0]!.options;
+    const env = o.env as Record<string, string>;
+    expect(env.ANTHROPIC_BASE_URL).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/openai$/);
+    expect(env.ANTHROPIC_API_KEY).toBe((h.server as unknown as { gateway: { token: string } }).gateway.token);
+    expect(env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe(GPT);
+    expect(JSON.stringify(o)).not.toContain(FAKE_KEY);
+    expect(o.maxBudgetUsd).toBeUndefined();
+    expect(o.effort).toBeUndefined();
+    expect(o.tools).toContain('WebFetch');
+    expect(o.tools).not.toContain('WebSearch');
+    await until(() => taskState(h, task.id) === 'idle');
+    const row = h.server.store.getTask(task.id)!;
+    expect(row.provider).toBe('openai');
+    expect(row.cost_usd).toBe(0);
+  });
+
+  it('moves an idle chat to another provider and keeps other chats on theirs', async () => {
+    const h = harness({ onUser: async (_t, ctx) => ctx.result() });
+    h.server.store.setFlag('models:xai', { models: [{ id: 'grok-test', displayName: 'Grok' }], checkedAt: Date.now() });
+    const task = await h.rpc('task.start', { root: h.root, prompt: 'x', mode: 'ask' });
+    await until(() => taskState(h, task.id) === 'idle');
+    await expect(h.rpc('task.setModel', { taskId: task.id, model: MODEL, provider: 'xai' })).rejects.toMatchObject({ code: 'model' });
+    await h.rpc('task.setModel', { taskId: task.id, model: 'grok-test', provider: 'xai' });
+    const row = h.server.store.getTask(task.id)!;
+    expect(row).toMatchObject({ provider: 'xai', model: 'grok-test' });
+    expect(h.server.agents.providerOf(row)).toBe('xai');
+    expect(h.server.store.getSettings().provider).toBe('anthropic');
+    // A chat saved before providers were per chat keeps running on what its model belongs to.
+    expect(h.server.agents.providerOf({ ...row, provider: null, model: MODEL })).toBe('anthropic');
+  });
+});
+
 describe('listOllamaModels', () => {
   const ok = (body: unknown) => (async () => new Response(JSON.stringify(body), { status: 200 })) as unknown as typeof fetch;
 

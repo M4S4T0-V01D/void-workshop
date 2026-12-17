@@ -3,7 +3,7 @@ import { AlertTriangle, BarChart3, CircleUser, Cpu, FolderGit2, KeyRound, Shield
 import { call } from '../api';
 import type { InitData, OllamaStatus, PlanUsage, Project, Task } from '../types';
 import { RUNNING, formatUsd } from './common';
-import { AUTH_NAME, effectiveAuth } from '../account';
+import { AUTH_NAME, effectiveAuth, taskProvider } from '../account';
 import { PlanMeter } from './PlanUsage';
 import { UsageDialog } from './UsageDialog';
 import { locale, msg, t, tn } from '../i18n';
@@ -109,7 +109,8 @@ export function StatusBar({
   const daily = init.settings.dailyBudgetUsd;
   const frac = Math.min(1, init.spentTodayUsd / daily);
   const state = task ? task.state : null;
-  const anthropic = init.settings.provider === 'anthropic';
+  const provider = taskProvider(init, task);
+  const anthropic = provider === 'anthropic';
   const eff = anthropic ? effectiveAuth(init) : null;
   const sub = init.subscription;
   const dot = eff && !eff.auth ? 'bad' : state && RUNNING.includes(state) ? 'busy' : pendingApprovals > 0 || state === 'awaiting-plan-approval' ? 'warn' : 'ok';
@@ -150,7 +151,7 @@ export function StatusBar({
         </span>
       )}
       <span className="spacer" />
-      {init.settings.provider === 'ollama' && !init.portal && <OllamaMemory onClick={() => onOpenSettings('model')} />}
+      {provider === 'ollama' && !init.portal && <OllamaMemory onClick={() => onOpenSettings('model')} />}
       {task && eff?.auth === 'api-key' && (
         <span className="item" title={t('Estimated cost of this task (SDK token usage × built-in price table)')}>
           {t('Task ≈ {cost} / {budget}', { cost: formatUsd(task.cost_usd), budget: formatUsd(init.settings.perTaskBudgetUsd) })}

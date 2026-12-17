@@ -1229,5 +1229,17 @@
   "Email (optional)": "이메일(선택)",
   "e.g. Ada Lovelace": "예: Ada Lovelace",
   "Not an email address": "이메일 주소가 아닙니다",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "에이전트가 만드는 모든 것에 이 이름으로 서명합니다: 커밋(git 작성자와 커미터), 풀 리퀘스트, 릴리스 노트, 문서. Claude나 다른 AI 이름으로는 절대 서명하지 않습니다. 비워 두면 git ID를 사용합니다."
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "에이전트가 만드는 모든 것에 이 이름으로 서명합니다: 커밋(git 작성자와 커미터), 풀 리퀘스트, 릴리스 노트, 문서. Claude나 다른 AI 이름으로는 절대 서명하지 않습니다. 비워 두면 git ID를 사용합니다.",
+  "No {name} API key configured.": "{name} API 키가 설정되지 않았습니다.",
+  "The stored {name} API key is not valid.": "저장된 {name} API 키가 유효하지 않습니다.",
+  "{name} (billed to your API key)": "{name} (내 API 키로 청구)",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "새 채팅의 기본값입니다. 각 채팅은 자체 공급자를 유지하며, 메시지 입력창 아래의 모델 메뉴에서 바꿀 수 있습니다.",
+  "(OpenAI API key)": "(OpenAI API 키)",
+  "(xAI API key)": "(xAI API 키)",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "목록은 내 키에 대한 {company} Models API에서 가져오며 채팅 모델만 표시합니다.",
+  "Save a key to load models": "모델을 불러오려면 키를 저장하세요",
+  "Key stored and checked with {company}.": "키를 저장하고 {company}에서 확인했습니다.",
+  "{company} API key": "{company} API 키",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "요청은 이 컴퓨터에서 {company}로 바로 전송되며 내 키로 청구됩니다. 에이전트는 Claude에 맞춰 만들어졌습니다. 도구는 작동하지만 품질은 모델에 따라 다릅니다. 지출 한도, 노력 수준, 웹 검색은 여기에 적용되지 않으니 {company} 계정에서 사용 한도를 설정하세요.",
+  "Create a key at:": "키 만들기:"
 }

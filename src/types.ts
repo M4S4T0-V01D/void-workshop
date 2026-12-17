@@ -19,6 +19,8 @@ export interface Task {
   title: string;
   prompt: string;
   model: string;
+  /** Where the chat's requests go; null for chats from before per-chat providers. */
+  provider?: Provider | null;
   state: TaskState;
   session_id: string | null;
   created_at: number;
@@ -213,7 +215,15 @@ export interface SavedLayout {
 
 export type AgentMode = 'ask' | 'auto-edit' | 'auto' | 'plan';
 
-export type Provider = 'anthropic' | 'ollama';
+export type Provider = 'anthropic' | 'ollama' | 'openai' | 'xai';
+export const PROVIDERS: Provider[] = ['anthropic', 'ollama', 'openai', 'xai'];
+
+/** Providers reached with their own API key through the sidecar's gateway. */
+export type GatewayProvider = 'openai' | 'xai';
+export const GATEWAY_PROVIDERS: GatewayProvider[] = ['openai', 'xai'];
+
+/** How each provider is named in the window. Brand names, never translated. */
+export const PROVIDER_LABEL: Record<Provider, string> = { anthropic: 'Claude', ollama: 'Ollama', openai: 'ChatGPT', xai: 'Grok' };
 
 /** How Anthropic requests are paid for: the Console API key or the signed-in Claude plan. */
 export type AnthropicAuth = 'api-key' | 'subscription';
@@ -514,6 +524,10 @@ export interface InitData {
   planLimited: { until: number; message: string } | null;
   planUsage: PlanUsage | null;
   models: { models: ModelEntry[]; checkedAt: number } | null;
+  /** Every provider's cached model list (absent from older PCs in Portal mode). */
+  providerModels?: Partial<Record<Provider, ModelEntry[]>>;
+  /** Stored OpenAI / xAI keys (status only, never the key). */
+  providerKeys?: Partial<Record<GatewayProvider, KeyStatus>>;
   lastVerify: { ok: boolean; kind?: string; message?: string; checkedAt: number; modelCount?: number } | null;
   billingBlocked: { at: number; message: string } | null;
   spentTodayUsd: number;

@@ -19,8 +19,11 @@ export type AgentMode = (typeof AGENT_MODES)[number];
  * Where model requests go.
  *   anthropic - the Anthropic API with the user's Console key (via the key helper)
  *   ollama    - a local Ollama server's Anthropic-compatible endpoint; no key leaves this machine
+ *   openai    - OpenAI (ChatGPT models) with the user's OpenAI API key, through the local gateway (gateway.ts)
+ *   xai       - xAI (Grok models) with the user's xAI API key, through the local gateway
+ * This is the default for new chats; each task keeps the provider it was started or switched to.
  */
-export const PROVIDERS = ['anthropic', 'ollama'] as const;
+export const PROVIDERS = ['anthropic', 'ollama', 'openai', 'xai'] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
 /**

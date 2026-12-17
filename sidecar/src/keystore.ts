@@ -54,7 +54,8 @@ export function validateApiKeyFormat(key: string): string {
   if (/^sk-ant-admin/i.test(k)) throw new KeyFormatError('That is an Admin API key. Create a regular API key in the Console workspace for this app.');
   if (/^sk-ant-sid/i.test(k)) throw new KeyFormatError("That is a browser session cookie, not an API key. Create a key on the Console's API keys page.");
   const foreign = foreignKeyHint(k);
-  if (foreign) throw new KeyFormatError(`That looks like ${foreign}. VOID Workshop only works with Anthropic Console API keys (sk-ant-…).`);
+  if (foreign)
+    throw new KeyFormatError(`That looks like ${foreign}. This field takes Anthropic Console API keys (sk-ant-…); OpenAI and xAI keys go in Settings → Model.`);
   if (!/^sk-ant-/i.test(k)) throw new KeyFormatError('That is not an Anthropic API key: Console keys start with sk-ant-.');
   if (/[^A-Za-z0-9_-]/.test(k))
     throw new KeyFormatError('The key contains characters an Anthropic key never has. Copy it again from the Console, without extra text.');
@@ -62,6 +63,29 @@ export function validateApiKeyFormat(key: string): string {
   if (k.length < 40) throw new KeyFormatError(`The key is only ${k.length} characters long; it looks cut off. Copy the whole key from the Console.`);
   if (k.length > 400) throw new KeyFormatError('The key is too long.');
   return k;
+}
+
+/** Shared checks for the OpenAI-compatible providers: one token of key characters with the expected prefix. */
+function validatePrefixedKey(raw: string, name: string, prefix: RegExp, example: string): string {
+  const k = normalizeApiKey(raw).replace(/^(?:OPENAI_API_KEY|XAI_API_KEY|Authorization:Bearer|Bearer)[=:]?/i, '');
+  if (!k) throw new KeyFormatError('The key is empty.');
+  if (/^sk-ant-/i.test(k)) throw new KeyFormatError(`That is an Anthropic key. Paste ${name} key here (${example}).`);
+  if (!prefix.test(k)) {
+    const foreign = foreignKeyHint(k);
+    throw new KeyFormatError(foreign ? `That looks like ${foreign}, not ${name} key (${example}).` : `That is not ${name} key: they start with ${example}.`);
+  }
+  if (/[^A-Za-z0-9_-]/.test(k)) throw new KeyFormatError('The key contains characters an API key never has. Copy it again, without extra text.');
+  if (k.length < 30) throw new KeyFormatError(`The key is only ${k.length} characters long; it looks cut off.`);
+  if (k.length > 400) throw new KeyFormatError('The key is too long.');
+  return k;
+}
+
+export function validateOpenaiKeyFormat(raw: string): string {
+  return validatePrefixedKey(raw, 'an OpenAI', /^sk-(?!ant-|or-)/, 'sk-…');
+}
+
+export function validateXaiKeyFormat(raw: string): string {
+  return validatePrefixedKey(raw, 'an xAI', /^xai-/, 'xai-…');
 }
 
 export function keyFingerprint(key: string): string {
@@ -104,6 +128,8 @@ export interface KeyStatus {
 }
 
 export const ANTHROPIC_SECRET: SecretSpec = { account: 'anthropic-api-key', label: 'VOID Workshop: Anthropic API key', validate: validateApiKeyFormat };
+export const OPENAI_SECRET: SecretSpec = { account: 'openai-api-key', label: 'VOID Workshop: OpenAI API key', validate: validateOpenaiKeyFormat };
+export const XAI_SECRET: SecretSpec = { account: 'xai-api-key', label: 'VOID Workshop: xAI API key', validate: validateXaiKeyFormat };
 
 export class KeyStore {
   private readonly attrs: string[];

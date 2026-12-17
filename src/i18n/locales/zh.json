@@ -1229,5 +1229,17 @@
   "Email (optional)": "电子邮件（可选）",
   "e.g. Ada Lovelace": "例如 Ada Lovelace",
   "Not an email address": "不是有效的电子邮件地址",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "代理所做的一切都以此名字署名：提交（作为 git 作者和提交者）、拉取请求、发布说明和文档。它绝不会以 Claude 或任何其他 AI 的名义署名。留空则使用你的 git 身份。"
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "代理所做的一切都以此名字署名：提交（作为 git 作者和提交者）、拉取请求、发布说明和文档。它绝不会以 Claude 或任何其他 AI 的名义署名。留空则使用你的 git 身份。",
+  "No {name} API key configured.": "未配置 {name} API 密钥。",
+  "The stored {name} API key is not valid.": "已保存的 {name} API 密钥无效。",
+  "{name} (billed to your API key)": "{name}（按你的 API 密钥计费）",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "这是新对话的默认设置。每个对话保留自己的提供商；可在消息框下方的模型菜单中切换。",
+  "(OpenAI API key)": "（OpenAI API 密钥）",
+  "(xAI API key)": "（xAI API 密钥）",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "列表来自 {company} Models API（基于你的密钥），仅显示对话模型。",
+  "Save a key to load models": "保存密钥以加载模型",
+  "Key stored and checked with {company}.": "密钥已保存并通过 {company} 验证。",
+  "{company} API key": "{company} API 密钥",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "请求从这台电脑直接发送到 {company}，并按你的密钥计费。该代理是为 Claude 设计的：工具可以使用，但质量因模型而异。此处不适用支出限额、思考强度和网页搜索，请在你的 {company} 账户中设置用量上限。",
+  "Create a key at:": "在此创建密钥："
 }

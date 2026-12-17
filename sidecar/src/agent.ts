@@ -44,9 +44,11 @@ import {
   type AgentMode,
   type AnthropicAuth,
   type ImageReadType,
+  type Provider,
   type Settings,
 } from './settings.js';
 import { modelsFlagKey, type ModelEntry } from './auth.js';
+import { GATEWAY_LABEL, isGatewayProvider, type Gateway, type GatewayProvider } from './gateway.js';
 import { PLAN_LIMIT_FLAG, SUBSCRIPTION_FLAG, type SubscriptionStatus } from './subscription.js';
 import {
   CONTINUE_AFTER_SWITCH,
@@ -144,10 +146,24 @@ export const GRADLE_DOMAINS = [
 ];
 
 
-/** What a session authenticates with: one of the two Anthropic methods, or the local Ollama server. */
-export type AuthKind = AnthropicAuth | 'ollama';
+/**
+ * What a session authenticates with: one of the two Anthropic methods, the local Ollama server, or an
+ * OpenAI-compatible provider reached through the local gateway (gateway.ts).
+ */
+export type AuthKind = AnthropicAuth | 'ollama' | GatewayProvider;
 
-export const AUTH_LABEL: Record<AuthKind, string> = { 'api-key': 'your API key', subscription: 'your Claude plan', ollama: 'Ollama' };
+export const AUTH_LABEL: Record<AuthKind, string> = {
+  'api-key': 'your API key',
+  subscription: 'your Claude plan',
+  ollama: 'Ollama',
+  openai: 'your OpenAI key',
+  xai: 'your xAI key',
+};
+
+/** The session authenticates with something other than Anthropic: no Anthropic-only features or USD budgets. */
+export function isForeignAuth(auth: AuthKind): auth is 'ollama' | GatewayProvider {
+  return auth === 'ollama' || isGatewayProvider(auth);
+}
 
 /** Plan limits without a reset time block the subscription for this long before it is tried again. */
 const PLAN_LIMIT_DEFAULT_MS = 15 * 60_000;
@@ -235,6 +251,8 @@ export interface AgentDeps {
   store: Store;
   paths: AppPaths;
   keys: KeyStore;
+  /** Translates the runtime's requests for OpenAI and xAI; absent in tests that never use them. */
+  gateway?: Gateway;
   emit: (event: string, payload: unknown) => void;
   queryFn?: QueryFn;
   /** Environment the runtime is built from (tests pass a fake one). */
@@ -250,6 +268,8 @@ export interface StartTaskInput {
   projectRoot: string;
   prompt: string;
   model?: string;
+  /** Where the task's requests go; default: settings.provider. */
+  provider?: Provider;
   mode?: AgentMode;
   /** Uploaded pictures (image.upload) that go with the first message. */
   imageIds?: string[];
@@ -315,9 +335,16 @@ export const OLLAMA_PLACEHOLDER_KEY = 'ollama';
 /**
  * Build the runtime environment from scratch: no inherited Anthropic/Claude variables, no proxies.
  * With `ollama`, requests go to the local Ollama server with a placeholder key; every model alias
- * (including background/subagent models) points at the chosen local model.
+ * (including background/subagent models) points at the chosen local model. With `gateway`, they go to
+ * the local gateway with its per-process token, the same way.
  */
-export function buildRuntimeEnv(base: NodeJS.ProcessEnv, paths: AppPaths, settings: Settings, ollama?: { url: string; model: string }): Record<string, string> {
+export function buildRuntimeEnv(
+  base: NodeJS.ProcessEnv,
+  paths: AppPaths,
+  settings: Settings,
+  ollama?: { url: string; model: string },
+  gateway?: { url: string; token: string; model: string },
+): Record<string, string> {
   const env: Record<string, string> = {};
   const keep = [
     'PATH',
@@ -380,6 +407,16 @@ export function buildRuntimeEnv(base: NodeJS.ProcessEnv, paths: AppPaths, settin
       ANTHROPIC_DEFAULT_SONNET_MODEL: ollama.model,
       ANTHROPIC_DEFAULT_HAIKU_MODEL: ollama.model,
       CLAUDE_CODE_SUBAGENT_MODEL: ollama.model,
+    });
+  } else if (gateway) {
+    if (!/^http:\/\/127\.0\.0\.1:\d+\/[a-z]+$/.test(gateway.url)) throw new AgentError('provider', 'The provider gateway must run on this machine.');
+    Object.assign(env, {
+      ANTHROPIC_BASE_URL: gateway.url,
+      ANTHROPIC_API_KEY: gateway.token,
+      ANTHROPIC_DEFAULT_OPUS_MODEL: gateway.model,
+      ANTHROPIC_DEFAULT_SONNET_MODEL: gateway.model,
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: gateway.model,
+      CLAUDE_CODE_SUBAGENT_MODEL: gateway.model,
     });
   }
   return env;
@@ -461,9 +498,17 @@ export class TaskSession {
     return this.state === 'planning' || this.state === 'executing';
   }
 
-  /** True when this session talks to the local Ollama server instead of the Anthropic API. */
+  /**
+   * True when this session does not talk to the Anthropic API: the local Ollama server or a gateway provider.
+   * Anthropic-only features (effort, fast mode, runtime tuning) are left out for those.
+   */
   private get isLocal(): boolean {
-    return this.auth === 'ollama';
+    return isForeignAuth(this.auth);
+  }
+
+  /** The OpenAI-compatible provider this session reaches through the gateway, if any. */
+  private get gatewayProvider(): GatewayProvider | null {
+    return isGatewayProvider(this.auth) ? this.auth : null;
   }
 
   /** Only API-key sessions cost money; the USD budgets gate those alone. */
@@ -502,6 +547,9 @@ export class TaskSession {
   async start(firstMessage: string, resumeSessionId: string | null): Promise<void> {
     const { deps } = this.mgr;
     const local = this.isLocal;
+    const via = this.gatewayProvider;
+    if (via && !deps.gateway) throw new AgentError('provider', 'The provider gateway is not available.');
+    const gatewayUrl = via ? await deps.gateway!.baseUrl(via) : null;
     // Local models and plan usage cost nothing per token, so the USD budgets only gate API-key sessions.
     const budget = !this.billed ? null : checkBudget(this.settings, this.store.spentOn(), this.store.getTask(this.id)!.cost_usd);
     if (budget && !budget.ok) throw new AgentError('budget', budget.reason!);
@@ -519,7 +567,8 @@ export class TaskSession {
       ...(this.settings.effort && !local ? { effort: this.settings.effort } : {}),
       maxTurns: turnsLeft,
       ...(budget ? { maxBudgetUsd: budget.capUsd } : {}),
-      tools: full ? [...AGENT_TOOLS, ...WEB_TOOLS] : AGENT_TOOLS,
+      // WebSearch is an Anthropic server tool; the gateway providers cannot run it.
+      tools: full ? [...AGENT_TOOLS, ...WEB_TOOLS.filter((t) => !via || t !== 'WebSearch')] : AGENT_TOOLS,
       disallowedTools: full ? DISALLOWED_TOOLS.filter((t) => !WEB_TOOLS.includes(t)) : DISALLOWED_TOOLS,
       permissionMode: 'default',
       permissionPrompts: 'host',
@@ -566,7 +615,8 @@ export class TaskSession {
         deps.baseEnv ?? process.env,
         deps.paths,
         this.settings,
-        local ? { url: this.settings.ollamaUrl, model: this.task.model } : undefined,
+        this.auth === 'ollama' ? { url: this.settings.ollamaUrl, model: this.task.model } : undefined,
+        via && gatewayUrl ? { url: gatewayUrl, token: deps.gateway!.token, model: this.task.model } : undefined,
       ),
       includePartialMessages: true,
       persistSession: true,
@@ -606,14 +656,16 @@ export class TaskSession {
       });
       throw new AgentError(
         'auth-source',
-        local
+        via
+          ? `The agent runtime did not pick up the ${GATEWAY_LABEL[via]} settings. No request was sent.`
+          : local
           ? 'The agent runtime did not pick up the local Ollama settings. No request was sent.'
           : this.auth === 'subscription'
             ? 'The agent runtime is not signed in to your Claude plan. Sign in again under Settings → Sign-in. No request was sent.'
             : 'The agent runtime is not using the VOID Workshop API key. No request was sent.',
       );
     }
-    const provider = local ? 'ollama' : (account.apiProvider ?? 'firstParty');
+    const provider = local ? this.auth : (account.apiProvider ?? 'firstParty');
     const authInfo = {
       auth: this.auth,
       apiKeySource: account.apiKeySource,
@@ -898,13 +950,15 @@ export class TaskSession {
       }
       case 'assistant': {
         if (m.error) {
-          if (m.error === 'billing_error') return void this.stopBilling();
+          if (m.error === 'billing_error' && this.billed) return void this.stopBilling();
           if (m.error === 'rate_limit' && this.auth === 'subscription') return void this.stopPlanLimit();
           if (m.error === 'authentication_failed') return void this.stopWith('failed', this.authFailedText());
           if (m.error === 'model_not_found')
             return void this.stopWith(
               'failed',
-              this.isLocal
+              this.gatewayProvider
+                ? `${GATEWAY_LABEL[this.gatewayProvider]} does not offer the model ${this.task.model} to this key. Refresh the model list in Settings.`
+                : this.isLocal
                 ? `Ollama does not have the model ${this.task.model}. Pull it or refresh the model list in Settings.`
                 : `The model ${this.task.model} is not available to this API key. Refresh the model list in Settings.`,
             );
@@ -1099,6 +1153,8 @@ export class TaskSession {
   }
 
   private authFailedText(): string {
+    const via = this.gatewayProvider;
+    if (via) return `${GATEWAY_LABEL[via]} rejected the API key (authentication failed). Check it in Settings → Model.`;
     return this.auth === 'subscription'
       ? 'Your Claude sign-in was rejected (it may have expired or been revoked). Sign in again under Settings → Sign-in.'
       : 'The API rejected the key (authentication failed). Check Settings → API key.';
@@ -1778,18 +1834,38 @@ export class AgentManager {
     }
   }
 
-  /** The auth a session started now would use (null when none is usable). */
-  async desiredAuth(): Promise<AuthKind | null> {
-    if (this.settings().provider === 'ollama') return 'ollama';
+  /**
+   * Where a task's requests go. Tasks from before per-task providers have none stored: those ran on
+   * Ollama when their model is a local one, on Anthropic otherwise.
+   */
+  providerOf(row: TaskRow): Provider {
+    if (row.provider) return row.provider;
+    const local = this.deps.store.getFlag<{ models: ModelEntry[] }>(modelsFlagKey('ollama'))?.models ?? [];
+    return local.some((m) => m.id === row.model) ? 'ollama' : 'anthropic';
+  }
+
+  /** The auth a session of this provider started now would use (null when none is usable). */
+  async desiredAuth(provider: Provider = this.settings().provider): Promise<AuthKind | null> {
+    if (provider !== 'anthropic') return provider;
     return this.pickAnthropicAuth().then(
       (r) => r.auth,
       () => null,
     );
   }
 
-  private async preflight(model: string | null | undefined, prefer?: AnthropicAuth): Promise<{ model: string; auth: AuthKind }> {
+  private async preflight(
+    model: string | null | undefined,
+    provider: Provider,
+    prefer?: AnthropicAuth,
+  ): Promise<{ model: string; auth: AuthKind }> {
     let auth: AuthKind;
-    if (this.settings().provider === 'ollama') {
+    if (isGatewayProvider(provider)) {
+      const name = GATEWAY_LABEL[provider];
+      if (!model) throw new AgentError('model', `Choose a ${name} model first (add the API key and refresh the list in Settings → Model).`);
+      const known = this.deps.store.getFlag<{ models: ModelEntry[] }>(modelsFlagKey(provider))?.models ?? [];
+      if (!known.some((m) => m.id === model)) throw new AgentError('model', `${model} is not in the ${name} model list. Refresh it in Settings → Model.`);
+      auth = provider;
+    } else if (provider === 'ollama') {
       if (!model) throw new AgentError('model', 'Choose an Ollama model in Settings first (refresh the list to see installed models).');
       const known = this.deps.store.getFlag<{ models: ModelEntry[] }>(modelsFlagKey('ollama'))?.models ?? [];
       if (!known.some((m) => m.id === model))
@@ -1851,8 +1927,10 @@ export class AgentManager {
     const settings = this.settings();
     const policy = new PathPolicy(input.projectRoot);
     const profile = this.profileFor(policy.root, input.profile, settings);
-    const profileModel = findProfile(profile, settings.profiles, settings.hiddenProfiles)?.model;
-    const { model, auth } = await this.preflight(input.model ?? profileModel ?? settings.model);
+    const provider = input.provider ?? settings.provider;
+    // Profile models are Anthropic model ids.
+    const profileModel = provider === 'anthropic' ? findProfile(profile, settings.profiles, settings.hiddenProfiles)?.model : undefined;
+    const { model, auth } = await this.preflight(input.model ?? profileModel ?? settings.model, provider);
     const prompt = input.prompt.trim();
     if (!prompt) throw new AgentError('prompt', 'Describe the task first.');
     if (prompt.length > 50_000) throw new AgentError('prompt', 'The task description is too long.');
@@ -1868,6 +1946,7 @@ export class AgentManager {
       state: planFirst ? 'planning' : 'executing',
       profile,
       worktree: input.worktree ?? null,
+      provider,
     });
     this.deps.emit('task.updated', task);
     const session = new TaskSession(task, this, settings, mode, auth);
@@ -1898,7 +1977,7 @@ export class AgentManager {
       return this.deps.store.getTask(taskId)!;
     }
     const settings = this.settings();
-    const { auth } = await this.preflight(row.model, prefer);
+    const { auth } = await this.preflight(row.model, this.providerOf(row), prefer);
     const pendingPlan = row.state === 'awaiting-plan-approval';
     const carried = this.carriedModes.get(taskId);
     this.carriedModes.delete(taskId);
@@ -1941,8 +2020,8 @@ export class AgentManager {
       return this.deps.store.getTask(taskId)!;
     }
     if (live && !live.isClosed) {
-      const want = live.auth === 'ollama' ? 'ollama' : await this.desiredAuth();
-      if (want === live.auth || want === null || want === 'ollama' || live.active) {
+      const want = isForeignAuth(live.auth) ? live.auth : await this.desiredAuth(this.providerOf(this.deps.store.getTask(taskId)!));
+      if (want === live.auth || want === null || isForeignAuth(want) || live.active) {
         live.send(text, mode);
         return this.deps.store.getTask(taskId)!;
       }
@@ -2054,12 +2133,26 @@ export class AgentManager {
   }
 
   /** Live sessions switch immediately; a closed one picks the model up when it is resumed. */
-  async setModel(taskId: string, model: string): Promise<TaskRow> {
+  /**
+   * Change a task's model, and with it maybe its provider. A live session switches models in place; a
+   * provider change ends it instead, and the next message resumes the saved session with the new provider.
+   */
+  async setModel(taskId: string, model: string, provider?: Provider): Promise<TaskRow> {
     const row = this.deps.store.getTask(taskId);
     if (!row) throw new AgentError('not-found', 'Task not found');
+    const from = this.providerOf(row);
+    const to = provider ?? from;
     const s = this.sessions.get(taskId);
-    if (s && !s.isClosed) await s.setModel(model);
-    else this.deps.store.updateTask(taskId, { model });
+    if (to !== from) {
+      if (s?.active) throw new AgentError('busy', 'The task is working. Switch to another provider when it has finished its turn.');
+      if (s && !s.isClosed) await s.shutdown();
+      this.deps.store.updateTask(taskId, { model, provider: to });
+      this.deps.store.addEvent(taskId, 'model', { model, provider: to });
+      this.deps.emit('agent.model', { taskId, model });
+    } else if (s && !s.isClosed) {
+      await s.setModel(model);
+      if (!row.provider) this.deps.store.updateTask(taskId, { provider: to });
+    } else this.deps.store.updateTask(taskId, { model, provider: to });
     const updated = this.deps.store.getTask(taskId)!;
     this.deps.emit('task.updated', updated);
     return updated;

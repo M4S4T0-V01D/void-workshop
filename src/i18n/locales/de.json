@@ -1271,5 +1271,17 @@
   "Email (optional)": "E-Mail (optional)",
   "e.g. Ada Lovelace": "z. B. Ada Lovelace",
   "Not an email address": "Keine E-Mail-Adresse",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Alles, was der Agent erstellt, wird mit diesem Namen signiert: Commits (als Git-Autor und -Committer), Pull Requests, Release Notes und Dokumentation. Er signiert nie etwas als Claude oder eine andere KI. Leer lassen, um deine Git-Identität zu verwenden."
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Alles, was der Agent erstellt, wird mit diesem Namen signiert: Commits (als Git-Autor und -Committer), Pull Requests, Release Notes und Dokumentation. Er signiert nie etwas als Claude oder eine andere KI. Leer lassen, um deine Git-Identität zu verwenden.",
+  "No {name} API key configured.": "Kein {name}-API-Schlüssel eingerichtet.",
+  "The stored {name} API key is not valid.": "Der gespeicherte {name}-API-Schlüssel ist ungültig.",
+  "{name} (billed to your API key)": "{name} (über deinen API-Schlüssel abgerechnet)",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "Das ist die Voreinstellung für neue Chats. Jeder Chat behält seinen eigenen Anbieter; wechsle ihn im Modellmenü unter dem Eingabefeld.",
+  "(OpenAI API key)": "(OpenAI-API-Schlüssel)",
+  "(xAI API key)": "(xAI-API-Schlüssel)",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "Die Liste stammt aus der {company} Models API für deinen Schlüssel, gefiltert auf Chat-Modelle.",
+  "Save a key to load models": "Schlüssel speichern, um Modelle zu laden",
+  "Key stored and checked with {company}.": "Schlüssel gespeichert und bei {company} geprüft.",
+  "{company} API key": "{company}-API-Schlüssel",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "Anfragen gehen von diesem Computer direkt an {company} und werden über deinen Schlüssel abgerechnet. Der Agent wurde für Claude gebaut: Werkzeuge funktionieren, die Qualität hängt aber vom Modell ab. Ausgabenlimits, Aufwand und Websuche gelten hier nicht, also setze ein Nutzungslimit in deinem {company}-Konto.",
+  "Create a key at:": "Schlüssel erstellen unter:"
 }

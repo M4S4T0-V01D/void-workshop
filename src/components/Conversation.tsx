@@ -29,14 +29,14 @@ import {
   ClipboardCopy,
   FileDown,
 } from 'lucide-react';
-import type { AgentMode, AnthropicAuth, ContextInfo, InitData, Profile, Project, ProjectPrompt, QueuedMessage, Settings, Task } from '../types';
+import { PROVIDERS, PROVIDER_LABEL, type AgentMode, type AnthropicAuth, type ContextInfo, type InitData, type Profile, type Project, type ProjectPrompt, type Provider, type QueuedMessage, type Settings, type Task } from '../types';
 import type { TimelineItem, TimelineState } from '../timeline';
 import { ACTIVE, Callout, MessageTime, RUNNING, StateBadge, formatTokens, formatUsd } from './common';
 import logo from '../assets/logo.svg';
 import { Composer, type AccountSwitch, type ProfilePick } from './Composer';
 import { WorktreeBar } from './WorktreeBar';
 import { listProfiles } from '../profiles';
-import { AUTH_NAME, authProblem, effectiveAuth } from '../account';
+import { AUTH_NAME, authProblem, effectiveAuth, providerModels, providerProblem, taskProvider } from '../account';
 import { call, errorText } from '../api';
 import type { WindowMethod } from '../rpcMethods';
 import { loadImage } from '../imageCache';
@@ -414,7 +414,7 @@ export function Conversation({
   mode: AgentMode;
   onModeChange: (m: AgentMode) => void;
   model: string | null;
-  onModelChange: (id: string) => void;
+  onModelChange: (id: string, provider: Provider) => void;
   onAccountChange: (a: AnthropicAuth) => void;
   queue: QueuedMessage[];
   context: ContextInfo | null;
@@ -477,8 +477,10 @@ export function Conversation({
 
   const running = task ? RUNNING.includes(task.state) : false;
   const awaitingPlan = task?.state === 'awaiting-plan-approval';
-  const anthropic = init.settings.provider === 'anthropic';
+  const provider = taskProvider(init, task);
+  const anthropic = provider === 'anthropic';
   const eff = anthropic ? effectiveAuth(init) : null;
+  const keyProblem = providerProblem(init, provider);
   const blockers: Array<{ text: string; action?: () => void; label?: string }> = [];
   if (eff && !eff.auth) {
     const billing = init.settings.anthropicAuth === 'api-key' && !!init.billingBlocked;
@@ -487,6 +489,8 @@ export function Conversation({
       action: () => onOpenSettings(billing ? 'billing' : 'key'),
       label: billing ? t('Details') : t('Settings'),
     });
+  } else if (keyProblem) {
+    blockers.push({ text: keyProblem, action: () => onOpenSettings('model'), label: t('Settings') });
   } else if (!init.settings.model) blockers.push({ text: t('No model selected.'), action: () => onOpenSettings('model'), label: t('Choose model') });
   const billed = eff?.auth === 'api-key';
   const remainingToday = init.settings.dailyBudgetUsd - init.spentTodayUsd;
@@ -657,7 +661,8 @@ export function Conversation({
           mode={mode}
           onModeChange={onModeChange}
           model={model}
-          models={init.models?.models ?? []}
+          provider={provider}
+          models={PROVIDERS.map((p) => ({ provider: p, models: providerModels(init, p) }))}
           onModelChange={onModelChange}
           onManageModels={() => onOpenSettings('model')}
           account={account}
@@ -689,9 +694,11 @@ export function Conversation({
                   : t('Reply or ask for something else…')
           }
           hint={`${
-            init.settings.provider === 'ollama'
+            provider === 'ollama'
               ? t('Ollama (local, free)')
-              : !billed
+              : !anthropic
+                ? t('{name} (billed to your API key)', { name: PROVIDER_LABEL[provider] })
+                : !billed
                 ? t('Plan usage')
                 : t('≤ {cost} est.', {
                     cost: formatUsd(Math.max(0, Math.min(init.settings.perTaskBudgetUsd - (isNewTask ? 0 : (task?.cost_usd ?? 0)), remainingToday))),

@@ -1327,5 +1327,17 @@
   "Email (optional)": "البريد الإلكتروني (اختياري)",
   "e.g. Ada Lovelace": "مثال: Ada Lovelace",
   "Not an email address": "ليس عنوان بريد إلكتروني",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "كل ما يصنعه الوكيل يُوقَّع بهذا الاسم: الإيداعات (كمؤلف ومُودِع في git) وطلبات السحب وملاحظات الإصدار والمستندات. لا يوقّع أبدًا أي شيء باسم Claude أو أي ذكاء اصطناعي آخر. اتركه فارغًا لاستخدام هويتك في git."
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "كل ما يصنعه الوكيل يُوقَّع بهذا الاسم: الإيداعات (كمؤلف ومُودِع في git) وطلبات السحب وملاحظات الإصدار والمستندات. لا يوقّع أبدًا أي شيء باسم Claude أو أي ذكاء اصطناعي آخر. اتركه فارغًا لاستخدام هويتك في git.",
+  "No {name} API key configured.": "لم يتم إعداد مفتاح API لـ {name}.",
+  "The stored {name} API key is not valid.": "مفتاح API المحفوظ لـ {name} غير صالح.",
+  "{name} (billed to your API key)": "{name} (يُحتسب على مفتاح API الخاص بك)",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "هذا هو الإعداد الافتراضي للمحادثات الجديدة. تحتفظ كل محادثة بمزوّدها الخاص؛ غيّره من قائمة النماذج أسفل مربع الرسالة.",
+  "(OpenAI API key)": "(مفتاح API من OpenAI)",
+  "(xAI API key)": "(مفتاح API من xAI)",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "تأتي القائمة من واجهة Models API لدى {company} لمفتاحك، مقتصرة على نماذج المحادثة.",
+  "Save a key to load models": "احفظ مفتاحًا لتحميل النماذج",
+  "Key stored and checked with {company}.": "تم حفظ المفتاح والتحقق منه لدى {company}.",
+  "{company} API key": "مفتاح API لـ {company}",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "تذهب الطلبات من هذا الكمبيوتر مباشرة إلى {company} وتُحتسب على مفتاحك. صُمّم الوكيل لـ Claude: تعمل الأدوات، لكن الجودة تختلف حسب النموذج. حدود الإنفاق والجهد والبحث على الويب لا تنطبق هنا، لذا عيّن حدًا للاستخدام في حسابك لدى {company}.",
+  "Create a key at:": "أنشئ مفتاحًا من:"
 }

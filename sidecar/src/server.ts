@@ -6,8 +6,9 @@ import { z } from 'zod';
 import type { AppPaths } from './config.js';
 import { APP_VERSION } from './config.js';
 import { Store, type TaskRow } from './db.js';
-import { KeyFormatError, KeyStore } from './keystore.js';
-import { listOllamaModels, modelsFlagKey, ollamaStatus, verifyKeyAndListModels, type ModelEntry } from './auth.js';
+import { KeyFormatError, KeyStore, OPENAI_SECRET, XAI_SECRET } from './keystore.js';
+import { GATEWAY_PROVIDERS, Gateway, type GatewayProvider } from './gateway.js';
+import { listChatModels, listOllamaModels, modelsFlagKey, ollamaStatus, verifyKeyAndListModels, type ModelEntry } from './auth.js';
 import { AgentError, AgentManager, buildRuntimeEnv, MAX_ATTACHMENTS, type QueryFn, type RestartRequest } from './agent.js';
 import { MAX_UPLOAD_BYTES, UPLOADS } from './images.js';
 import { AdminError, AdminStore, MAX_PASSWORD, findWorkshopSource, type AdminStatus } from './admin.js';
@@ -104,6 +105,9 @@ interface PreparedRun {
 export class Server implements RemoteHost {
   readonly store: Store;
   readonly keys: KeyStore;
+  /** API keys of the OpenAI-compatible providers, used only by the gateway and model listing. */
+  readonly providerKeys: Record<GatewayProvider, KeyStore>;
+  private readonly gateway: Gateway;
   readonly agents: AgentManager;
   private readonly planUsage: PlanUsageWatcher;
   readonly runner = new CommandRunner();
@@ -159,6 +163,11 @@ export class Server implements RemoteHost {
     if (interrupted) log.info(`marked ${interrupted} task(s) as interrupted after restart`);
     this.keys = new KeyStore(paths.keyFile);
     const credentials = path.dirname(paths.keyFile);
+    this.providerKeys = {
+      openai: new KeyStore(path.join(credentials, 'openai-api-key'), undefined, OPENAI_SECRET),
+      xai: new KeyStore(path.join(credentials, 'xai-api-key'), undefined, XAI_SECRET),
+    };
+    this.gateway = new Gateway({ keyFor: async (p) => (await this.providerKeys[p].read())?.key ?? null });
     this.github = new GithubService(
       path.join(credentials, 'github-token'),
       (status, error) => this.emit('github.changed', { status, error: error ?? null }),
@@ -171,6 +180,7 @@ export class Server implements RemoteHost {
       store: this.store,
       paths,
       keys: this.keys,
+      gateway: this.gateway,
       emit,
       queryFn: opts.queryFn,
       baseEnv: opts.baseEnv,
@@ -442,7 +452,7 @@ export class Server implements RemoteHost {
       pc: os.hostname(),
       version: APP_VERSION,
       settings: Object.fromEntries(pick.map((k) => [k, init.settings[k]])),
-      models: { anthropic: this.modelList('anthropic')?.models ?? [], ollama: this.modelList('ollama')?.models ?? [] },
+      models: Object.fromEntries(PROVIDERS.map((p) => [p, this.modelList(p)?.models ?? []])),
       keyConfigured: (init.auth as { configured: boolean }).configured,
       subscription: init.subscription,
       planLimited: init.planLimited,
@@ -509,7 +519,7 @@ export class Server implements RemoteHost {
   private modelList(provider: Provider = this.store.getSettings().provider): { models: ModelEntry[]; checkedAt: number } | null {
     type Cached = { models: ModelEntry[]; checkedAt: number };
     const own = this.store.getFlag<Cached>(modelsFlagKey(provider));
-    if (provider === 'ollama') return own;
+    if (provider !== 'anthropic') return own;
     const sub = this.store.getFlag<Cached>(SUBSCRIPTION_MODELS_FLAG);
     if (!sub || !own) return own ?? sub;
     return { models: [...own.models, ...sub.models.filter((m) => !own.models.some((o) => o.id === m.id))], checkedAt: Math.max(own.checkedAt, sub.checkedAt) };
@@ -517,6 +527,12 @@ export class Server implements RemoteHost {
 
   private knownModels(provider: Provider = this.store.getSettings().provider): ModelEntry[] {
     return this.modelList(provider)?.models ?? [];
+  }
+
+  private async providerKeyStatus() {
+    const out = {} as Record<GatewayProvider, Awaited<ReturnType<KeyStore['status']>>>;
+    for (const p of GATEWAY_PROVIDERS) out[p] = await this.providerKeys[p].status();
+    return out;
   }
 
   /** Re-read the Claude plan sign-in and its model list, and tell the window. */
@@ -554,6 +570,9 @@ export class Server implements RemoteHost {
         planLimited: this.store.getFlag(PLAN_LIMIT_FLAG),
         planUsage: this.store.getFlag(PLAN_USAGE_FLAG),
         models: this.modelList(settings.provider),
+        // Every provider's cached list: each chat may use a different provider.
+        providerModels: Object.fromEntries(PROVIDERS.map((p) => [p, this.modelList(p)?.models ?? []])),
+        providerKeys: await this.providerKeyStatus(),
         lastVerify: this.store.getFlag('lastVerify'),
         billingBlocked: this.store.getFlag('billingBlocked'),
         spentTodayUsd: this.store.spentOn(),
@@ -613,17 +632,35 @@ export class Server implements RemoteHost {
     'models.refresh': async (p) => {
       const settings = this.store.getSettings();
       const { provider } = z.object({ provider: z.enum(PROVIDERS).optional() }).parse(p ?? {});
-      if ((provider ?? settings.provider) === 'anthropic') return this.methods['auth.verify']!(undefined);
-      const outcome = await listOllamaModels(settings.ollamaUrl);
+      const which = provider ?? settings.provider;
+      if (which === 'anthropic') return this.methods['auth.verify']!(undefined);
+      const outcome = which === 'ollama' ? await listOllamaModels(settings.ollamaUrl) : await listChatModels(which, this.providerKeys[which]);
       if (outcome.ok) {
-        this.store.setFlag(modelsFlagKey('ollama'), { models: outcome.models, checkedAt: outcome.checkedAt });
-        if (settings.provider === 'ollama' && settings.model && !outcome.models.some((m) => m.id === settings.model))
+        this.store.setFlag(modelsFlagKey(which), { models: outcome.models, checkedAt: outcome.checkedAt });
+        if (settings.provider === which && settings.model && !outcome.models.some((m) => m.id === settings.model))
           this.store.updateSettings({ model: null });
       }
       return outcome;
     },
     'ollama.status': async () => ollamaStatus(this.store.getSettings().ollamaUrl),
     'auth.status': async () => this.keys.status(),
+    /** Desktop only: store an OpenAI or xAI API key, then list its models (which also checks it). */
+    'providerKey.set': async (p) => {
+      const { provider, key, backend } = z
+        .object({ provider: z.enum(GATEWAY_PROVIDERS), key: z.string().min(1).max(500), backend: z.enum(['secret-service', 'file']) })
+        .parse(p);
+      const status = await this.providerKeys[provider].store(key, backend);
+      this.store.setFlag(modelsFlagKey(provider), null);
+      const outcome = await this.methods['models.refresh']!({ provider });
+      return { status, outcome };
+    },
+    'providerKey.delete': async (p) => {
+      const { provider } = z.object({ provider: z.enum(GATEWAY_PROVIDERS) }).parse(p);
+      const status = await this.providerKeys[provider].remove();
+      this.store.setFlag(modelsFlagKey(provider), null);
+      return status;
+    },
+    'providerKey.status': async () => this.providerKeyStatus(),
     'auth.setKey': async (p) => {
       const { key, backend } = z.object({ key: z.string().min(1).max(500), backend: z.enum(['secret-service', 'file']) }).parse(p);
       const status = await this.keys.store(key, backend);
@@ -1092,10 +1129,13 @@ export class Server implements RemoteHost {
       return { mode: this.agents.modeOf(taskId) };
     },
     'task.setModel': async (p) => {
-      const { taskId, model } = TaskId.extend({ model: z.string().min(1).max(120) }).parse(p);
-      if (!this.knownModels().some((m) => m.id === model))
+      const { taskId, model, provider } = TaskId.extend({ model: z.string().min(1).max(120), provider: z.enum(PROVIDERS).optional() }).parse(p);
+      const task = this.store.getTask(taskId);
+      if (!task) throw new RpcError('not-found', 'Task not found');
+      const target = provider ?? this.agents.providerOf(task);
+      if (!this.knownModels(target).some((m) => m.id === model))
         throw new RpcError('model', 'Pick a model from the list returned by the provider (refresh it in Settings).');
-      return this.agents.setModel(taskId, model);
+      return this.agents.setModel(taskId, model, target);
     },
     'task.compact': async (p) => {
       await this.agents.compact(TaskId.parse(p).taskId);
@@ -1324,6 +1364,7 @@ export class Server implements RemoteHost {
     this.login.cancel();
     this.runner.cancelAll();
     await this.agents.shutdownAll();
+    this.gateway.close();
     this.store.close();
   }
 }

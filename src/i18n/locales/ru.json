@@ -1299,5 +1299,17 @@
   "Email (optional)": "Эл. почта (необязательно)",
   "e.g. Ada Lovelace": "например, Ada Lovelace",
   "Not an email address": "Это не адрес эл. почты",
-  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Всё, что делает агент, подписывается этим именем: коммиты (как автор и коммиттер git), пул-реквесты, заметки к выпуску и документация. Он никогда ничего не подписывает как Claude или другой ИИ. Оставьте пустым, чтобы использовать вашу git-идентичность."
+  "Everything the agent makes is signed with this name: commits (as git author and committer), pull requests, release notes and docs. It never signs anything as Claude or any other AI. Leave it empty to use your git identity.": "Всё, что делает агент, подписывается этим именем: коммиты (как автор и коммиттер git), пул-реквесты, заметки к выпуску и документация. Он никогда ничего не подписывает как Claude или другой ИИ. Оставьте пустым, чтобы использовать вашу git-идентичность.",
+  "No {name} API key configured.": "API-ключ {name} не настроен.",
+  "The stored {name} API key is not valid.": "Сохранённый API-ключ {name} недействителен.",
+  "{name} (billed to your API key)": "{name} (оплата по вашему API-ключу)",
+  "This is the default for new chats. Each chat keeps its own provider; switch it from the model menu under the message box.": "Это значение по умолчанию для новых чатов. Каждый чат сохраняет своего провайдера; меняйте его в меню моделей под полем ввода.",
+  "(OpenAI API key)": "(API-ключ OpenAI)",
+  "(xAI API key)": "(API-ключ xAI)",
+  "The list comes from the {company} Models API for your key, filtered to chat models.": "Список берётся из Models API {company} для вашего ключа и содержит только чат-модели.",
+  "Save a key to load models": "Сохраните ключ, чтобы загрузить модели",
+  "Key stored and checked with {company}.": "Ключ сохранён и проверен в {company}.",
+  "{company} API key": "API-ключ {company}",
+  "Requests go from this computer straight to {company}, billed to your key. The agent was built around Claude: tools work, but quality varies by model. Spending limits, effort and web search do not apply here, so set a usage limit in your {company} account.": "Запросы идут с этого компьютера напрямую в {company} и оплачиваются по вашему ключу. Агент создан для Claude: инструменты работают, но качество зависит от модели. Лимиты расходов, уровень усилий и веб-поиск здесь не действуют, поэтому задайте лимит использования в аккаунте {company}.",
+  "Create a key at:": "Создать ключ:"
 }

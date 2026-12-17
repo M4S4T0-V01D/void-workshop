@@ -126,6 +126,7 @@ describe('composer drafts', () => {
     mode: 'ask' as const,
     onModeChange: vi.fn(),
     model: null,
+    provider: 'anthropic' as const,
     models: [],
     onModelChange: vi.fn(),
     onManageModels: vi.fn(),
